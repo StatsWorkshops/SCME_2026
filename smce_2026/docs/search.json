@@ -112,17 +112,360 @@
     "text": "Contact\nQuestions about the course materials are welcome: Jafet.BelmontOsuna@glasgow.ac.uk."
   },
   {
-    "objectID": "slides.html#ilos",
-    "href": "slides.html#ilos",
-    "title": "Data Analysis",
-    "section": "ILOs",
-    "text": "ILOs\nBy the end of this session you will be able to:\n\nLearn the basics about collaborative work using GitHub.\nBranching strategies\nCreating and deleting a Branch\nMerge conflicts\n“A better approach to resolving merge conflicts”"
+    "objectID": "Guest_Lecture.html#ilos-for-the-session",
+    "href": "Guest_Lecture.html#ilos-for-the-session",
+    "title": "Species Distribution modelling",
+    "section": "ILOs for the session",
+    "text": "ILOs for the session\nBy the end of this session you will be able to:\n\nUnderstand the importance and relevance of Machine Learning based species distribution modelling.\nDescribe how logistic regression models species-environment relationships\nUnderstand how regularization prevents overfitting in species distribution models\nConduct model validation and assess model predictive performance"
   },
   {
-    "objectID": "slides.html#inviting-a-collaborator",
-    "href": "slides.html#inviting-a-collaborator",
-    "title": "Data Analysis",
-    "section": "Inviting a collaborator",
-    "text": "Inviting a collaborator\n\nAsk for the username of the person you’re inviting as a collaborator (the user name they used when they sign up for GitHub)"
+    "objectID": "Guest_Lecture.html#monitoring-species-distributions",
+    "href": "Guest_Lecture.html#monitoring-species-distributions",
+    "title": "Species Distribution modelling",
+    "section": "Monitoring species distributions",
+    "text": "Monitoring species distributions\n\nImagine planning a city without knowing where people live. This is exactly what we risk doing in conservation if we don’t accurately map where species exist—and why."
+  },
+  {
+    "objectID": "Guest_Lecture.html#monitoring-species-distributions-1",
+    "href": "Guest_Lecture.html#monitoring-species-distributions-1",
+    "title": "Species Distribution modelling",
+    "section": "Monitoring species distributions",
+    "text": "Monitoring species distributions\n\n\n\n\n\n\nBiodiversity monitoring programs have become essential to understand the spatial distribution of species.\nThe analysis of species distribution data is challenging"
+  },
+  {
+    "objectID": "Guest_Lecture.html#the-challenge-of-data",
+    "href": "Guest_Lecture.html#the-challenge-of-data",
+    "title": "Species Distribution modelling",
+    "section": "The Challenge of Data",
+    "text": "The Challenge of Data\n\nThe information available for species distributions models is radically changing\nAs the volume of recorded ecological data continues to grow, so does the need for computationally efficient methods for fitting complex models."
+  },
+  {
+    "objectID": "Guest_Lecture.html#machine-learning-in-sdm",
+    "href": "Guest_Lecture.html#machine-learning-in-sdm",
+    "title": "Species Distribution modelling",
+    "section": "Machine Learning in SDM",
+    "text": "Machine Learning in SDM\n\n\n🔄 Handling Complexity\n\nCapture non-linear relationships and interactions\nModel complex ecological thresholds\nAccommodate high-dimensional data\n\n📊 Big Data Ready\n\nScale to massive occurrence datasets (GBIF, iNaturalist)\nProcess high-resolution environmental layers\nHandle feature-rich remote sensing data\n\n🎯 Predictive Power\n\nSuperior performance in many benchmarking studies\nBetter generalization to novel environments\nUncertainty quantification capabilities\n\n\n\n\n\n\n\n\nML Ecosystem\n\n\nML algorithms thrive on large, complex data"
+  },
+  {
+    "objectID": "Guest_Lecture.html#erythromma-viridulum-in-great-britain",
+    "href": "Guest_Lecture.html#erythromma-viridulum-in-great-britain",
+    "title": "Species Distribution modelling",
+    "section": "Erythromma viridulum in Great Britain",
+    "text": "Erythromma viridulum in Great Britain\n\n\n🛳️ Invasive Species Impact:\n\nNon-indigenous organisms introduced by human activities\nCause major economic losses and environmental harm\nNegative impacts on public health and ecosystems\n\n📈 The Invader:\n\nSmall red-eyed damselfly (Erythromma viridulum)\nColonized UK in early 2000s\nRapid northward spread across England and Wales\nSignificant range expansion observed\n\n\n\n\n\n\n\nSmall red-eyed damselfly distribution data from the BDS."
+  },
+  {
+    "objectID": "Guest_Lecture.html#modelling-framework-data-preparation",
+    "href": "Guest_Lecture.html#modelling-framework-data-preparation",
+    "title": "Species Distribution modelling",
+    "section": "Modelling Framework & Data Preparation",
+    "text": "Modelling Framework & Data Preparation\nThe goal\n\nIdentify the variables that affect Erythromma viridulum distribution in the UK.\nPredict the potential future distribution of Erythromma viridulum under a climate change scenario (using CMIP6 future climate projections)\n\nThe models\nToday we will focus on two commonly used ML-based approaches:\n\nLogistic Regression\nRegularization techniques"
+  },
+  {
+    "objectID": "Guest_Lecture.html#data-preparation",
+    "href": "Guest_Lecture.html#data-preparation",
+    "title": "Species Distribution modelling",
+    "section": "Data Preparation",
+    "text": "Data Preparation\n\n\nData Pre-processing:\n\nData cleaning: Handle missing values, outliers.\nStandardization: Scale continuous variables (very important if variables within the same data have different ranges)\nSpatial thinning: Reduce sampling bias\nFeature engineering: Create relevant transformations\n\n\nTraining/Validation/Test Split"
+  },
+  {
+    "objectID": "Guest_Lecture.html#data-preparation-1",
+    "href": "Guest_Lecture.html#data-preparation-1",
+    "title": "Species Distribution modelling",
+    "section": "Data Preparation",
+    "text": "Data Preparation\n\n\nData Pre-processing:\n\nData cleaning: Handle missing values, outliers.\nStandardization: Scale continuous variables (very important if variables within the same data have different ranges)\nSpatial thinning: Reduce sampling bias\nFeature engineering: Create relevant transformations\n\n\nTraining/Validation/Test Split"
+  },
+  {
+    "objectID": "Guest_Lecture.html#data-preparation-2",
+    "href": "Guest_Lecture.html#data-preparation-2",
+    "title": "Species Distribution modelling",
+    "section": "Data Preparation",
+    "text": "Data Preparation\n\n\nData Pre-processing:\n\nData cleaning: Handle missing values, outliers.\nStandardization: Scale continuous variables (very important if variables within the same data have different ranges)\nSpatial thinning: Reduce sampling bias\nFeature engineering: Create relevant transformations\n\n\nTraining/Validation/Test Split\n\n\n\n\n\nWe need to make sure that a similar proportion of presence/absence records are kept during splitting…how?"
+  },
+  {
+    "objectID": "Guest_Lecture.html#data-preparation-3",
+    "href": "Guest_Lecture.html#data-preparation-3",
+    "title": "Species Distribution modelling",
+    "section": "Data Preparation",
+    "text": "Data Preparation\n\n\nData Pre-processing:\n\nData cleaning: Handle missing values, outliers.\nStandardization: Scale continuous variables (very important if variables within the same data have different ranges)\nSpatial thinning: Reduce sampling bias\nFeature engineering: Create relevant transformations\n\n\nTraining/Validation/Test Split\n\n\n\n\n\nWe need to make sure that a similar proportion of presence/absence records are kept during splitting…how?\n\nStratified Sampling"
+  },
+  {
+    "objectID": "Guest_Lecture.html#glm-logistic-regression",
+    "href": "Guest_Lecture.html#glm-logistic-regression",
+    "title": "Species Distribution modelling",
+    "section": "GLM-Logistic regression",
+    "text": "GLM-Logistic regression\nLogistic regression is used to model outcomes of interest that take one of two categorical values (e.g. yes/no, success/failure, alive/dead), i.e.\n\nbinary, taking the value 1 (say species presence, with probability \\(p_i\\)) or 0 (species absence, with probability \\(1-p_i\\))\nWe are interested in \\(\\text{Prob}(presence) = p_i\\).\n\nSuppose a random variable \\(y_i\\) to describe the species presence /absence of a species at a collection of \\(n\\) discrete sites.\nIn this case,\n\\[\n\\begin{aligned}\ny_i &\\sim \\mathrm{Bin}(1,p_i) ~ \\text{for } i = 1,\\ldots,n\\\\\ng(p_i) &= \\log \\left(\\frac{p_i}{1 - p_i} \\right)\n\\end{aligned}\n\\]\nwhich is also referred to as the log-odds (since \\(p_i ~ / ~ 1-p_i\\) is an odds ratio).\n\\[p_i = \\frac{\\exp\\left(\\mathbf{x}_i^\\top \\boldsymbol{\\beta}\\right)}{1 + \\exp\\left(\\mathbf{x}_i^\\top \\boldsymbol{\\beta}\\right)} ~~~ \\in [0, 1].\\]"
+  },
+  {
+    "objectID": "Guest_Lecture.html#parameter-estimation",
+    "href": "Guest_Lecture.html#parameter-estimation",
+    "title": "Species Distribution modelling",
+    "section": "Parameter estimation",
+    "text": "Parameter estimation\n\n\n\nSome possible questions of interest can be\n1.”What would our prediction \\(\\hat{y_i}\\) of the response variable be, given some specific values for the input variable \\(x_i\\) ?” or\n\n“How can we estimate \\(\\beta\\)?”\n\nFor the later there are two commonly used methods:\n\nmaximum likelihood: estimate the parameters that maximise the likelihood of observing the data we have.\nleast squares method: we try to reduce the discrepancy between predictions and data."
+  },
+  {
+    "objectID": "Guest_Lecture.html#parameter-estimation-1",
+    "href": "Guest_Lecture.html#parameter-estimation-1",
+    "title": "Species Distribution modelling",
+    "section": "Parameter estimation",
+    "text": "Parameter estimation\n\n\n\nIn a traditional regression modelling setting the goal is to minimise the mean squared error (MSE):\n\\[\n\\begin{aligned}\n\\text{MSE}(\\hat{y}) &= \\frac{1}{n} \\sum_{i=1}^n(y_i - \\hat{y}_i)^2\\\\\n&= \\frac{1}{n} \\sum_{i=1}^n(y_i - x_i^T\\beta)^2\n\\end{aligned}\n\\]\nIn order to make a prediction \\(\\hat{y}_i\\) we first need to make an estimation \\(\\hat{\\beta}\\) . So, the prediction problem translates to an estimation problem."
+  },
+  {
+    "objectID": "Guest_Lecture.html#cost-function",
+    "href": "Guest_Lecture.html#cost-function",
+    "title": "Species Distribution modelling",
+    "section": "Cost function",
+    "text": "Cost function\n\n\n\n\nIn order to solve the estimation problem we need to find a value for that minimises the Cost function\n\n\\[\nC(\\beta) = ||Y-X\\pmb{\\beta}||^2 = \\dfrac{1}{n} \\sum_{i=1}^n(y_i - x_i^T\\beta)^2\n\\]\nThis is equivalent to saying that \\(\\hat{\\beta} = \\text{argmin}_\\beta C(\\beta)\\).\n\nIn general, the cost function \\(C(\\beta)\\) can be written as:\n\n\\[\nC(\\beta) = \\dfrac{1}{n} \\sum_{i=1}^n\\left(y_i - h_\\beta(\\mathbf{x}_i)\\right)^2\n\\]\nwhere \\(h_\\beta(\\mathbf{x})\\) is known as the the proposal function used for making a prediction."
+  },
+  {
+    "objectID": "Guest_Lecture.html#optimizer",
+    "href": "Guest_Lecture.html#optimizer",
+    "title": "Species Distribution modelling",
+    "section": "Optimizer",
+    "text": "Optimizer\nFor a general proposal \\(h_\\beta(\\mathbf{x})\\), the minimisation is done numerically.\n\nIf \\(C(\\beta)\\) is a convex function, we can use gradient descent to approximate \\(\\beta\\), otherwise we can use different optimisation schemes.\nWe will not cover optimization algorithms today but their main structure is the following:\n\nStart with an initial parameter value \\(\\pmb{\\beta} = (\\beta_1,\\beta_2,\\ldots,\\beta_p)\\)\nKeep changing \\(\\pmb{\\beta}\\) in a particular direction to reduce \\(C(\\pmb{\\beta})\\) until \\(\\text{min}\\{C(\\pmb{\\beta})\\}\\) is reached."
+  },
+  {
+    "objectID": "Guest_Lecture.html#cost-function---logistic-regression",
+    "href": "Guest_Lecture.html#cost-function---logistic-regression",
+    "title": "Species Distribution modelling",
+    "section": "Cost function - logistic regression",
+    "text": "Cost function - logistic regression\nFor binary classification problems an appropriate loss function is given by the log-loss:\n\\[\nC(\\boldsymbol{\\beta}) = -\\sum_{i=1}^n \\left[y_i \\log(h_\\beta(\\mathbf{x}_i)) + (1-y_i)) \\log(1-h_\\beta(\\mathbf{x}_i)\\right]\n\\]\n\n\n\n\\(y_i =\\begin{cases}  1 & \\text{if species is present}  \\\\ 0 & \\text{if species is absent} \\end{cases}\\)\nThe cost function then becomes:\n\\(C(\\beta) = \\begin{cases} -\\log (h_\\beta(\\mathbf{x}_i)) & \\text{if } y_i=1 \\\\ -\\log (1 -h_\\beta(\\mathbf{x}_i)) & \\text{if }  y_i=0 \\end{cases}\\)"
+  },
+  {
+    "objectID": "Guest_Lecture.html#cost-function---logistic-regression-1",
+    "href": "Guest_Lecture.html#cost-function---logistic-regression-1",
+    "title": "Species Distribution modelling",
+    "section": "Cost function - logistic regression",
+    "text": "Cost function - logistic regression\nFor binary classification problems an appropriate loss function is given by the log-loss:\n\\[\nC(\\boldsymbol{\\beta}) = -\\sum_{i=1}^n \\left[y_i \\log(h_\\beta(\\mathbf{x}_i)) + (1-y_i)) \\log(1-h_\\beta(\\mathbf{x}_i)\\right]\n\\]\n\n\n\n\\(y_i =\\begin{cases}  1 & \\text{if species is present}  \\\\ 0 & \\text{if species is absent} \\end{cases}\\)\nThe cost function then becomes:\n\\(C(\\beta) = \\begin{cases} -\\log (h_\\beta(\\mathbf{x}_i)) & \\text{if } y_i=1 \\\\ -\\log (1 -h_\\beta(\\mathbf{x}_i)) & \\text{if }  y_i=0 \\end{cases}\\)\n\n\nThe predicted value \\(\\widehat{p_i} = h_\\beta(\\mathbf{x}_i) \\in [0,1]\\)\nWe cannot be certain of that if we use a\nlinear proposal function!\nUse the logistic function as our proposal function \\(p_i = \\dfrac{\\exp(\\beta_0 + \\beta_1 x_{1i} + \\beta_2 x_{2i} + \\ldots + \\beta_{pi})}{1 + \\exp(\\beta_0 + \\beta_1 x_{1i} + \\beta_2 x_{2i} + \\ldots + \\beta_{pi})}\\)"
+  },
+  {
+    "objectID": "Guest_Lecture.html#model-training---variable-selection",
+    "href": "Guest_Lecture.html#model-training---variable-selection",
+    "title": "Species Distribution modelling",
+    "section": "Model training - variable selection",
+    "text": "Model training - variable selection\n\n\n\n\n\n\nWhile there are no hyperparameters to be tuned in logistic regression, model training involves feature selection.\nThere are 19 bioclimatic variables (features) in our original data set that can be used to explain the distribution of E.viridilum.\n\n\nHow do we choose which ones to keep?\n\n\n\n\n\n\n\n\n\n\nVariable\nDescription  \n\n\n\n\nbio_clim1\nAnnual Mean Temperature\n\n\nbio_clim2\nMean Diurnal Range (Mean of monthly (max temp - min temp))\n\n\nbio_clim3\nIsothermality (BIO2/BIO7) (×100)\n\n\nbio_clim4\nTemperature Seasonality (standard deviation ×100)\n\n\nbio_clim5\nMax Temperature of Warmest Month\n\n\nbio_clim6\nMin Temperature of Coldest Month\n\n\nbio_clim7\nTemperature Annual Range (BIO5-BIO6)\n\n\nbio_clim8\nMean Temperature of Wettest Quarter\n\n\nbio_clim9\nMean Temperature of Driest Quarter\n\n\nbio_clim10\nMean Temperature of Warmest Quarter\n\n\nbio_clim11\nMean Temperature of Coldest Quarter\n\n\nbio_clim12\nAnnual Precipitation\n\n\nbio_clim13\nPrecipitation of Wettest Month\n\n\nbio_clim14\nPrecipitation of Driest Month\n\n\nbio_clim15\nPrecipitation Seasonality (Coefficient of Variation)\n\n\nbio_clim16\nPrecipitation of Wettest Quarter\n\n\nbio_clim17\nPrecipitation of Driest Quarter\n\n\nbio_clim18\nPrecipitation of Warmest Quarter\n\n\nbio_clim19\nPrecipitation of Coldest Quarter"
+  },
+  {
+    "objectID": "Guest_Lecture.html#model-training---variable-selection-1",
+    "href": "Guest_Lecture.html#model-training---variable-selection-1",
+    "title": "Species Distribution modelling",
+    "section": "Model training - variable selection",
+    "text": "Model training - variable selection\nSuppose the full (saturated) model\n\\[\n\\begin{aligned}\ny_i &\\sim \\text{Bernoulli}(p_i)\\\\\n\\text{logit}(p_i) &= \\beta_0 + \\sum_{j=1}^{19} \\beta_j\\times \\text{bioclim}_j\n\\end{aligned}\n\\]\nWhen the number of potential explanatory variables is large the problem of selecting which variables to include in the final model becomes more difficult.\n\nThe selection of a final regression model always involves a compromise:\n\nPredictive accuracy (improved by including more predictor/explanatory variables)\nInterpretability (achieved by having less predictor/explanatory variables)\n\n\n\nThere are many objective criteria for comparing different models applied to the same data set. All of them trade off the two objectives above, i.e. fit to the data against complexity."
+  },
+  {
+    "objectID": "Guest_Lecture.html#model-training---variable-selection-2",
+    "href": "Guest_Lecture.html#model-training---variable-selection-2",
+    "title": "Species Distribution modelling",
+    "section": "Model training - variable selection",
+    "text": "Model training - variable selection\nAkaike’s Information Criteria (AIC) is a value based on the maximum likelihood function of the parameters in the fitted model penalised by the number of parameters in the model\n\\[\nAIC = -2 \\log L(\\beta|y)+2p\n\\]\n\n\\(-2 \\log L(\\beta|y)\\): Is the deviance which measures how poorly the model fits the data. A higher deviance means a worse fit.\n\\(p\\): The number of estimated parameters in the model.\n\\(2p\\): This is the penalty term. It increases the AIC value for models with more parameters, discouraging overfitting.\nIt is used to compare any models fitted to the same response variable\nThe smaller the AIC the ‘better’ the model, i.e. no distributional results are employed to assess differences"
+  },
+  {
+    "objectID": "Guest_Lecture.html#model-training---variable-selection-3",
+    "href": "Guest_Lecture.html#model-training---variable-selection-3",
+    "title": "Species Distribution modelling",
+    "section": "Model training - variable selection",
+    "text": "Model training - variable selection\nStepwise model selection is based on systematically searching through the entire list of variables not in the current model to make decisions on whether each should be included.\n\nWe select the combination of variables that minimized our \\(AIC\\) by adding/removing variables from our initial model.\nBased on \\(AIC\\) criteria, our final model consider the following effects:"
+  },
+  {
+    "objectID": "Guest_Lecture.html#model-training---model-checks",
+    "href": "Guest_Lecture.html#model-training---model-checks",
+    "title": "Species Distribution modelling",
+    "section": "Model training - model checks",
+    "text": "Model training - model checks\nAs with any model we fit , we need to check whether our modelling assumptions are met.\n\n\nPredictive checks: Compares the observed data (in this case the number of observed presence and absence records) against the predicted number of presence and absence using simulated data. We can look for systematic discrepancies between real and simulated data to assess the goodness of fit"
+  },
+  {
+    "objectID": "Guest_Lecture.html#model-training---model-checks-1",
+    "href": "Guest_Lecture.html#model-training---model-checks-1",
+    "title": "Species Distribution modelling",
+    "section": "Model training - model checks",
+    "text": "Model training - model checks\nAs with any model we fit , we need to check whether our modelling assumptions are met.\n\n\nBinned residuals: Bin the observations based on their fitted values, and average the residual value in each bin. The plots shows the average residual values versus the average fitted value for each bin. If the model were true, one would expect about \\(\\approx\\) 95% of the residuals to fall inside the error bounds."
+  },
+  {
+    "objectID": "Guest_Lecture.html#model-training---model-checks-2",
+    "href": "Guest_Lecture.html#model-training---model-checks-2",
+    "title": "Species Distribution modelling",
+    "section": "Model training - model checks",
+    "text": "Model training - model checks\nAs with any model we fit , we need to check whether our modelling assumptions are met.\n\n\nInfluential observations: This plot is used to identify influential observations. If any points in this plot fall outside of Cook’s distance (the dashed lines) then it is considered an influential observation."
+  },
+  {
+    "objectID": "Guest_Lecture.html#model-training---model-checks-3",
+    "href": "Guest_Lecture.html#model-training---model-checks-3",
+    "title": "Species Distribution modelling",
+    "section": "Model training - model checks",
+    "text": "Model training - model checks\nAs with any model we fit , we need to check whether our modelling assumptions are met.\n\n\nUniformity of residuals: Since our response is not normally distributed, residuals are not expected to be normally distributed either. Thus, we can use QQ plots to check the uniformity of residuals, i.e. the extent to which the observed values deviate from the model expectations using simulated residuals instead of the usual Pearson residuals"
+  },
+  {
+    "objectID": "Guest_Lecture.html#model-training---model-checks-4",
+    "href": "Guest_Lecture.html#model-training---model-checks-4",
+    "title": "Species Distribution modelling",
+    "section": "Model training - model checks",
+    "text": "Model training - model checks\nAs with any model we fit , we need to check whether our modelling assumptions are met.\n\n\nCollinearity: Detect collinearity between our covariates using the VIF. Typically a \\(VIF \\geq 10\\) suggest high collinearity which leads to inflated parameter uncertainty."
+  },
+  {
+    "objectID": "Guest_Lecture.html#model-validation---predictive-performance",
+    "href": "Guest_Lecture.html#model-validation---predictive-performance",
+    "title": "Species Distribution modelling",
+    "section": "Model Validation - Predictive performance",
+    "text": "Model Validation - Predictive performance\nIs not surprising that collinearity would be an issues for interpretability:\n\nBut what about predictive performance? How well our model predicts new observations?"
+  },
+  {
+    "objectID": "Guest_Lecture.html#model-validation---predictive-performance-1",
+    "href": "Guest_Lecture.html#model-validation---predictive-performance-1",
+    "title": "Species Distribution modelling",
+    "section": "Model Validation - Predictive performance",
+    "text": "Model Validation - Predictive performance\n\n\n\nThe idea is to use the held-out validation set to predict the response at those locations and measure how different our predictions are from the true values.\n\nCompute the predicted classes and compare them against the observed values on the validation set.\nWe typically classify these probabilities into discrete classes based on a threshold (commonly 0.5 for binary classification)\n\n\n\n\n\n\n\ntruth\npredicted probability\npredicted_class\n\n\n\n\npresence\n0.95\npresence\n\n\npresence\n0.91\npresence\n\n\npresence\n0.73\npresence\n\n\npresence\n0.61\npresence\n\n\npresence\n0.92\npresence"
+  },
+  {
+    "objectID": "Guest_Lecture.html#predictive-performance-metrics",
+    "href": "Guest_Lecture.html#predictive-performance-metrics",
+    "title": "Species Distribution modelling",
+    "section": "Predictive performance metrics",
+    "text": "Predictive performance metrics\nWe can use these predicted classes to compute different predictive performance/evaluation metrics\n\n\n\n\n\n\n\n\n\nThe correct classification rate (CCR) or accuracy describes the overall proportion of records (presence or abscence) that were classified correctly.\nThe true positive rate (TPR) or sensitivity (a.k.a. recall), denotes the proportion of actual presence instructors that are correctly classified as present by the model.\nThe true negative rate (TNR) or specificity, denotes the proportion of actual absence that have been classified correctly as asbent by the model.\nThe model’s precision or positive predictive value (PPV) represents the proportion of predicted prescence records that were actually present\nThe model’s negative predictive value (NPV) represents the proportion of predicted absence records."
+  },
+  {
+    "objectID": "Guest_Lecture.html#roc-curve",
+    "href": "Guest_Lecture.html#roc-curve",
+    "title": "Species Distribution modelling",
+    "section": "ROC Curve",
+    "text": "ROC Curve\n\nPlot true positive rate (sensitivity) and the false positive rate (1 - specificity) at various threshold levels.\nThe closer the ROC curve is to the top-left corner, the better the model is at distinguishing between the positive and negative classes\n\n\n\n\n\n\n\n\n\n\n\n\n\nThe area under the ROC curve (AUC) is a single value to summarize the model’s performance:\nThe AUC ranges from 0 to 1:\n\n\\(AUC = 1\\): Perfect classifier.\n\\(AUC = 0.5\\): No better than random guessing.\n\\(AUC \\leq 0.5\\): Worse than random guessing, meaning the model is consistently misclassifying."
+  },
+  {
+    "objectID": "Guest_Lecture.html#reminder-on-linear-regression-models",
+    "href": "Guest_Lecture.html#reminder-on-linear-regression-models",
+    "title": "Species Distribution modelling",
+    "section": "Reminder on linear regression models",
+    "text": "Reminder on linear regression models\n\n\n\nLet the general form of the linear model:\n\\[y_i = \\beta_0 + \\beta_1 x_{i,1} + \\beta_2 x_{i,2} + ... +  \\beta_p x_{i,p} + \\epsilon_i,  \\ i = 1,..n\\]\nUsing matrix notation, the linear model can be written as\n\\[\\mathbf{Y} = \\mathbf{X}\\boldsymbol{\\beta} + \\boldsymbol{\\epsilon} \\ \\mathrm{such \\  that } \\ \\epsilon \\sim \\mathrm{Normal}(0,\\sigma^2)\\]\nParameter estimation\n\nMaximum likelihood and OLS\nFind a value of \\(\\beta\\) that minimises \\(C(\\beta) = \\sum_{i=1}^n(y_i - \\mathbf{x}_i^T\\beta)^2\\)\n\\[\\hat{\\beta} = \\mathrm{argmin}_\\beta C(\\beta)\\]"
+  },
+  {
+    "objectID": "Guest_Lecture.html#example-of-a-linear-regression",
+    "href": "Guest_Lecture.html#example-of-a-linear-regression",
+    "title": "Species Distribution modelling",
+    "section": "Example of a linear regression",
+    "text": "Example of a linear regression\nUsing some simulated data we can fit a polynomial model of \\(q\\) degree, i.e., \\(E(y_i) = \\sum_{i=0}^q \\beta_i x^i\\)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nThe higher the degree of the fitted polynomial, the smaller the in-sample MSE of predictions, we say that the model has a low bias since it is flexible and can adapt to the curve in the relationship between x and y\nThe polynomial curve of higher degree overfits the data - that means it will generalized poorly to new data sets\nThe higher the over-fitting of the model to the data, the higher the variance of the predictions.\nThus, as we grow up in complexity, the bias decreases but variance increases.\nin regularised regression we “add” some bias to our estimates but keeping in mind that this added bias may result in lower variance and therefore much better predictive performance"
+  },
+  {
+    "objectID": "Guest_Lecture.html#cost-function-for-regularised-regression",
+    "href": "Guest_Lecture.html#cost-function-for-regularised-regression",
+    "title": "Species Distribution modelling",
+    "section": "Cost function for regularised regression",
+    "text": "Cost function for regularised regression\nSuppose the following cost function\n\\[C(\\beta)  = \\sum_i^n ( y_i - \\beta_0 - \\beta_1 x_i - \\beta_2 x_i^2 - \\beta_3 x_i^3)^2 \\]\n\n\\(\\hat{\\beta} = \\mathrm{argmin}_\\beta C(\\beta)\\)\n\n\n\nWhen LS are used to find \\(\\hat{\\beta}\\), it minimizes the RSS/MSE"
+  },
+  {
+    "objectID": "Guest_Lecture.html#cost-function-for-regularised-regression-1",
+    "href": "Guest_Lecture.html#cost-function-for-regularised-regression-1",
+    "title": "Species Distribution modelling",
+    "section": "Cost function for regularised regression",
+    "text": "Cost function for regularised regression\nSuppose the following cost function\n\\[C(\\beta)  = \\sum_i^n ( y_i - \\beta_0 - \\beta_1 x_i - \\beta_2 x_i^2 - \\beta_3 x_i)^3 + \\color{tomato}{1000 \\beta_2^2} \\]\n\n\\(\\hat{\\beta} = \\mathrm{argmin}_\\beta C(\\beta) + \\color{tomato}{1000 \\beta_2^2} \\rightarrow\\) Include a penalty on \\(\\beta_2\\)\n\n\n\nif we wanted to minimize \\(C(\\beta)\\), \\(\\beta_2\\) would need to take values close to 0 (since if the additional term takes large positive values, the value of the cost function will increase)\nthis is equivalent to including a penalty for having \\(\\beta_2\\) in the model\nThe cost function for regularised regression can be expressed as"
+  },
+  {
+    "objectID": "Guest_Lecture.html#cost-function-for-regularised-regression-2",
+    "href": "Guest_Lecture.html#cost-function-for-regularised-regression-2",
+    "title": "Species Distribution modelling",
+    "section": "Cost function for regularised regression",
+    "text": "Cost function for regularised regression\nSuppose the following cost function\n\\[C(\\beta)  = \\sum_i^n ( y_i - \\beta_0 - \\beta_1 x_i - \\beta_2 x_i^2 - \\beta_3 x_i)^3 + \\color{tomato}{1000 \\beta_2^2} \\]\n\n\\(\\hat{\\beta} = \\mathrm{argmin}_\\beta C(\\beta) + \\color{tomato}{1000 \\beta_2^2} \\rightarrow\\) Include a penalty on \\(\\beta_2\\)\nThe cost function for regularised regression can be expressed as\n\n\\[C(\\beta)  = \\sum_i^n ( y_i -  x_i^T\\beta)^2 + \\color{green}{\\lambda} \\  \\color{deepskyblue}{penalty(\\beta)}\\]\n\n\n\nWould someone need to increase or decrease \\(\\lambda\\) to avoid over-fitting the data?\n\n\n\n\nAs \\(\\lambda \\rightarrow 0\\), regularized regression tend to linear regression estimates.\nAs \\(\\lambda \\rightarrow \\infty\\), parameters get penalised more.\nThe higher the value of \\(\\lambda\\) , the less the over-fitting to the data.\n\n\n\nIn here we define a function that introduces the parameter penalty\n\\(\\lambda&gt;0\\) is a hyperparameter known as the regularisation parameter, (a.k.a tuning parameter) and controls how severe that penalty is\nThe basic idea can be seen as defining a new cost to be equal to the old cost plus some penalty for specific parameters."
+  },
+  {
+    "objectID": "Guest_Lecture.html#ridge-regression",
+    "href": "Guest_Lecture.html#ridge-regression",
+    "title": "Species Distribution modelling",
+    "section": "Ridge regression",
+    "text": "Ridge regression\nRidge regression uses the \\(L_2\\) norm as its penalty function. Thus, the cost function for ridge regression is\n\\[C_R(\\beta)   = \\sum_i^n ( y_i - \\mathbf{x}^T_i \\beta)^2 + \\color{tomato}{\\lambda \\sum_{j=1}^p\\beta_j^2}\\]\n\n\\(\\boldsymbol{\\hat{\\beta}}_R=\\operatorname*{argmin}_{\\boldsymbol{\\beta}}\\text{C}_R{(\\boldsymbol{\\beta})}\\).\nThe closed form solution for is \\(\\hat{\\beta}_R= (\\mathbf{X}^T\\mathbf{X}+\\lambda I)^{-1}\\mathbf{X}^T\\mathbf{Y}\\)\nHelps with multicollinearity\nHelps when \\(p &gt;n\\)\nNot scale equivariant\n\n\n\nadds a penalty equivalent to the square of the size of the regression coefficients\nWhen there are many correlated variables in a linear regression model, their coefficients can become poorly determined and exhibit high variance. By imposing a size constraint on the coefficients this problem is alleviated.\nMoreover, if \\(p \\approx n\\) the OLS will have a large variance, and if \\(p&gt;n\\) there ill not be an unique solution, whereas ridge regression can still perform well by trading off a small increase in bias for large decrease in variance.\nIt is important that all the predictors are standardized. If covariates were measured on different scales, the penalisation would be uneven. E.g., \\(\\mathbf{x}_2 \\times 0.01\\)\nthen the coefficient of the OLS estimate would be 100 times the size, and would be penalised more when running Ridge."
+  },
+  {
+    "objectID": "Guest_Lecture.html#ridge-regression-1",
+    "href": "Guest_Lecture.html#ridge-regression-1",
+    "title": "Species Distribution modelling",
+    "section": "Ridge regression",
+    "text": "Ridge regression\n\nRidge regression uses the \\(L_2\\) norm as its penalty function. Thus, the cost function for ridge regression is\n\\[C_R(\\beta)   = \\sum_i^n ( y_i - \\mathbf{x}^T_i \\beta)^2 + \\color{tomato}{\\lambda \\sum_{j=1}^p\\beta_j^2}\\]\n\n\\(\\boldsymbol{\\hat{\\beta}}_R=\\operatorname*{argmin}_{\\boldsymbol{\\beta}}\\text{C}_R{(\\boldsymbol{\\beta})}\\).\nThe closed form solution for is \\(\\hat{\\beta}_R= (\\mathbf{X}^T\\mathbf{X}+\\lambda I)^{-1}\\mathbf{X}^T\\mathbf{Y}\\)\n\n\n\n\n\nGeometric interpretation\n\\[\\mathrm{argmin}_\\beta \\ \\sum_i^n ( y_i - \\mathbf{x}^T_i \\beta)^2, \\ \\mathrm{s.t.} \\sum_{j=1}^p \\beta_j^2 \\leq c^2\\]\n\n\n\n\\(\\uparrow c \\implies \\downarrow \\lambda\\), i.e., \\(\\hat{\\beta}_R \\rightarrow OLS\\)\n\\(\\downarrow c \\implies \\uparrow \\lambda\\), i.e., \\(\\hat{\\beta}_R \\rightarrow \\ 0\\).\n\n\n\n\n\n\n\n\n\n\n\n\n\nAnother way of looking into this is as a constrained optimization problem where the RSS is our objective function to be minimized subject to the constrain of how large we want this penalty term to be to be.\nThe \\((y_i - \\mathbf{x}^T_i \\beta)^2\\) gives rise to an ellipse contours of the RSS centered around the Maximum Likelihood Estimator (RSS is minimized at the OLS estimates).\nThe \\(L_2\\) norm$ gives a circle with radius c\nWe are trying to minimize the ellipse size and circle simultaneously. Thus, the solution to the constrained optimization lies at the intersection between the contours of the two functions\nThis intersection varies as a function of \\(\\lambda\\)"
+  },
+  {
+    "objectID": "Guest_Lecture.html#lasso",
+    "href": "Guest_Lecture.html#lasso",
+    "title": "Species Distribution modelling",
+    "section": "LASSO",
+    "text": "LASSO\n\nLasso regression uses the \\(L_1\\) norm as its penalty function. Thus, the cost function for Lasso regression is \\[\\text{C}_L(\\boldsymbol{\\beta})= \\sum_{i=1}^{n}(y_i-\\boldsymbol{x}_i^{\\intercal}\\boldsymbol{\\beta})^2+ \\color{orange}{\\lambda \\sum_{j=1}^{p}|\\beta_j|} \\]\n\\(\\boldsymbol{\\hat{\\beta}}_{Lasso}=\\operatorname*{argmin}_{\\boldsymbol{\\beta}}\\text{C}_L{(\\boldsymbol{\\beta})}\\).\n\nNo closed form solution for \\(\\boldsymbol{\\hat{\\beta}}_{Lasso}\\), so we can use the least angle regression (LAR) algorithm to solve it.\n\n\n\n\n\nGeometric interpretation\n\\(\\mathrm{argmin}_\\beta \\ \\sum_i^n ( y_i - \\mathbf{x}^T_i \\beta)^2, \\ \\mathrm{s.t.} \\sum_{j=1}^p |\\beta_j| \\leq c\\)\n\n\n\n\\(\\uparrow c \\implies \\downarrow \\lambda\\), i.e., \\(\\hat{\\beta}_{Lasso} \\rightarrow OLS\\)\nSparsity - feature selection\n\n\n\n\n\n\n\n\n\n\n\n\n\nNow, in order to find the Lasso estimate, \\(\\boldsymbol{\\hat{\\beta}}_L\\), we need to minimise the aforementioned cost function.\nThis can not be done analytically but the Lasso cost function \\(\\boldsymbol{\\hat{\\beta}}_L\\) is convex so we can use the least angle regression (LAR) algorithm to solve the previous equation.\nLASSO regression can be visualized similarly to ridge regression, but since c is defined by the sum of absolute values of beta, rather than sum of squares, the area it constrains is diamond shaped rather than circular.\nSo, if the solution occurs at a corner, then it has a one parameter \\(\\beta_j\\) will be set to to zero.\nhas the effect of forcing some of the coefficient estimates to be set to zero when \\(\\lambda\\) is large"
+  },
+  {
+    "objectID": "Guest_Lecture.html#lasso-1",
+    "href": "Guest_Lecture.html#lasso-1",
+    "title": "Species Distribution modelling",
+    "section": "LASSO",
+    "text": "LASSO\n\nLasso regression uses the \\(L_1\\) norm as its penalty function. Thus, the cost function for Lasso regression is \\[\\text{C}_L(\\boldsymbol{\\beta})= \\sum_{i=1}^{n}(y_i-\\boldsymbol{x}_i^{\\intercal}\\boldsymbol{\\beta})^2+ \\color{orange}{\\lambda \\sum_{j=1}^{p}|\\beta_j|} \\]\n\\(\\boldsymbol{\\hat{\\beta}}_{Lasso}=\\operatorname*{argmin}_{\\boldsymbol{\\beta}}\\text{C}_L{(\\boldsymbol{\\beta})}\\).\n\nNo closed form solution for \\(\\boldsymbol{\\hat{\\beta}}_{Lasso}\\), so we can use the least angle regression (LAR) algorithm to solve it.\n\n\n\n\n\nGeometric interpretation\n\\(\\mathrm{argmin}_\\beta \\ \\sum_i^n ( y_i - \\mathbf{x}^T_i \\beta)^2, \\ \\mathrm{s.t.} \\sum_{j=1}^p |\\beta_j| \\leq c\\)\n\n\n\n\\(\\uparrow c \\implies \\downarrow \\lambda\\), i.e., \\(\\hat{\\beta}_{Lasso} \\rightarrow OLS\\)\nSparsity - feature selection\n\n\n\n\n\n\n\n\n\n\n\n\n\nConsider the following coefficients, When \\(\\lambda = 0\\), then the lasso simply gives the least squares fit,\nand when \\(\\lambda\\) becomes sufficiently large, the lasso gives the null model in which all coefficient estimates equal zero\nMoving from left to right in the axis, we can see that the first lasso results in a model containing only this blue term over here, followed by this orange and red coef. Eventually, the remaining variables enter the model.\nThus, depending on the value of \\(\\lambda\\), the lasso can produce a model involving any number of parameter"
+  },
+  {
+    "objectID": "Guest_Lecture.html#lasso-2",
+    "href": "Guest_Lecture.html#lasso-2",
+    "title": "Species Distribution modelling",
+    "section": "LASSO",
+    "text": "LASSO\n\nLasso regression uses the \\(L_1\\) norm as its penalty function. Thus, the cost function for Lasso regression is \\[\\text{C}_L(\\boldsymbol{\\beta})= \\sum_{i=1}^{n}(y_i-\\boldsymbol{x}_i^{\\intercal}\\boldsymbol{\\beta})^2+ \\color{orange}{\\lambda \\sum_{j=1}^{p}|\\beta_j|} \\]\n\\(\\boldsymbol{\\hat{\\beta}}_{Lasso}=\\operatorname*{argmin}_{\\boldsymbol{\\beta}}\\text{C}_L{(\\boldsymbol{\\beta})}\\).\n\nNo closed form solution for \\(\\boldsymbol{\\hat{\\beta}}_{Lasso}\\), so we can use the least angle regression (LAR) algorithm to solve it.\n\n\n\n\n\nGeometric interpretation\n\\(\\mathrm{argmin}_\\beta \\ \\sum_i^n ( y_i - \\mathbf{x}^T_i \\beta)^2, \\ \\mathrm{s.t.} \\sum_{j=1}^p |\\beta_j| \\leq c\\)\n\n\n\n\\(\\uparrow c \\implies \\downarrow \\lambda\\), i.e., \\(\\hat{\\beta}_{Lasso} \\rightarrow OLS\\)\nSparsity - feature selection\nHow do we choose lambda?"
+  },
+  {
+    "objectID": "Guest_Lecture.html#choosing-lambda",
+    "href": "Guest_Lecture.html#choosing-lambda",
+    "title": "Species Distribution modelling",
+    "section": "Choosing \\(\\lambda\\)",
+    "text": "Choosing \\(\\lambda\\)\n\n\\(\\lambda\\) is a tuning parameter, and therefore it cannot be found analytically.\n\n\nWe choose a grid of \\(\\lambda\\) values\nCompute the cross-validation error for each value of \\(\\lambda\\).\nSelect the tuning parameter value for which the cross-validation error is smallest\n\n\n\n\n\\(\\lambda\\) is a tuning parameter, and therefore it cannot be found analytically. Instead, you have to implement a trial and error process with various values for \\(\\lambda\\) , and determine which seems to be a good one.\none fold is held out as and the model is fitted to the training data conformed by the remaining folds\nThe MSE compares how close the models’ predictions are to the true values of the data in the fold being retained"
+  },
+  {
+    "objectID": "Guest_Lecture.html#elastic-nets",
+    "href": "Guest_Lecture.html#elastic-nets",
+    "title": "Species Distribution modelling",
+    "section": "Elastic Nets",
+    "text": "Elastic Nets\nThe elastic nets combine the strengths of Lasso and ridge regression by including the penalties from both \\(L_1\\) and \\(L_2\\) regularisation.\n\\[\\text{C}_{\\text{E}}(\\boldsymbol{\\beta}) =         \\|\\mathbf{y}-\\boldsymbol{X}\\boldsymbol{\\beta}\\|^2+\\lambda_1\\|\\boldsymbol{\\beta}\\|_1+\\lambda_2\\|\\boldsymbol{\\beta}\\|_2^2\\] where \\(\\lambda_1\\) and \\(\\lambda_2\\) are regularisation parameters\nThe elastic net estimate \\(\\hat{\\boldsymbol{\\beta}}_{\\text{E}}\\) is\n\\[\\hat{\\boldsymbol{\\beta}}_{\\text{E}}=\n      \\mathrm{argmin}_\\beta(\n        \\|\\mathbf{y}-\\boldsymbol{X}\\boldsymbol{\\beta}\\|^2+\\lambda_1\\|\\boldsymbol{\\beta}\\|_1+\\lambda_2\\|\\boldsymbol{\\beta}\\|_2^2)\\]\n\nThere is no closed form solution for \\(\\hat{\\boldsymbol{\\beta}}_{\\text{E}}\\)\n\\(\\lambda_1, \\lambda_2 &gt; 0\\)\n\nwhen \\(\\lambda_1=0\\) and \\(\\lambda_2=1\\) this corresponds to ridge regression.\nwhen \\(\\lambda_1=1\\) and and \\(\\lambda_2=0\\) this corresponds to Lasso regression.\n\n\n\n\nSpecifically, elastic nets use the sum of \\(L_1\\) and squared\\(L_2\\) norms as the penalty function.\nThe cost function for elastic nets takes the form where \\(\\lambda_1, \\lambda_2\\) are regularisation parameters\nThe elastic net estimate is\n\\(\\mbox{C}_{\\mbox{E}}(\\boldsymbol{\\beta})\\) is convex and thus it has an unique minimum\nIt is important to highlight these two hyperparameters"
+  },
+  {
+    "objectID": "Guest_Lecture.html#elastic-nets-1",
+    "href": "Guest_Lecture.html#elastic-nets-1",
+    "title": "Species Distribution modelling",
+    "section": "Elastic Nets",
+    "text": "Elastic Nets\nIn practice we use the following cost function:\n\\[ \\text{RSS}(\\hat{\\mathbf{y}}) = \\sum_{i=1}^{n}(y_i-\\hat{y}_i)^2 + \\lambda\\left((1-\\alpha)\\sum_{j=1}^{p}\\beta_j^2 + \\alpha\\sum_{j=1}^{p}|\\beta_j|\\right)\\]\n\n\n\nChanging \\(\\alpha\\) will result in some coefficients shrinking and other coefficients being set to \\(0\\).\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nwhere \\(n\\) is the number of samples, \\(p\\) the number of parameters, and \\(\\lambda,\\alpha\\) hyperparameters that control the shrinkage. Have a look at the aforementioned paper to see how this cost function is similar to the general one we introduced earlier.\nThe important thing to notice here is that when \\(\\alpha=0\\) this corresponds to ridge regression whereas when \\(\\alpha=1\\) this corresponds to Lasso regression. This means that if we decide to plug in \\(0\\) for that parameter, the penalty function reduces to the \\(L_1\\) (ridge) term and if we set the parameter to 1 we get the \\(L_2\\) (lasso) term.\nWe can choose a value of \\(\\alpha\\) between \\(0\\) and \\(1\\) to optimize the elastic net"
+  },
+  {
+    "objectID": "Guest_Lecture.html#elastic-nets-2",
+    "href": "Guest_Lecture.html#elastic-nets-2",
+    "title": "Species Distribution modelling",
+    "section": "Elastic Nets",
+    "text": "Elastic Nets\nIn practice we use the following cost function:\n\\[ \\text{RSS}(\\hat{\\mathbf{y}}) = \\sum_{i=1}^{n}(y_i-\\hat{y}_i)^2 + \\lambda\\left((1-\\alpha)\\sum_{j=1}^{p}\\beta_j^2 + \\alpha\\sum_{j=1}^{p}|\\beta_j|\\right)\\]\n\n\n\nChanging \\(\\alpha\\) will result in some coefficients shrinking and other coefficients being set to \\(0\\).\nWe can tune the model by iterating over a number of \\(\\alpha\\) and \\(\\lambda\\) pairs and see which pair has the lowest error.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nwhere \\(n\\) is the number of samples, \\(p\\) the number of parameters, and \\(\\lambda,\\alpha\\) hyperparameters that control the shrinkage. Have a look at the aforementioned paper to see how this cost function is similar to the general one we introduced earlier.\nThe important thing to notice here is that when \\(\\alpha=0\\) this corresponds to ridge regression whereas when \\(\\alpha=1\\) this corresponds to Lasso regression. This means that if we decide to plug in \\(0\\) for that parameter, the penalty function reduces to the \\(L_1\\) (ridge) term and if we set the parameter to 1 we get the \\(L_2\\) (lasso) term.\nWe can choose a value of \\(\\alpha\\) between \\(0\\) and \\(1\\) to optimize the elastic net"
+  },
+  {
+    "objectID": "Guest_Lecture.html#ridge-regression---damselfly-case-study",
+    "href": "Guest_Lecture.html#ridge-regression---damselfly-case-study",
+    "title": "Species Distribution modelling",
+    "section": "Ridge regression - Damselfly case study",
+    "text": "Ridge regression - Damselfly case study\n\nThe objective function for logistic regression is the penalized negative binomial log-likelihood\n\n\\[C_R(\\beta)   = -\\sum_{i=1}^n \\left[y_i \\log(p_i)) + (1-y_i)) \\log(1-p_i)\\right]+ \\color{tomato}{\\lambda||\\beta||^2_2}\\]\n\nWe can run a k-fold cross-validation to choose the best shrinkage parameter \\(\\lambda\\) according to the deviance.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nThe x-axis refers to the values of \\(\\lambda\\) while the y-axis refers to the value of each coefficient.\nEach line represents one coefficient from the model\nAs \\(\\lmabda\\) decreases, the values of the coefficients shrink to zero.\nOn the graph, you can also see two vertical lines. The one on the right is at the minimum Deviance , and the left vertical line is within one standard error of the minimum Deviance"
+  },
+  {
+    "objectID": "Guest_Lecture.html#lasso---damselfly-case-study",
+    "href": "Guest_Lecture.html#lasso---damselfly-case-study",
+    "title": "Species Distribution modelling",
+    "section": "LASSO - Damselfly case study",
+    "text": "LASSO - Damselfly case study\n\nThe objective function for logistic regression LASSO is\n\\[C_L(\\beta)   = -\\sum_{i=1}^n \\left[y_i \\log(p_i)) + (1-y_i)) \\log(1-p_i)\\right]+ \\color{tomato}{\\lambda||\\beta||_1}\\]\nThe size of the models decreases as \\(\\lambda\\) increases."
+  },
+  {
+    "objectID": "Guest_Lecture.html#elastic-nets---damselfly-case-study",
+    "href": "Guest_Lecture.html#elastic-nets---damselfly-case-study",
+    "title": "Species Distribution modelling",
+    "section": "Elastic nets - Damselfly case study",
+    "text": "Elastic nets - Damselfly case study\nWe can generalise the elastic net to our logistic regression model:\n\\[\n\\begin{aligned}\ny_i \\sim \\mathrm{Binomial}(1,p_i)\\\\\n\\mathrm{logit}(p_i) = \\beta_0 + \\beta_1 \\text{bioclim}_{1i}+ \\ldots\n\\end{aligned}\n\\]\nBy adding the penalty term to the log-loss cost function:\n\\[C_E(\\beta)   = \\text{log-loss}+ \\color{tomato}{\\lambda\\left((1-\\alpha)\\sum_{j=1}^{p}\\beta_j^2 + \\alpha\\sum_{j=1}^{p}|\\beta_j|\\right)}\\]\n\n\n\nPros 👍:\n\nReduces RSS/MSE substantially\nPerforms simultaneous parameter shrinkage and variable selection\nHelps when \\(p &gt; n\\)\nEnforces sparsity of parameters\nHelps with multicollinearity\n\n\n\n\nCons 😒:\n\nIt can suffer from double shrinkage\nProvides biased parameter estimates"
+  },
+  {
+    "objectID": "Guest_Lecture.html#model-validation-test",
+    "href": "Guest_Lecture.html#model-validation-test",
+    "title": "Species Distribution modelling",
+    "section": "Model validation & test",
+    "text": "Model validation & test\n\n\nWe can compare each of the fitted model predictive performance on the validation data set\n\n\n\n\n\n\n\n\n\n\nThe predictive performance of the best model can be then assessed on the test data set:\n\n\n\n\n\n\n\n\n.metric\n.estimator\n.estimate\n\n\n\n\naccuracy\nbinary\n0.83\n\n\nsensitivity\nbinary\n0.98\n\n\nspecificity\nbinary\n0.33\n\n\nppv\nbinary\n0.83\n\n\nnpv\nbinary\n0.81"
+  },
+  {
+    "objectID": "Guest_Lecture.html#visualizing-current-and-potential-distribution.",
+    "href": "Guest_Lecture.html#visualizing-current-and-potential-distribution.",
+    "title": "Species Distribution modelling",
+    "section": "Visualizing current and potential distribution.",
+    "text": "Visualizing current and potential distribution.\nWe can then predict the current distribution of E. viridilum and compare it against the potential distribution under a climate change scenario using the CMIP6 climate model output for 2021-2040."
+  },
+  {
+    "objectID": "Guest_Lecture.html#suggested-readings",
+    "href": "Guest_Lecture.html#suggested-readings",
+    "title": "Species Distribution modelling",
+    "section": "Suggested Readings",
+    "text": "Suggested Readings\n\n\n\n\nGareth, J., Daniela, W., Trevor, H., & Robert, T. (2013). An introduction to statistical learning: with applications in R. Spinger.\nHastie, T., Tibshirani, R., Friedman, J. H., & Friedman, J. H. (2009). The elements of statistical learning: data mining, inference, and prediction (Vol. 2, pp. 1-758). New York: springer.\nHoerl, A. E., & Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. Technometrics, 12(1), 55-67.\nTibshirani, R. (1996). Regression shrinkage and selection via the lasso. Journal of the Royal Statistical Society: Series B (Methodological), 58(1), 267-288.\nZou, H., & Hastie, T. (2005). Regularization and variable selection via the elastic net. Journal of the royal statistical society: series B (statistical methodology), 67(2), 301-320."
   }
 ]

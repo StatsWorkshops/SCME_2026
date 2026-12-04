@@ -3,7 +3,7 @@ project:
   output-dir: docs
   render:
   - index.qmd
-  - slides.qmd
+  - Guest_Lecture.qmd
   - practical.qmd
   resources:
   - poly-app.html
@@ -14,7 +14,7 @@ website:
     left:
     - href: index.qmd
       text: Home
-    - href: slides.qmd
+    - href: Guest_Lecture.qmd
       text: Slides
     - href: practical.qmd
       text: Practical
