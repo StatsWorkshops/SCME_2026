@@ -1,0 +1,1510 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else  
+    % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\setcounter{secnumdepth}{5}
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+% load packages
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{eso-pic}
+\usepackage{fancyhdr}
+\usepackage{sectsty}
+\usepackage{fontspec}
+\usepackage{titlesec}
+
+%% Set page size with a wider right margin
+\geometry{a4paper, total={170mm,257mm}, left=20mm, top=20mm, bottom=20mm, right=50mm}
+
+%% Let's define some colours
+\definecolor{uniblue}{HTML}{003865}
+\definecolor{burgundy}{HTML}{7D2239}
+\definecolor{cobalt}{HTML}{005C8A}
+\definecolor{lavender}{HTML}{5B4D94}
+\definecolor{leaf}{HTML}{006630}
+\definecolor{moss}{HTML}{385A4F}
+\definecolor{pillarbox}{HTML}{B30C00}
+\definecolor{rust}{HTML}{9A3A06}
+\definecolor{sandstone}{HTML}{52473B}
+\definecolor{skyblue}{HTML}{005398}
+\definecolor{slate}{HTML}{4F5961}
+\definecolor{thistle}{HTML}{951272}
+
+%\definecolor{light}{HTML}{E6E6FA} % original from template - redefined below as uni blue at 10 percent:
+\colorlet{light}{uniblue!10}
+%\definecolor{highlight}{HTML}{800080} % original from template - redefined below as uni's skyblue:
+\colorlet{highlight}{skyblue}
+%\definecolor{dark}{HTML}{330033} % original from template - redefined below as uni blue at 100 percent:
+\colorlet{dark}{uniblue}
+
+%% Let's add the border on the right hand side 
+\AddToShipoutPicture{% 
+    \AtPageLowerLeft{% 
+        \put(\LenToUnit{\dimexpr\paperwidth-3cm},0){% 
+            \color{light}\rule{3cm}{\LenToUnit\paperheight}%
+          }%
+     }%
+     % logo
+    \AtPageLowerLeft{% start the bar at the bottom right of the page
+        \put(\LenToUnit{\dimexpr\paperwidth-2.25cm},27.2cm){% move it to the top right
+            \color{light}\includegraphics[width=2.25cm]{_extensions/nrennie/PrettyPDF/uni_logo_boxed.jpg}
+          }%
+     }%
+}
+
+%% Style the page number
+\fancypagestyle{mystyle}{
+  \fancyhf{}
+  \renewcommand\headrulewidth{0pt}
+  \fancyfoot[R]{\thepage}
+  \fancyfootoffset{3.5cm}
+}
+\setlength{\footskip}{20pt}
+
+%% style the chapter/section fonts
+\chapterfont{\color{uniblue}\fontsize{20}{16.8}\selectfont}
+\sectionfont{\color{uniblue}\fontsize{20}{16.8}\selectfont}
+\subsectionfont{\color{skyblue}\fontsize{14}{16.8}\selectfont}
+\titleformat{\subsection}
+  {\color{uniblue!90}\sffamily\Large\bfseries}{\thesubsection}{1em}{}[{\titlerule[0.8pt]}]
+\subsubsectionfont{\color{cobalt}}
+
+\renewcommand\thesection{\color{slate}\arabic{section}}
+  
+% left align title
+\makeatletter
+\renewcommand{\maketitle}{\bgroup\setlength{\parindent}{0pt}
+\begin{flushleft}
+  {\color{uniblue}\sffamily\huge\textbf{\@title}} \vspace{0.3cm} \newline
+  {\Large {\@subtitle}} \newline
+  \@author
+\end{flushleft}\egroup
+}
+\makeatother
+
+%% Use some custom fonts
+\setsansfont{Ubuntu}[
+    Path=_extensions/nrennie/PrettyPDF/Ubuntu/,
+    Scale=0.9,
+    Extension = .ttf,
+    UprightFont=*-Regular,
+    BoldFont=*-Bold,
+    ItalicFont=*-Italic,
+    ]
+
+\setmainfont{Ubuntu}[
+    Path=_extensions/nrennie/PrettyPDF/Ubuntu/,
+    Scale=0.9,
+    Extension = .ttf,
+    UprightFont=*-Regular,
+    BoldFont=*-Bold,
+    ItalicFont=*-Italic,
+    ]
+<style>
+  .custom-small table {
+    font-size: .8em
+  }
+  .custom-tiny table {
+    font-size: .6em
+  }
+</style>
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{tcolorbox}{}{\usepackage[skins,breakable]{tcolorbox}}
+\@ifpackageloaded{fontawesome5}{}{\usepackage{fontawesome5}}
+\definecolor{quarto-callout-color}{HTML}{909090}
+\definecolor{quarto-callout-note-color}{HTML}{0758E5}
+\definecolor{quarto-callout-important-color}{HTML}{CC1914}
+\definecolor{quarto-callout-warning-color}{HTML}{EB9113}
+\definecolor{quarto-callout-tip-color}{HTML}{00A047}
+\definecolor{quarto-callout-caution-color}{HTML}{FC5300}
+\definecolor{quarto-callout-color-frame}{HTML}{acacac}
+\definecolor{quarto-callout-note-color-frame}{HTML}{4582ec}
+\definecolor{quarto-callout-important-color-frame}{HTML}{d9534f}
+\definecolor{quarto-callout-warning-color-frame}{HTML}{f0ad4e}
+\definecolor{quarto-callout-tip-color-frame}{HTML}{02b875}
+\definecolor{quarto-callout-caution-color-frame}{HTML}{fd7e14}
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\makeatletter
+\@ifpackageloaded{tcolorbox}{}{\usepackage[skins,breakable]{tcolorbox}}
+\makeatother
+\makeatletter
+\@ifundefined{shadecolor}{\definecolor{shadecolor}{rgb}{.97, .97, .97}}{}
+\makeatother
+\makeatletter
+\@ifundefined{codebgcolor}{\definecolor{codebgcolor}{named}{light}}{}
+\makeatother
+\makeatletter
+\ifdefined\Shaded\renewenvironment{Shaded}{\begin{tcolorbox}[colback={codebgcolor}, frame hidden, enhanced, sharp corners, breakable, boxrule=0pt]}{\end{tcolorbox}}\fi
+\makeatother
+\makeatletter
+\@ifpackageloaded{fontawesome5}{}{\usepackage{fontawesome5}}
+\makeatother
+
+\usepackage{bookmark}
+
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same} % disable monospaced font for URLs
+\hypersetup{
+  pdftitle={Practical},
+  pdfauthor={Jafet Belmont},
+  colorlinks=true,
+  linkcolor={highlight},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={highlight},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Practical}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{Species Distribution modelling using ML methods}
+\author{Jafet Belmont}
+\date{}
+
+\begin{document}
+\maketitle
+
+\pagestyle{mystyle}
+
+
+\section{Overview}\label{sec-linmodel}
+
+In this practical we will:
+
+\begin{itemize}
+\item
+  Prepare the data for modelling using machine learning approaches
+\item
+  Fit a logistic regression models using R and perform model selection
+  based on AIC
+\item
+  Fit regularization regression using R and assess predictive
+  performance
+\item
+  Map the potential distribution of the species of interest.
+\end{itemize}
+
+Invasive species are nonindigenous organisms, often introduced by human
+activities, that can cause major economic losses due to the
+environmental harm they cause to ecosystems, resulting in negative
+impacts on public health. For this practical, we are going to study the
+distribution of the small red-eyed damselflies (\emph{Erythromma
+viridulum}) in Great Britain (GB), an invasive species that colonized
+the UK in the early 2000s and began spreading up North across England
+and Wales.
+
+You will be using data from 2015 to 2020 (sampling period in which the
+species' distribution has remained relatively constant)obtained from the
+British Dragonfly Recording Scheme to establish the relationship between
+species occurrences and a set of 19 bio-climatic variables included in
+the WorldClim dataset:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.3472}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.6528}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Variable
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description \faIcon{temperature-low}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+bio\_clim1 & Annual Mean Temperature \\
+bio\_clim2 & Mean Diurnal Range (Mean of monthly (max temp - min
+temp)) \\
+bio\_clim3 & Isothermality (BIO2/BIO7) (×100) \\
+bio\_clim4 & Temperature Seasonality (standard deviation ×100) \\
+bio\_clim5 & Max Temperature of Warmest Month \\
+bio\_clim6 & Min Temperature of Coldest Month \\
+bio\_clim7 & Temperature Annual Range (BIO5-BIO6) \\
+bio\_clim8 & Mean Temperature of Wettest Quarter \\
+bio\_clim9 & Mean Temperature of Driest Quarter \\
+bio\_clim10 & Mean Temperature of Warmest Quarter \\
+bio\_clim11 & Mean Temperature of Coldest Quarter \\
+bio\_clim12 & Annual Precipitation \\
+bio\_clim13 & Precipitation of Wettest Month \\
+bio\_clim14 & Precipitation of Driest Month \\
+bio\_clim15 & Precipitation Seasonality (Coefficient of Variation) \\
+bio\_clim16 & Precipitation of Wettest Quarter \\
+bio\_clim17 & Precipitation of Driest Quarter \\
+bio\_clim18 & Precipitation of Warmest Quarter \\
+bio\_clim19 & Precipitation of Coldest Quarter \\
+\end{longtable}
+
+\section{Data preprocessing}\label{data-preprocessing}
+
+\subsection{Data loading and
+visualization}\label{data-loading-and-visualization}
+
+Libraries to load:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# (1) libraries for data wrangling and visualization}
+
+\FunctionTok{library}\NormalTok{(tidyr)}
+\FunctionTok{library}\NormalTok{(dplyr)}
+\FunctionTok{library}\NormalTok{(ggplot2)}
+\FunctionTok{library}\NormalTok{(patchwork)}
+\FunctionTok{library}\NormalTok{(rsample)}
+
+\CommentTok{\# (2) libraries for spatial data manipulation and visualization}
+
+\FunctionTok{library}\NormalTok{(sf)}
+\FunctionTok{library}\NormalTok{(terra)}
+\FunctionTok{library}\NormalTok{(tidyterra)}
+\FunctionTok{library}\NormalTok{(viridis)}
+
+\CommentTok{\# (3) libraries for data analysis}
+
+\FunctionTok{library}\NormalTok{(caret)}
+\FunctionTok{library}\NormalTok{(corrplot)}
+\FunctionTok{library}\NormalTok{(MASS)}
+\FunctionTok{library}\NormalTok{(sjPlot)}
+\FunctionTok{library}\NormalTok{(performance)}
+\FunctionTok{library}\NormalTok{(glmnet)}
+\FunctionTok{library}\NormalTok{(yardstick)}
+\end{Highlighting}
+\end{Shaded}
+
+First, we read the data sets we will use on this session which can be
+downloaded below:
+
+We can use the \texttt{read.csv} function to read the csv file and the
+\texttt{rast} function from the \texttt{terra} package to load our
+raster data. Let's begin loading the \emph{E. viridilum} occurrence data
+and the current bioclimate variables into R:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{occ\_data }\OtherTok{\textless{}{-}} \FunctionTok{read.csv}\NormalTok{(}\StringTok{"E\_viridulum\_occ.csv"}\NormalTok{)}
+\NormalTok{bioclim\_r }\OtherTok{\textless{}{-}} \FunctionTok{rast}\NormalTok{(}\StringTok{"bioclim.tiff"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+To visualize our data we can convert our data frame to aspatial
+\texttt{sf} object using the function \texttt{st\_as\_sf} from the
+\texttt{sf} library
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{occ\_data\_sf }\OtherTok{\textless{}{-}}\NormalTok{ occ\_data }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{st\_as\_sf}\NormalTok{(}\AttributeTok{coords =} \FunctionTok{c}\NormalTok{(}\StringTok{"longitude"}\NormalTok{, }\StringTok{"latitude"}\NormalTok{),}
+                                     \AttributeTok{crs =} \DecValTok{27700}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Here, we have used the pipeline command \texttt{\%\textgreater{}\%} to
+pass our data frame to the \texttt{st\_as\_sf()} function. Then, we
+specify the columns containing the coordinate information and then
+assigne the correct CRS using the EPSG code (27700) for the UK.
+
+Now we can use \texttt{ggplot} to visualize our data by adding:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  a raster layer using the \texttt{geom\_spatraster} function from the
+  \texttt{tidyterra} package. Notice that each individual layers of our
+  raster object can be accessed using the \texttt{\$} symbol. Here we
+  selected \texttt{bio\_1} which contains the annual mean temperature.
+\item
+  add the occurrence data using the \texttt{geom\_sf} function from
+  \texttt{sf} which receives as argument the spatial \texttt{sf} class
+  of object we just created. We can colour our points based on the
+  occurrence status.
+\item
+  Select appropriate filling and coloring palettes (type
+  \texttt{?scale\_fill\_viridis} and \texttt{?scale\_color\_manual} for
+  more details)
+\end{enumerate}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ggplot}\NormalTok{() }\SpecialCharTok{+} 
+  \FunctionTok{geom\_spatraster}\NormalTok{(}\AttributeTok{data=}\NormalTok{bioclim\_r}\SpecialCharTok{$}\NormalTok{bio\_1) }\SpecialCharTok{+} 
+  \FunctionTok{geom\_sf}\NormalTok{(}\AttributeTok{data=}\NormalTok{occ\_data\_sf,}\FunctionTok{aes}\NormalTok{(}\AttributeTok{color=}\FunctionTok{factor}\NormalTok{(presence)),}\AttributeTok{size=}\DecValTok{1}\NormalTok{)}\SpecialCharTok{+}
+  \FunctionTok{scale\_fill\_viridis}\NormalTok{(}\AttributeTok{name=}\StringTok{"Annual Mean Temperature"}\NormalTok{,}
+                    \AttributeTok{direction =} \SpecialCharTok{{-}}\DecValTok{1}\NormalTok{,}
+                    \AttributeTok{na.value =} \StringTok{"transparent"}\NormalTok{)}\SpecialCharTok{+}
+  \FunctionTok{scale\_color\_manual}\NormalTok{(}\AttributeTok{name=}\StringTok{"Occupancy status"}\NormalTok{,}
+                     \AttributeTok{values=}\FunctionTok{c}\NormalTok{(}\StringTok{"black"}\NormalTok{,}\StringTok{"orange"}\NormalTok{),}
+                     \AttributeTok{labels=}\FunctionTok{c}\NormalTok{(}\StringTok{"Absence"}\NormalTok{,}\StringTok{"Presence"}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}
+\pandocbounded{\includegraphics[keepaspectratio]{practical_files/figure-pdf/unnamed-chunk-5-1.pdf}}
+\end{center}
+
+\subsection{Data spliting}\label{data-spliting}
+
+Now we will split our data as follows : 60\% into training, 20\% in
+validation, and 20\% in testing. To do so we will remove the columns
+containing the spatial coordinates using the \texttt{select()} function
+from the \texttt{dplyr} package, and then use
+\texttt{initial\_validation\_split()} function from the \texttt{rsample}
+package to the create a random three-way split of the data into a
+\textbf{training} set, a \textbf{validation} set, and a \textbf{testing}
+set as follows:
+
+\begin{tcolorbox}[enhanced jigsaw, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Note}, colframe=quarto-callout-note-color-frame, leftrule=.75mm, bottomrule=.15mm, colbacktitle=quarto-callout-note-color!10!white, toptitle=1mm, toprule=.15mm, colback=white, titlerule=0mm, breakable, opacityback=0, bottomtitle=1mm, arc=.35mm, rightrule=.15mm, coltitle=black, left=2mm, opacitybacktitle=0.6]
+
+Remember to set seed before splitting your data to ensure consistent and
+reproducible results.
+
+\end{tcolorbox}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(rsample)}
+
+\CommentTok{\# set seed for consistent results}
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{123}\NormalTok{)}
+
+\CommentTok{\# intiial split}
+\NormalTok{occ\_split }\OtherTok{\textless{}{-}}\NormalTok{ occ\_data }\SpecialCharTok{\%\textgreater{}\%} 
+\NormalTok{  dplyr}\SpecialCharTok{::}\FunctionTok{select}\NormalTok{(}\SpecialCharTok{{-}}\FunctionTok{c}\NormalTok{(}\StringTok{"longitude"}\NormalTok{,}\StringTok{"latitude"}\NormalTok{)) }\SpecialCharTok{\%\textgreater{}\%} 
+\NormalTok{  rsample}\SpecialCharTok{::}\FunctionTok{initial\_validation\_split}\NormalTok{( }\AttributeTok{prop =} \FunctionTok{c}\NormalTok{(}\FloatTok{0.60}\NormalTok{,}\FloatTok{0.20}\NormalTok{), }\AttributeTok{strata =}\NormalTok{ presence)}
+
+\CommentTok{\# store each data set }
+\NormalTok{train\_data }\OtherTok{\textless{}{-}} \FunctionTok{training}\NormalTok{(occ\_split)}
+\NormalTok{val\_data }\OtherTok{\textless{}{-}} \FunctionTok{validation}\NormalTok{(occ\_split)}
+\NormalTok{test\_data  }\OtherTok{\textless{}{-}}  \FunctionTok{testing}\NormalTok{(occ\_split)}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Scaling the predictors}\label{scaling-the-predictors}
+
+Now that we have split the data we can standardize our predictors by
+removing the mean and dividing over their standard deviation to ensure
+they all have mean zero and unit variance. This is an important step,
+not inly for numercial reasons, but also to make covariates effects
+comparable, especially if they have been measured at different scales.
+
+Pre-processing transformation should be estimated from the training data
+and then applied to any data set with the same variables to avoid
+\textbf{data leakage}.
+
+\begin{tcolorbox}[enhanced jigsaw, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Note}, colframe=quarto-callout-note-color-frame, leftrule=.75mm, bottomrule=.15mm, colbacktitle=quarto-callout-note-color!10!white, toptitle=1mm, toprule=.15mm, colback=white, titlerule=0mm, breakable, opacityback=0, bottomtitle=1mm, arc=.35mm, rightrule=.15mm, coltitle=black, left=2mm, opacitybacktitle=0.6]
+
+\textbf{Data leakage} occurs when information from outside the training
+dataset is used to create the model, giving you overly optimistic
+performance estimates that won't generalize to new data.
+
+\end{tcolorbox}
+
+To achieve this, we can use the \texttt{preProcess()} function from the
+\texttt{caret} package and then replace the values of our covariates in
+the training, validation and testing set by passing the precomputed
+scaling parameters via the \texttt{predict} function as follows:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(caret)}
+
+\NormalTok{scalingData }\OtherTok{\textless{}{-}}\NormalTok{ train\_data }\SpecialCharTok{\%\textgreater{}\%} 
+\NormalTok{  dplyr}\SpecialCharTok{::}\FunctionTok{select}\NormalTok{(}\SpecialCharTok{{-}}\StringTok{"presence"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{preProcess}\NormalTok{(}\AttributeTok{method =} \FunctionTok{c}\NormalTok{(}\StringTok{"center"}\NormalTok{, }\StringTok{"scale"}\NormalTok{))}
+
+\NormalTok{train\_data[,}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{] }\OtherTok{\textless{}{-}} \FunctionTok{predict}\NormalTok{(scalingData,train\_data[,}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{] )}
+\NormalTok{val\_data[,}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{] }\OtherTok{\textless{}{-}} \FunctionTok{predict}\NormalTok{(scalingData,val\_data[,}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{] )}
+\NormalTok{test\_data[,}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{] }\OtherTok{\textless{}{-}} \FunctionTok{predict}\NormalTok{(scalingData,test\_data[,}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{] )}
+\end{Highlighting}
+\end{Shaded}
+
+\section{Exploratory analysis}\label{exploratory-analysis}
+
+Now that we have split our data and applied proper scaling we can carry
+on with some exploratory analysis on our training data set. For example,
+we can create a boxplot to explore whether the species presence records
+are associated with increasing mean annual temperature levels
+(\texttt{bio\_curr.1} in our training set) .
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ggplot}\NormalTok{(}\AttributeTok{data=}\NormalTok{ train\_data,}
+       \FunctionTok{aes}\NormalTok{(}\AttributeTok{x=}\FunctionTok{factor}\NormalTok{(presence),}
+           \AttributeTok{y=}\NormalTok{ bio\_curr}\FloatTok{.1}\NormalTok{,}\AttributeTok{fill=}\FunctionTok{factor}\NormalTok{(presence))) }\SpecialCharTok{+}
+  \FunctionTok{geom\_boxplot}\NormalTok{()}\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{y=}\StringTok{"Annaul mean temperture"}\NormalTok{,}\AttributeTok{x=}\StringTok{"Occurrence status"}\NormalTok{)}\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{legend.position =} \StringTok{\textquotesingle{}none\textquotesingle{}}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}
+\pandocbounded{\includegraphics[keepaspectratio]{practical_files/figure-pdf/unnamed-chunk-8-1.pdf}}
+\end{center}
+
+\begin{tcolorbox}[enhanced jigsaw, title={Task}, colframe=quarto-callout-warning-color-frame, leftrule=.75mm, bottomrule=.15mm, colbacktitle=quarto-callout-warning-color!10!white, toptitle=1mm, toprule=.15mm, colback=white, titlerule=0mm, breakable, opacityback=0, bottomtitle=1mm, arc=.35mm, rightrule=.15mm, coltitle=black, left=2mm, opacitybacktitle=0.6]
+
+Create a box plot that shows the annual precipitation by the species
+presence/absence records.
+
+Take hint
+
+Take a look at the variable description table to find out which variable
+in the training set correspond to the annual precipitation.
+
+Click here to see the solution
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ggplot}\NormalTok{(}\AttributeTok{data=}\NormalTok{ train\_data,}
+       \FunctionTok{aes}\NormalTok{(}\AttributeTok{x=}\FunctionTok{factor}\NormalTok{(presence),}
+           \AttributeTok{y=}\NormalTok{ bio\_curr}\FloatTok{.12}\NormalTok{,}\AttributeTok{fill=}\FunctionTok{factor}\NormalTok{(presence))) }\SpecialCharTok{+}
+  \FunctionTok{geom\_boxplot}\NormalTok{()}\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{y=}\StringTok{"Annaul precipitation"}\NormalTok{,}\AttributeTok{x=}\StringTok{"Occurrence status"}\NormalTok{)}\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{legend.position =} \StringTok{\textquotesingle{}none\textquotesingle{}}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}
+\pandocbounded{\includegraphics[keepaspectratio]{practical_files/figure-pdf/unnamed-chunk-9-1.pdf}}
+\end{center}
+
+\end{tcolorbox}
+
+We can also explore the relationship between our covariates to detect
+collinearity among them. To create a correlation plot we can compute the
+pairwise Pearson correlation using the \texttt{cor()} function and the
+pass this to the \texttt{corrplot()} function from the \texttt{corrplot}
+package as follow (type \texttt{?corrplot} for further details):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(corrplot)}
+
+\FunctionTok{cor}\NormalTok{(train\_data[, }\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{]) }\SpecialCharTok{\%\textgreater{}\%}
+\FunctionTok{corrplot}\NormalTok{( }\AttributeTok{method =} \StringTok{"color"}\NormalTok{, }\AttributeTok{tl.cex =} \FloatTok{0.8}\NormalTok{, }\AttributeTok{number.cex =} \FloatTok{0.7}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}
+\pandocbounded{\includegraphics[keepaspectratio]{practical_files/figure-pdf/unnamed-chunk-10-1.pdf}}
+\end{center}
+
+\section{Formal Analysis}\label{formal-analysis}
+
+\subsection{Logistic regression}\label{logistic-regression}
+
+We begin our analysis with the full (saturated) logistic regression
+model fo the form:
+
+\[
+\begin{aligned}
+y_i &\sim \text{Bernoulli}(p_i)\\
+\text{logit}(p_i) &= \beta_0 + \sum_{j=1}^{19} \beta_j\times \text{bioclim}_j 
+\end{aligned}
+\]
+
+In R, this model can be fitted using the \texttt{glm} functionas
+follows:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{full\_model }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(presence}\SpecialCharTok{\textasciitilde{}}\NormalTok{.,}\AttributeTok{data=}\NormalTok{train\_data,}\AttributeTok{family=}\StringTok{"binomial"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Here,the \texttt{\textasciitilde{}.} (tilde and fullstop) tells R to
+consider an additive model that includes all of the predictors in the
+\texttt{train\_data}. Notice that we set the \texttt{family="binomial"}
+as we are working with binary data.
+
+\begin{tcolorbox}[enhanced jigsaw, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Note}, colframe=quarto-callout-note-color-frame, leftrule=.75mm, bottomrule=.15mm, colbacktitle=quarto-callout-note-color!10!white, toptitle=1mm, toprule=.15mm, colback=white, titlerule=0mm, breakable, opacityback=0, bottomtitle=1mm, arc=.35mm, rightrule=.15mm, coltitle=black, left=2mm, opacitybacktitle=0.6]
+
+The \texttt{glm} function maximized the log-likelihood rather than
+minimizing the cost function. However, it can be shown that these two
+approaches lead to the same optimization problem.
+
+\end{tcolorbox}
+
+You can run a summary of the model using the \texttt{summary} function.
+However, since we have a large number of predictors we first need to
+select which once are more relevant for our response. In this,case we
+will select these based on the AIC.
+
+\begin{tcolorbox}[enhanced jigsaw, title={Question}, colframe=quarto-callout-tip-color-frame, leftrule=.75mm, bottomrule=.15mm, colbacktitle=quarto-callout-tip-color!10!white, toptitle=1mm, toprule=.15mm, colback=white, titlerule=0mm, breakable, opacityback=0, bottomtitle=1mm, arc=.35mm, rightrule=.15mm, coltitle=black, left=2mm, opacitybacktitle=0.6]
+
+When comparing multiple logistic regression models using Akaike's
+Information Criterion (AIC), which of the following indicates a better
+model?
+
+\begin{itemize}
+\tightlist
+\item
+  \begin{enumerate}
+  \def\labelenumi{(\Alph{enumi})}
+  \tightlist
+  \item
+    A higher AIC value\\
+  \end{enumerate}
+\item
+  \begin{enumerate}
+  \def\labelenumi{(\Alph{enumi})}
+  \setcounter{enumi}{1}
+  \tightlist
+  \item
+    A smaller AIC value\\
+  \end{enumerate}
+\item
+  \begin{enumerate}
+  \def\labelenumi{(\Alph{enumi})}
+  \setcounter{enumi}{2}
+  \tightlist
+  \item
+    An AIC value closer to zero
+  \end{enumerate}
+\end{itemize}
+
+\end{tcolorbox}
+
+\subsubsection{Model selection}\label{model-selection}
+
+Stepwise model selection is based on systematically searching through
+the entire list of variables not in the current model to make decisions
+on whether each should be included.
+
+We select the combination of variables that minimized our \(AIC\) by
+adding/removing variables from our initial model using the
+\texttt{stepAIC()} function from the \texttt{MASS} library.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{final\_model }\OtherTok{\textless{}{-}}\NormalTok{ MASS}\SpecialCharTok{::}\FunctionTok{stepAIC}\NormalTok{(full\_model,}\AttributeTok{trace =} \DecValTok{0}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+We can visualize our results using the \texttt{tab\_model()} and the
+\texttt{plot\_model()} functions from the \texttt{sjPlot} package.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{sjPlot}\SpecialCharTok{::}\FunctionTok{plot\_model}\NormalTok{(final\_model, }\AttributeTok{vline.color =} \StringTok{"red"}\NormalTok{,}\AttributeTok{transform =} \ConstantTok{NULL}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}
+\pandocbounded{\includegraphics[keepaspectratio]{practical_files/figure-pdf/unnamed-chunk-13-1.pdf}}
+\end{center}
+
+Here we see the coefficients of our final model on the log-odds scale
+(because we set \texttt{transform\ =\ NULL}). However, we can remove
+this option to see the effect that each covariate has on the odds of
+presence by setting \texttt{transfrom\ =\ "exp"}. For example, a table
+of our coefficients on the odds scale can be produces as follows:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{sjPlot}\SpecialCharTok{::}\FunctionTok{tab\_model}\NormalTok{(final\_model,}\AttributeTok{transform =} \StringTok{"exp"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}cccc@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+~ & \multicolumn{3}{c@{}}{%
+presence} \\
+Predictors & Odds Ratios & CI & p \\
+(Intercept) & 3.88 & 3.27~--~4.62 & \textbf{\textless0.001} \\
+bio curr 1 & 15.14 & 4.09~--~58.45 & \textbf{\textless0.001} \\
+bio curr 4 & 0.28 & 0.12~--~0.63 & \textbf{0.002} \\
+bio curr 7 & 1.63 & 0.89~--~3.01 & 0.117 \\
+bio curr 8 & 0.79 & 0.64~--~0.97 & \textbf{0.023} \\
+bio curr 11 & 0.28 & 0.08~--~1.01 & 0.054 \\
+bio curr 14 & 0.30 & 0.09~--~0.98 & \textbf{0.047} \\
+bio curr 15 & 10.34 & 4.17~--~26.58 & \textbf{\textless0.001} \\
+bio curr 16 & 0.00 & 0.00~--~0.00 & \textbf{\textless0.001} \\
+bio curr 17 & 13.88 & 2.99~--~65.75 & \textbf{0.001} \\
+bio curr 18 & 3.88 & 2.16~--~7.09 & \textbf{\textless0.001} \\
+bio curr 19 & 38.42 & 6.82~--~225.48 & \textbf{\textless0.001} \\
+Observations & \multicolumn{3}{l@{}}{%
+1114} \\
+R\textsuperscript{2} Tjur & \multicolumn{3}{l@{}}{%
+0.319} \\
+\end{longtable}
+
+Here we can see that the odds of \emph{E. viridilum} being present
+increases by 15 for each unit increase on the annual mean temperature
+(\texttt{bio\ curr\ 1})!
+
+\subsubsection{Model checking}\label{model-checking}
+
+As with any model we fit , we need to check whether our modelling
+assumptions are met. We can use the \texttt{check\_model()} function
+from the \texttt{performance} package to produce model diagnostic plots:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{performance}\SpecialCharTok{::}\FunctionTok{check\_model}\NormalTok{(final\_model,}
+                  \AttributeTok{check=}\FunctionTok{c}\NormalTok{(}\StringTok{"pp\_check"}\NormalTok{,}\StringTok{"binned\_residuals"}\NormalTok{,}
+                          \StringTok{"outliers"}\NormalTok{,}\StringTok{"qq"}\NormalTok{,}\StringTok{"vif"}\NormalTok{),}
+                  \AttributeTok{residual\_type =} \StringTok{"normal"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{practical_files/figure-pdf/unnamed-chunk-15-1.pdf}}
+
+\subsection{Reguralised regression}\label{reguralised-regression}
+
+\subsubsection{Ridge regression}\label{ridge-regression}
+
+Now we will fit a ridge regression using the \texttt{glmnet()} function
+from the \texttt{glmmnet} package. To do so, we will split our data into
+our design matrix \(X\) and the binary response \(Y\) as follows:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(glmnet)}
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{123}\NormalTok{)}
+\NormalTok{x }\OtherTok{\textless{}{-}} \FunctionTok{model.matrix}\NormalTok{(presence }\SpecialCharTok{\textasciitilde{}}\NormalTok{.}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{, }\AttributeTok{data =}\NormalTok{ train\_data)}
+\NormalTok{y }\OtherTok{\textless{}{-}}\NormalTok{ train\_data}\SpecialCharTok{$}\NormalTok{presence}
+\end{Highlighting}
+\end{Shaded}
+
+Then, we fit the model by setting \texttt{alpha=0} as follows:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit.ridge }\OtherTok{\textless{}{-}} \FunctionTok{glmnet}\NormalTok{(x, y, }\AttributeTok{alpha =} \DecValTok{0}\NormalTok{, }\AttributeTok{family =} \StringTok{"binomial"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+We can visualize parameter shrinkage using the \texttt{plot()} function:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{plot}\NormalTok{(fit.ridge, }\AttributeTok{xvar =} \StringTok{"lambda"}\NormalTok{, }\AttributeTok{label =} \ConstantTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}
+\pandocbounded{\includegraphics[keepaspectratio]{practical_files/figure-pdf/unnamed-chunk-18-1.pdf}}
+\end{center}
+
+We can tune the shrinkage parameter using \(k\)-fold cross validation
+via the \texttt{cv.glmnet()} function:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{cv.ridge }\OtherTok{\textless{}{-}} \FunctionTok{cv.glmnet}\NormalTok{(x, y, }\AttributeTok{alpha =} \DecValTok{0}\NormalTok{, }\AttributeTok{family =} \StringTok{"binomial"}\NormalTok{)}
+\NormalTok{cv.ridge}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+Call:  cv.glmnet(x = x, y = y, alpha = 0, family = "binomial") 
+
+Measure: Binomial Deviance 
+
+    Lambda Index Measure      SE Nonzero
+min 0.0179   100  0.8563 0.03405      19
+1se 0.3858    67  0.8903 0.02767      19
+\end{verbatim}
+
+Then, we can plot the binomial deviance for each value of
+\$\log \lambda as follows:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{plot}\NormalTok{(cv.ridge)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}
+\pandocbounded{\includegraphics[keepaspectratio]{practical_files/figure-pdf/unnamed-chunk-20-1.pdf}}
+\end{center}
+
+\begin{tcolorbox}[enhanced jigsaw, title={Question}, colframe=quarto-callout-tip-color-frame, leftrule=.75mm, bottomrule=.15mm, colbacktitle=quarto-callout-tip-color!10!white, toptitle=1mm, toprule=.15mm, colback=white, titlerule=0mm, breakable, opacityback=0, bottomtitle=1mm, arc=.35mm, rightrule=.15mm, coltitle=black, left=2mm, opacitybacktitle=0.6]
+
+What does the two vertical dashed lines in the plot above indicate?
+
+Show Answer
+
+The one on the right is the \(\lambda\) value at the minimum Deviance ,
+and the left vertical line is within one standard error of the minimum
+Deviance
+
+\end{tcolorbox}
+
+\begin{tcolorbox}[enhanced jigsaw, title={Task}, colframe=quarto-callout-warning-color-frame, leftrule=.75mm, bottomrule=.15mm, colbacktitle=quarto-callout-warning-color!10!white, toptitle=1mm, toprule=.15mm, colback=white, titlerule=0mm, breakable, opacityback=0, bottomtitle=1mm, arc=.35mm, rightrule=.15mm, coltitle=black, left=2mm, opacitybacktitle=0.6]
+
+Fit a new ridge logistic regression model named
+\texttt{fit.ridge.min.lambda} using the \(\lambda\) which is within one
+standard error of the minimum Deviance.
+
+Take hint
+
+Check the out put from \texttt{cv.ridge}. Then, you can specify a fixed
+the shrinkage parameter in the \texttt{glmnet} via the \texttt{lambda}
+argument.
+
+Click here to see the solution
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit.ridge.min.lambda }\OtherTok{\textless{}{-}} \FunctionTok{glmnet}\NormalTok{(x, y, }\AttributeTok{alpha =} \DecValTok{0}\NormalTok{, }
+                               \AttributeTok{family =} \StringTok{"binomial"}\NormalTok{,}
+                               \AttributeTok{lambda =}\NormalTok{ cv.ridge}\SpecialCharTok{$}\NormalTok{lambda}\FloatTok{.1}\NormalTok{se)}
+\end{Highlighting}
+\end{Shaded}
+
+\end{tcolorbox}
+
+\subsubsection{LASSO regression}\label{lasso-regression}
+
+We can fit a LASSO logistic regression in a similar fashion to the ridge
+regression. We just need to change \texttt{alpha=1} to apply the \(L_1\)
+norm penalty.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit.lasso }\OtherTok{\textless{}{-}} \FunctionTok{glmnet}\NormalTok{(x, y, }\AttributeTok{alpha =} \DecValTok{1}\NormalTok{, }\AttributeTok{family =} \StringTok{"binomial"}\NormalTok{)}
+\FunctionTok{plot}\NormalTok{(fit.lasso)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}
+\pandocbounded{\includegraphics[keepaspectratio]{practical_files/figure-pdf/unnamed-chunk-22-1.pdf}}
+\end{center}
+
+\begin{tcolorbox}[enhanced jigsaw, title={Question}, colframe=quarto-callout-tip-color-frame, leftrule=.75mm, bottomrule=.15mm, colbacktitle=quarto-callout-tip-color!10!white, toptitle=1mm, toprule=.15mm, colback=white, titlerule=0mm, breakable, opacityback=0, bottomtitle=1mm, arc=.35mm, rightrule=.15mm, coltitle=black, left=2mm, opacitybacktitle=0.6]
+
+How can you interpret the plot above?
+
+Show Answer
+
+Moving from left to right in the axis, we can see that the first lasso
+results in a model containing only the black term over, followed by an
+pink coefficient. Eventually, the remaining variables enter the model.
+
+\end{tcolorbox}
+
+Likewise, shrinkage parameter can be tuned using cross validation:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{cv.lasso }\OtherTok{\textless{}{-}} \FunctionTok{cv.glmnet}\NormalTok{(x, y, }\AttributeTok{alpha =} \DecValTok{1}\NormalTok{, }\AttributeTok{family =} \StringTok{"binomial"}\NormalTok{)}
+\FunctionTok{plot}\NormalTok{(cv.lasso)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}
+\pandocbounded{\includegraphics[keepaspectratio]{practical_files/figure-pdf/unnamed-chunk-23-1.pdf}}
+\end{center}
+
+\begin{tcolorbox}[enhanced jigsaw, title={Task}, colframe=quarto-callout-warning-color-frame, leftrule=.75mm, bottomrule=.15mm, colbacktitle=quarto-callout-warning-color!10!white, toptitle=1mm, toprule=.15mm, colback=white, titlerule=0mm, breakable, opacityback=0, bottomtitle=1mm, arc=.35mm, rightrule=.15mm, coltitle=black, left=2mm, opacitybacktitle=0.6]
+
+Fit a new LASSO logistic regression model named
+\texttt{fit.lasso.min.lambda} using the \(\lambda\) which is within one
+standard error of the minimum Deviance.
+
+Take hint
+
+Check the out put from \texttt{cv.lasso}. Then, you can specify a fixed
+the shrinkage parameter in the \texttt{glmnet} via the \texttt{lambda}
+argument.
+
+Click here to see the solution
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit.lasso.min.lambda }\OtherTok{\textless{}{-}} \FunctionTok{glmnet}\NormalTok{(x, y, }\AttributeTok{alpha =} \DecValTok{1}\NormalTok{, }
+                               \AttributeTok{family =} \StringTok{"binomial"}\NormalTok{,}
+                               \AttributeTok{lambda =}\NormalTok{ cv.lasso}\SpecialCharTok{$}\NormalTok{lambda}\FloatTok{.1}\NormalTok{se)}
+\end{Highlighting}
+\end{Shaded}
+
+\end{tcolorbox}
+
+\subsubsection{Elastic Nets}\label{elastic-nets}
+
+For elastic nets, recall that the cost function is given by:
+
+\[C_E(\beta)   = \text{log-loss}+ \color{tomato}{\lambda\left((1-\alpha)\sum_{j=1}^{p}\beta_j^2 + \alpha\sum_{j=1}^{p}|\beta_j|\right)}\]
+
+We can tune the model by iterating over a number of \(\alpha\) and
+\(\lambda\) pairs and see which pair has the lowest cross validation
+error.
+
+To achieve this, we will use the \texttt{train()} function from the
+\texttt{caret} package. For classification problems, the \texttt{train}
+function expects the response variable a categorical factor.
+
+Thus, we will first create a new data set named \texttt{train\_data\_f}
+and declare the response to be a factor via the \texttt{mutate()}
+function as follows:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{train\_data\_f }\OtherTok{\textless{}{-}}\NormalTok{ train\_data }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{presence =} \FunctionTok{as.factor}\NormalTok{(presence))}
+\end{Highlighting}
+\end{Shaded}
+
+We will use this data to train and tun the different
+\(\{\alpha , \lambda\}\) pairs (notice that tuning these parameters can
+take some time, so be patient):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{123}\NormalTok{)}
+\NormalTok{model.net }\OtherTok{\textless{}{-}} \FunctionTok{train}\NormalTok{(}
+\NormalTok{  presence }\SpecialCharTok{\textasciitilde{}}\NormalTok{.}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{, }\AttributeTok{data =}\NormalTok{ train\_data\_f, }\AttributeTok{method =} \StringTok{"glmnet"}\NormalTok{,}
+  \AttributeTok{trControl =} \FunctionTok{trainControl}\NormalTok{(}\StringTok{"cv"}\NormalTok{, }\AttributeTok{number =} \DecValTok{10}\NormalTok{),}
+  \AttributeTok{tuneLength =} \DecValTok{10}\NormalTok{, }\AttributeTok{family =} \StringTok{"binomial"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Now that we have tuned our hyperparameter we can simply fit our elastic
+net using the \texttt{glmnet} function as before by passing the tuned
+\(\{\alpha , \lambda\}\) parameters:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit.elastic.min.lambda }\OtherTok{\textless{}{-}} \FunctionTok{glmnet}\NormalTok{(x, y, }
+                          \AttributeTok{alpha =}\NormalTok{ model.net}\SpecialCharTok{$}\NormalTok{bestTune[}\DecValTok{1}\NormalTok{,}\DecValTok{1}\NormalTok{],}
+                          \AttributeTok{family =}\StringTok{"binomial"}\NormalTok{,}
+                          \AttributeTok{lambda =}\NormalTok{ model.net}\SpecialCharTok{$}\NormalTok{bestTune[}\DecValTok{1}\NormalTok{,}\DecValTok{2}\NormalTok{])}
+\end{Highlighting}
+\end{Shaded}
+
+\section{Model validation}\label{model-validation}
+
+Now that we have fitted 4 different models, is time to assess which one
+has the \emph{``best''} predictive power. To do so, we will evaluate how
+well the models predict the observed response variable on the
+\textbf{validation data} set we held out before.
+
+For our logistic regression we can do as follows:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{val.predict.glm }\OtherTok{\textless{}{-}} \FunctionTok{predict}\NormalTok{(final\_model, }
+\NormalTok{                           val\_data,}
+                           \AttributeTok{type =} \StringTok{"response"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+              \FunctionTok{cbind}\NormalTok{(val\_data,}\AttributeTok{pi =}\NormalTok{.) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{( }\AttributeTok{truth =}  \FunctionTok{factor}\NormalTok{(}\FunctionTok{ifelse}\NormalTok{(presence  }\SpecialCharTok{==} \DecValTok{1}\NormalTok{, }\StringTok{"presence"}\NormalTok{, }\StringTok{"absence"}\NormalTok{))) }
+\end{Highlighting}
+\end{Shaded}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  First we use the \texttt{predict} function to compute the predicted
+  occurrence probabilities by setting \texttt{type\ =\ "response"} and
+  supplying the validation data frame containing the covariates only.
+\item
+  We append these predictions (named \texttt{pi}) to our validation data
+  set using \texttt{cbind()}
+\item
+  Declare the \texttt{presence} column in the data as a presence/absence
+  categorical variable named \texttt{truth}
+\end{enumerate}
+
+For the models fitted via \texttt{glmnet} we need to supply a design
+matrix instead of the \texttt{val\_data} data frame Thus, we first
+create a design matrix \texttt{x.val} for the validation set:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{x.val }\OtherTok{\textless{}{-}} \FunctionTok{model.matrix}\NormalTok{(presence }\SpecialCharTok{\textasciitilde{}}\NormalTok{.}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{, }\AttributeTok{data =}\NormalTok{ val\_data)}
+\end{Highlighting}
+\end{Shaded}
+
+Then, we compute the predictions as we did before using the
+\texttt{x.val} we just created:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{val.predict.ridge }\OtherTok{\textless{}{-}} \FunctionTok{predict}\NormalTok{(fit.ridge.min.lambda,}
+\NormalTok{                             x.val,}
+                             \AttributeTok{type =} \StringTok{"response"}\NormalTok{)[,}\DecValTok{1}\NormalTok{] }\SpecialCharTok{\%\textgreater{}\%}
+                      \FunctionTok{cbind}\NormalTok{(val\_data,}\AttributeTok{pi =}\NormalTok{ .) }\SpecialCharTok{\%\textgreater{}\%}
+                      \FunctionTok{mutate}\NormalTok{( }\AttributeTok{truth =}  
+            \FunctionTok{factor}\NormalTok{(}\FunctionTok{ifelse}\NormalTok{(presence  }\SpecialCharTok{==} \DecValTok{1}\NormalTok{, }\StringTok{"presence"}\NormalTok{, }\StringTok{"absence"}\NormalTok{))) }
+\end{Highlighting}
+\end{Shaded}
+
+\begin{tcolorbox}[enhanced jigsaw, title={Task}, colframe=quarto-callout-warning-color-frame, leftrule=.75mm, bottomrule=.15mm, colbacktitle=quarto-callout-warning-color!10!white, toptitle=1mm, toprule=.15mm, colback=white, titlerule=0mm, breakable, opacityback=0, bottomtitle=1mm, arc=.35mm, rightrule=.15mm, coltitle=black, left=2mm, opacitybacktitle=0.6]
+
+Create two new data frames named \texttt{val.predict.lasso} and
+\texttt{val.predict.elastic} that contain the predictions for the lasso
+and elastic net models respectively.
+
+Click here to see the solution
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{val.predict.lasso }\OtherTok{\textless{}{-}} \FunctionTok{predict}\NormalTok{(fit.lasso.min.lambda,}
+\NormalTok{                             x.val,}
+                             \AttributeTok{type =} \StringTok{"response"}\NormalTok{)[,}\DecValTok{1}\NormalTok{] }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{cbind}\NormalTok{(val\_data,}\AttributeTok{pi=}\NormalTok{.) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{( }\AttributeTok{truth =}  
+            \FunctionTok{factor}\NormalTok{(}\FunctionTok{ifelse}\NormalTok{(presence  }\SpecialCharTok{==} \DecValTok{1}\NormalTok{, }\StringTok{"presence"}\NormalTok{, }\StringTok{"absence"}\NormalTok{)))}
+
+\NormalTok{val.predict.elastic }\OtherTok{\textless{}{-}} \FunctionTok{predict}\NormalTok{(fit.elastic.min.lambda, }
+\NormalTok{                               x.val,}
+                               \AttributeTok{type =} \StringTok{"response"}\NormalTok{)[,}\DecValTok{1}\NormalTok{]}\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{cbind}\NormalTok{(val\_data,}\AttributeTok{pi=}\NormalTok{.) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{( }\AttributeTok{truth =}  
+            \FunctionTok{factor}\NormalTok{(}\FunctionTok{ifelse}\NormalTok{(presence  }\SpecialCharTok{==} \DecValTok{1}\NormalTok{, }\StringTok{"presence"}\NormalTok{, }\StringTok{"absence"}\NormalTok{))) }
+\end{Highlighting}
+\end{Shaded}
+
+\end{tcolorbox}
+
+Now we can compute the AUC of the ROC curve using \texttt{roc\_auc()}
+function from the \texttt{yardstick} library. The function receives as
+arguments the data (e.g., \texttt{val.predict.glm}) which contains both
+(i) model predicted probabilities (\texttt{pi} column) and reference
+categories (i.e., the \texttt{truth} column with the true
+presence/absence values). For example, the AUC for the logistic
+regression on the validation set can be computed as:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(yardstick)}
+\FunctionTok{roc\_auc}\NormalTok{(val.predict.glm, truth, pi,}\AttributeTok{event\_level =} \StringTok{"second"}\NormalTok{) }
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+# A tibble: 1 x 3
+  .metric .estimator .estimate
+  <chr>   <chr>          <dbl>
+1 roc_auc binary         0.809
+\end{verbatim}
+
+\begin{tcolorbox}[enhanced jigsaw, title=\textcolor{quarto-callout-important-color}{\faExclamation}\hspace{0.5em}{Important}, colframe=quarto-callout-important-color-frame, leftrule=.75mm, bottomrule=.15mm, colbacktitle=quarto-callout-important-color!10!white, toptitle=1mm, toprule=.15mm, colback=white, titlerule=0mm, breakable, opacityback=0, bottomtitle=1mm, arc=.35mm, rightrule=.15mm, coltitle=black, left=2mm, opacitybacktitle=0.6]
+
+Notice that we passed on the argument \texttt{event\_level\ =\ "second"}
+since the default behavior of the \texttt{roc\_auc()} function is to
+consider the first class of the variable \texttt{truth} as the event. In
+our predictions data sets, the \texttt{"absence"} category appears as
+first due alphabetical order:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{levels}\NormalTok{(val.predict.glm}\SpecialCharTok{$}\NormalTok{truth)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] "absence"  "presence"
+\end{verbatim}
+
+However we are modelling the probability of presence, not the
+probability of absence. Thus, we need to tell our function that we are
+interested in the second class of the variables \texttt{truth},
+i.e.~presence, as the event and not the other way around.
+
+\end{tcolorbox}
+
+We can then combine the AUC values for all the models we have fitted as
+follows:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Calculate AUC values}
+\NormalTok{auc\_values }\OtherTok{\textless{}{-}} \FunctionTok{bind\_rows}\NormalTok{(}
+  \FunctionTok{roc\_auc}\NormalTok{(val.predict.glm, truth, pi,}\AttributeTok{event\_level =} \StringTok{"second"}\NormalTok{) }
+  \SpecialCharTok{\%\textgreater{}\%} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{model =} \StringTok{"GLM"}\NormalTok{),}
+  \FunctionTok{roc\_auc}\NormalTok{(val.predict.ridge, truth, pi,}\AttributeTok{event\_level =} \StringTok{"second"}\NormalTok{) }
+  \SpecialCharTok{\%\textgreater{}\%} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{model =} \StringTok{"Ridge"}\NormalTok{),}
+  \FunctionTok{roc\_auc}\NormalTok{(val.predict.lasso, truth, pi,}\AttributeTok{event\_level =} \StringTok{"second"}\NormalTok{) }
+  \SpecialCharTok{\%\textgreater{}\%} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{model =} \StringTok{"Lasso"}\NormalTok{),}
+  \FunctionTok{roc\_auc}\NormalTok{(val.predict.elastic, truth, pi,}\AttributeTok{event\_level =} \StringTok{"second"}\NormalTok{) }
+  \SpecialCharTok{\%\textgreater{}\%} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{model =} \StringTok{"Elastic"}\NormalTok{)) }
+
+\NormalTok{auc\_values}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+# A tibble: 4 x 4
+  .metric .estimator .estimate model  
+  <chr>   <chr>          <dbl> <chr>  
+1 roc_auc binary         0.809 GLM    
+2 roc_auc binary         0.749 Ridge  
+3 roc_auc binary         0.775 Lasso  
+4 roc_auc binary         0.786 Elastic
+\end{verbatim}
+
+Both the Elastic net and logistic regression show a relatively good
+predictive performance. We can plot the roc curves as using the
+following code:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Create ROC data}
+\NormalTok{roc\_data }\OtherTok{\textless{}{-}} \FunctionTok{bind\_rows}\NormalTok{(}
+  \FunctionTok{roc\_curve}\NormalTok{(val.predict.glm, truth, pi,}\AttributeTok{event\_level =} \StringTok{"second"}\NormalTok{) }
+  \SpecialCharTok{\%\textgreater{}\%} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{model =} \StringTok{"GLM"}\NormalTok{),}
+  \FunctionTok{roc\_curve}\NormalTok{(val.predict.ridge, truth, pi,}\AttributeTok{event\_level =} \StringTok{"second"}\NormalTok{) }
+  \SpecialCharTok{\%\textgreater{}\%} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{model =} \StringTok{"Ridge"}\NormalTok{),}
+  \FunctionTok{roc\_curve}\NormalTok{(val.predict.lasso, truth, pi,}\AttributeTok{event\_level =} \StringTok{"second"}\NormalTok{) }
+  \SpecialCharTok{\%\textgreater{}\%} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{model =} \StringTok{"Lasso"}\NormalTok{),}
+  \FunctionTok{roc\_curve}\NormalTok{(val.predict.elastic, truth, pi,}\AttributeTok{event\_level =} \StringTok{"second"}\NormalTok{) }
+  \SpecialCharTok{\%\textgreater{}\%} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{model =} \StringTok{"Elastic"}\NormalTok{)}
+\NormalTok{) }
+\CommentTok{\# add AUC labels}
+
+\NormalTok{auc\_label\_data }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}
+  \AttributeTok{x =} \FloatTok{0.7}\NormalTok{,  }\CommentTok{\# x{-}position for all labels}
+  \AttributeTok{y =} \FunctionTok{c}\NormalTok{(}\FloatTok{0.25}\NormalTok{, }\FloatTok{0.15}\NormalTok{,}\DecValTok{0}\NormalTok{,}\DecValTok{5}\NormalTok{),  }\CommentTok{\# y{-}positions for each label}
+  \AttributeTok{label =} \FunctionTok{paste0}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"GLM"}\NormalTok{,}\StringTok{"Ridge"}\NormalTok{, }\StringTok{"Lasso"}\NormalTok{,}\StringTok{"Elastic"}\NormalTok{), }\StringTok{" AUC: "}\NormalTok{, }\FunctionTok{round}\NormalTok{(auc\_values}\SpecialCharTok{$}\NormalTok{.estimate, }\DecValTok{3}\NormalTok{)),}
+  \AttributeTok{model =}\NormalTok{ auc\_values}\SpecialCharTok{$}\NormalTok{model  }\CommentTok{\# to match color mapping}
+\NormalTok{)}
+
+\CommentTok{\# labels positioning}
+\NormalTok{auc\_values}\SpecialCharTok{$}\NormalTok{x }\OtherTok{=} \FloatTok{0.55}
+\NormalTok{auc\_values}\SpecialCharTok{$}\NormalTok{y }\OtherTok{\textless{}{-}} \FunctionTok{seq}\NormalTok{(}\FloatTok{0.5}\NormalTok{,}\FloatTok{0.25}\NormalTok{,}\AttributeTok{length.out=}\DecValTok{4}\NormalTok{)}
+\NormalTok{auc\_values }\OtherTok{=}\NormalTok{ auc\_values }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{mutate}\NormalTok{(}\AttributeTok{label =} \FunctionTok{paste}\NormalTok{(model,}
+                                  \StringTok{"AUC: "}\NormalTok{,}
+                                  \FunctionTok{round}\NormalTok{(.estimate,}\DecValTok{2}\NormalTok{)))}
+
+\CommentTok{\# plot the ROC curves}
+\FunctionTok{autoplot}\NormalTok{(roc\_data)}\SpecialCharTok{+}\FunctionTok{aes}\NormalTok{(}\AttributeTok{colour=}\NormalTok{model)}\SpecialCharTok{+}
+    \FunctionTok{geom\_text}\NormalTok{(}\AttributeTok{data =}\NormalTok{ auc\_values, }
+            \FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ x, }\AttributeTok{y =}\NormalTok{ y, }\AttributeTok{label =}\NormalTok{ label, }\AttributeTok{color =}\NormalTok{ model),}
+            \AttributeTok{hjust =} \DecValTok{0}\NormalTok{, }\AttributeTok{size =} \DecValTok{4}\NormalTok{, }\AttributeTok{fontface =} \StringTok{"bold"}\NormalTok{,}
+            \AttributeTok{show.legend =} \ConstantTok{FALSE}\NormalTok{)}\SpecialCharTok{+}
+  \FunctionTok{scale\_color\_manual}\NormalTok{(}\AttributeTok{name=}\StringTok{"Model"}\NormalTok{,}
+                     \AttributeTok{values=}\FunctionTok{c}\NormalTok{(}\StringTok{"tomato"}\NormalTok{,}\StringTok{"black"}\NormalTok{,}\StringTok{"orange"}\NormalTok{,}\StringTok{"purple"}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}
+\pandocbounded{\includegraphics[keepaspectratio]{practical_files/figure-pdf/unnamed-chunk-35-1.pdf}}
+\end{center}
+
+Choosing a final model is not trivial. On the one hand, the logistic GLM
+has few parameters than the elastic net model. However, the elastic net
+accounts for the collinearity among the predictors.
+
+In this exercise we will use the parsimony principle and chose the
+logistic regression, but in practice we should conduct further analysis
+and use different comparison metrics other than ROC curves to have
+better informed decisions.
+
+\section{Model Testing and species distribution
+maps}\label{model-testing-and-species-distribution-maps}
+
+\subsection{Predictive performance of the final
+model}\label{predictive-performance-of-the-final-model}
+
+Once we have chosen our final model, we can assess its predictive
+performance on ``new'' unseen data. We will use our testing data set for
+that.
+
+We can compute a collection of predictive performance metrics:
+
+\begin{center}
+\includegraphics[width=4.6875in,height=\textheight,keepaspectratio]{images/tikz__pictures-1.png}
+\end{center}
+
+The table can be interpreted as follows:
+
+\begin{itemize}
+\item
+  The \emph{correct classification rate} (CCR) or \emph{accuracy}
+  describes the overall proportion of teaching instructors (males or
+  females) that were classified correctly among all the individuals.
+\item
+  The \emph{true positive rate} (TPR) or \emph{sensitivity} (a.k.a.
+  recall), denotes the proportion of actual male instructors that are
+  correctly classified as males by the model.
+\item
+  The \emph{true negative rate} (TNR) or \emph{specificity}, denotes the
+  proportion of actual females that have been classified correctly as
+  females by the model. \textbf{Note}: the \emph{false positive rate}
+  (FPR) computed as (1- \emph{specificity}) is another popular metric
+  that measures the proportion of actual negatives that are incorrectly
+  predicted as positive.
+\item
+  The model's \emph{precision} or \emph{positive predictive value} (PPV)
+  represents the proportion of predicted male instructors that were
+  actually male, i.e.~how many of the predicted positive cases were
+  \textbf{actually positive}.
+\item
+  The model's \emph{negative predictive value} (NPV) represents the
+  proportion of predicted female instructors that were actually females,
+  i.e.~how many of the predicted negative cases were \textbf{actually
+  negative}.
+\end{itemize}
+
+Rather than computing these predictive performance metrics by hand, we
+can take advantage of the \texttt{metric\_set()} function from the
+\texttt{yardstick} library to combine multiple metric functions together
+into a new function that calculates all of them at once.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Step (1) create a set with classification metrics we want to compute}
+
+\NormalTok{eval\_metric }\OtherTok{\textless{}{-}}\NormalTok{ yardstick}\SpecialCharTok{::}\FunctionTok{metric\_set}\NormalTok{( yardstick}\SpecialCharTok{::}\NormalTok{accuracy,}
+\NormalTok{                                       yardstick}\SpecialCharTok{::}\NormalTok{sensitivity,}
+\NormalTok{                                       yardstick}\SpecialCharTok{::}\NormalTok{specificity,ppv,npv)}
+\end{Highlighting}
+\end{Shaded}
+
+Now we compute the predicted probabilities on our test set and also
+compute the predicted classes based on a 0.5 threshold:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Step (2) call out the metric set and input the data containing the observed and predicted classes}
+
+\NormalTok{test\_results }\OtherTok{=}  \FunctionTok{predict}\NormalTok{(final\_model, }
+\NormalTok{                           val\_data,}
+                           \AttributeTok{type =} \StringTok{"response"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+              \FunctionTok{cbind}\NormalTok{(val\_data,}\AttributeTok{pi =}\NormalTok{.) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{( }\AttributeTok{truth =}  \FunctionTok{factor}\NormalTok{(}\FunctionTok{ifelse}\NormalTok{(presence  }\SpecialCharTok{==} \DecValTok{1}\NormalTok{, }\StringTok{"presence"}\NormalTok{, }\StringTok{"absence"}\NormalTok{)),}
+          \AttributeTok{predicted\_class =} 
+           \FunctionTok{factor}\NormalTok{(}\FunctionTok{ifelse}\NormalTok{(pi }\SpecialCharTok{\textgreater{}} \FloatTok{0.5}\NormalTok{, }\StringTok{"presence"}\NormalTok{, }\StringTok{"absence"}\NormalTok{)))}
+\end{Highlighting}
+\end{Shaded}
+
+Lastly, we compute the predictive performance metrics using the
+\texttt{eval\_metric} function (notice we set
+\texttt{event\_level\ =\ "second"} as before):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{eval\_metric}\NormalTok{(test\_results,}
+            \AttributeTok{truth =}\NormalTok{ truth,}
+            \AttributeTok{estimate =}\NormalTok{ predicted\_class,  }
+            \AttributeTok{event\_level =} \StringTok{"second"}\NormalTok{) }
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+# A tibble: 5 x 3
+  .metric     .estimator .estimate
+  <chr>       <chr>          <dbl>
+1 accuracy    binary         0.857
+2 sensitivity binary         0.979
+3 specificity binary         0.484
+4 ppv         binary         0.854
+5 npv         binary         0.88 
+\end{verbatim}
+
+In general, this logistic regression model is doing a good job at
+\textbf{detecting species presence} (98\% sensitivity - misses very few
+actual presences) but \textbf{poor at confirming species absence} (48\%
+specificity - has many false positives).
+
+Overall it's \textbf{85.7\% accurate}, but this high accuracy is largely
+driven by correctly identifying presences. The model is better suited
+for \textbf{screening purposes} where missing actual presences is
+costly, rather than for definitive absence confirmation.
+
+\subsection{Mapping current and future potential
+distribution}\label{mapping-current-and-future-potential-distribution}
+
+As a last step, we can then predict the current distribution of \emph{E.
+viridilum} and compare it against the potential distribution under a
+climate change scenario using the CMIP6 climate model output for
+2021-2040.
+
+First, we read the future climate projections from the CMIP6 model
+output:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{future\_climate }\OtherTok{=} \FunctionTok{rast}\NormalTok{(}\StringTok{"bioclim\_CMIP6.tiff"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Now, we need to make sure that layers in our raster (current and future
+climate) match the name of the variables used in our model:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{names}\NormalTok{(bioclim\_r) }\OtherTok{=} \FunctionTok{names}\NormalTok{(future\_climate) }\OtherTok{=} \FunctionTok{paste}\NormalTok{(}\StringTok{"bio\_curr"}\NormalTok{,}\DecValTok{1}\SpecialCharTok{:}\DecValTok{19}\NormalTok{,}\AttributeTok{sep=}\StringTok{"."}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Then, we need to scale our raster as our models were trained with the
+scaled version of the covariates:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{future\_climate }\OtherTok{\textless{}{-}} \FunctionTok{scale}\NormalTok{(future\_climate)}
+\NormalTok{bioclim\_r }\OtherTok{\textless{}{-}} \FunctionTok{scale}\NormalTok{(bioclim\_r)}
+\end{Highlighting}
+\end{Shaded}
+
+Now we convert the raster data as a data frame
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{future\_climate\_df }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(future\_climate)}
+\NormalTok{current\_climate\_df }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(bioclim\_r)}
+\end{Highlighting}
+\end{Shaded}
+
+We use the \texttt{predict} function to compute the occurrence predicted
+probabilities at every raster grid cell:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{current\_predictions\_pi }\OtherTok{\textless{}{-}} \FunctionTok{predict}\NormalTok{(}\AttributeTok{object =}\NormalTok{ final\_model,current\_climate\_df, }\AttributeTok{type =} \StringTok{"response"}\NormalTok{)}
+
+\NormalTok{future\_predictions\_pi }\OtherTok{\textless{}{-}} \FunctionTok{predict}\NormalTok{(}\AttributeTok{object =}\NormalTok{ final\_model,future\_climate\_df, }\AttributeTok{type =} \StringTok{"response"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Lastly, we convert back these prediction into a raster format using the
+\texttt{rast} function by combining (i) the coordinates information of
+the original raster (via the \texttt{crds} function) and (ii) the
+predicted occurrence probabilities:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{future\_predictions\_r }\OtherTok{=} \FunctionTok{rast}\NormalTok{(}\FunctionTok{data.frame}\NormalTok{(}\FunctionTok{crds}\NormalTok{(future\_climate),future\_predictions\_pi),}
+                            \AttributeTok{crs=}\FunctionTok{crs}\NormalTok{(bioclim\_r))}
+
+\NormalTok{current\_predictions\_r }\OtherTok{=} \FunctionTok{rast}\NormalTok{(}\FunctionTok{data.frame}\NormalTok{(}\FunctionTok{crds}\NormalTok{(bioclim\_r),current\_predictions\_pi),}
+                             \AttributeTok{crs=}\FunctionTok{crs}\NormalTok{(future\_climate))}
+\end{Highlighting}
+\end{Shaded}
+
+We can map the predicted probabilities using the \texttt{plot} function:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow=}\FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{,}\DecValTok{2}\NormalTok{))}
+\FunctionTok{plot}\NormalTok{(current\_predictions\_r,}\AttributeTok{main=}\StringTok{"Current distribution"}\NormalTok{)}
+\FunctionTok{plot}\NormalTok{(future\_predictions\_r,}\AttributeTok{main=}\StringTok{"Potential distribution"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}
+\pandocbounded{\includegraphics[keepaspectratio]{practical_files/figure-pdf/unnamed-chunk-45-1.pdf}}
+\end{center}
+
+\begin{tcolorbox}[enhanced jigsaw, title={Task}, colframe=quarto-callout-warning-color-frame, leftrule=.75mm, bottomrule=.15mm, colbacktitle=quarto-callout-warning-color!10!white, toptitle=1mm, toprule=.15mm, colback=white, titlerule=0mm, breakable, opacityback=0, bottomtitle=1mm, arc=.35mm, rightrule=.15mm, coltitle=black, left=2mm, opacitybacktitle=0.6]
+
+Using ggplot reproduce the species distribution maps above:
+
+Take hint
+
+You can use the \texttt{patchwork} library to show two ggplots together
+(e.g.,\texttt{ggplot\_1\ +\ ggplot\_2\ +\ plot\_layout(ncol=2)}).
+
+Click here to see the solution
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(patchwork)}
+
+\NormalTok{current\_map  }\OtherTok{=} \FunctionTok{ggplot}\NormalTok{()}\SpecialCharTok{+}
+  \FunctionTok{geom\_spatraster}\NormalTok{(}\AttributeTok{data=}\NormalTok{current\_predictions\_r)}\SpecialCharTok{+}
+  \FunctionTok{ggtitle}\NormalTok{(}\StringTok{"Current E. viridilum distribution"}\NormalTok{)}\SpecialCharTok{+}
+  \FunctionTok{scale\_fill\_viridis}\NormalTok{(}\AttributeTok{name=}\StringTok{"Predicted occurrence }\SpecialCharTok{\textbackslash{}n}\StringTok{ probabilities"}\NormalTok{, }
+                     \AttributeTok{na.value =} \StringTok{"transparent"}\NormalTok{)}
+
+\NormalTok{future\_map }\OtherTok{=}\FunctionTok{ggplot}\NormalTok{()}\SpecialCharTok{+}
+  \FunctionTok{geom\_spatraster}\NormalTok{(}\AttributeTok{data=}\NormalTok{future\_predictions\_r)}\SpecialCharTok{+}
+  \FunctionTok{ggtitle}\NormalTok{(}\StringTok{"Potential E. viridilum distribution"}\NormalTok{)}\SpecialCharTok{+}
+ \FunctionTok{scale\_fill\_viridis}\NormalTok{(}\AttributeTok{name=}\StringTok{"Predicted occurrence }\SpecialCharTok{\textbackslash{}n}\StringTok{ probabilities"}\NormalTok{,,}
+                    \AttributeTok{na.value =} \StringTok{"transparent"}\NormalTok{)}
+
+
+\NormalTok{current\_map }\SpecialCharTok{+}\NormalTok{ future\_map  }\SpecialCharTok{+} \FunctionTok{plot\_layout}\NormalTok{(}\AttributeTok{ncol =} \DecValTok{2}\NormalTok{,}\AttributeTok{guides =} \StringTok{"collect"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}
+\pandocbounded{\includegraphics[keepaspectratio]{practical_files/figure-pdf/unnamed-chunk-46-1.pdf}}
+\end{center}
+
+\end{tcolorbox}
+
+
+
+
+\end{document}

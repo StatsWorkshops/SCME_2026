@@ -1,0 +1,211 @@
+/*-- scss:defaults --*/
+
+// Glasgow University colors
+$uog-blue: #003366;       // Primary blue
+$uog-light-blue: #0066CC; // Secondary blue
+$uog-gold: #FFCC00;       // Accent gold
+$uog-white: #FFFFFF;      // White
+$uog-light-gray: #F2F2F2; // Light background
+
+// Theme variables
+$primary-color: $uog-blue;
+$link-color: $uog-light-blue;
+$selection-bg: $uog-gold;
+$selection-color: $uog-blue;
+
+// Font sizes
+$presentation-h1-font-size: 2.2em;
+$presentation-h2-font-size: 1.6em;
+$presentation-h3-font-size: 1.3em;
+$presentation-font-size-root: 32px;
+$body-bg: $uog-white;
+
+// Font family
+$font-family-sans-serif: "Helvetica", "Arial", sans-serif;
+$font-family-serif: "Times New Roman", "Times", serif;
+
+/*-- scss:rules --*/
+
+// Global styles
+.reveal {
+  font-family: $font-family-sans-serif !important;
+  font-size: $presentation-font-size-root !important;
+  background-color: $body-bg !important;
+  color: $uog-blue !important;
+}
+
+// Headings with Glasgow theme
+.reveal h1 {
+  font-family: $font-family-sans-serif !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  color: $uog-blue !important;
+  font-size: $presentation-h1-font-size !important;
+  border-bottom: 3px solid $uog-gold !important;
+  padding-bottom: 0.3em !important;
+  margin-bottom: 1em !important;
+}
+
+.reveal h2 {
+  font-family: $font-family-sans-serif !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  color: $uog-blue !important;
+  font-size: $presentation-h2-font-size !important;
+  background-color: $uog-light-blue !important;
+  color: $uog-white !important;
+  padding: 0.5em 1em !important;
+  border-radius: 5px !important;
+  margin: 1em 0 !important;
+  width: fit-content !important;
+  left: 0 !important;
+  position: relative !important;
+}
+
+.reveal h3,
+.reveal h4,
+.reveal h5,
+.reveal h6 {
+  font-family: $font-family-sans-serif !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  color: $uog-blue !important;
+  margin: 0.8em 0 0.5em 0 !important;
+}
+
+// Logo styling - top right for all slides except title
+.reveal .slide-logo {
+  display: block !important;
+  position: fixed !important;
+  top: 20px !important;
+  right: 20px !important;
+  height: 60px !important;
+  width: auto !important;
+  max-width: unset !important;
+  max-height: unset !important;
+  z-index: 1000 !important;
+}
+
+// Title slide specific styling
+.reveal .slide-background.title-slide .slide-logo {
+  top: 30px !important;
+  left: 30px !important;
+  right: auto !important;
+  height: 80px !important;
+}
+
+// Title slide background and text
+.reveal .slides section.title-slide {
+  background: linear-gradient(135deg, $uog-blue 0%, $uog-light-blue 100%) !important;
+  color: $uog-white !important;
+  text-align: left !important;
+  padding: 2em !important;
+}
+
+.reveal .title-slide h1 {
+  color: $uog-white !important;
+  border-bottom: 3px solid $uog-gold !important;
+  font-size: 2.5em !important;
+  margin-bottom: 0.5em !important;
+}
+
+.reveal .title-slide h2,
+.reveal .title-slide h3 {
+  color: $uog-white !important;
+  font-weight: 400 !important;
+  margin: 0.5em 0 !important;
+}
+
+// Code blocks
+.reveal code {
+  background-color: $uog-light-gray !important;
+  color: $uog-blue !important;
+  padding: 0.2em 0.4em !important;
+  border-radius: 3px !important;
+  font-family: "Monaco", "Consolas", monospace !important;
+}
+
+.reveal pre code {
+  background-color: $uog-light-gray !important;
+  border: 1px solid #ddd !important;
+  border-radius: 5px !important;
+  padding: 1em !important;
+}
+
+// Links
+.reveal a {
+  color: $uog-light-blue !important;
+  text-decoration: none !important;
+  &:hover {
+    color: $uog-blue !important;
+    text-decoration: underline !important;
+  }
+}
+
+// Blockquotes
+.reveal blockquote {
+  background-color: lighten($uog-light-blue, 45%) !important;
+  border-left: 5px solid $uog-light-blue !important;
+  padding: 1em !important;
+  margin: 1em 0 !important;
+  border-radius: 0 5px 5px 0 !important;
+  font-style: italic !important;
+}
+
+// Lists
+.reveal ul, .reveal ol {
+  margin: 0.5em 0 !important;
+  padding-left: 1.5em !important;
+}
+
+.reveal li {
+  margin: 0.3em 0 !important;
+}
+
+// Tables
+.reveal table {
+  border: 2px solid $uog-blue !important;
+  border-collapse: collapse !important;
+  margin: 1em 0 !important;
+}
+
+.reveal th {
+  background-color: $uog-blue !important;
+  color: $uog-white !important;
+  padding: 0.5em !important;
+  text-align: left !important;
+}
+
+.reveal td {
+  padding: 0.5em !important;
+  border: 1px solid #ddd !important;
+}
+
+// Slide number
+.reveal .slide-number {
+  color: $uog-blue !important;
+  background-color: transparent !important;
+  font-size: 0.8em !important;
+}
+
+// Progress bar
+.reveal .progress {
+  background: rgba($uog-blue, 0.2) !important;
+  color: $uog-gold !important;
+  height: 4px !important;
+}
+
+// Controls
+.reveal .controls {
+  color: $uog-blue !important;
+}
+
+// Footer for slide numbers or other info
+.reveal .footer {
+  position: absolute;
+  bottom: 10px;
+  left: 20px;
+  font-size: 0.7em;
+  color: $uog-blue;
+  opacity: 0.7;
+}

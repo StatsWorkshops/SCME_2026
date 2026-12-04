@@ -1,0 +1,836 @@
+---
+title: "Practical"
+subtitle: "Species Distribution modelling using ML methods"
+format: 
+  html:
+    title-block-banner: true
+    theme:
+      light: flatly
+      dark: darkly
+embed-resources: true
+author: Jafet Belmont
+affiliation: School of Mathematics & Statistics
+include-in-header: 
+  text: |
+    <style>
+      .custom-small table {
+        font-size: .8em
+      }
+      .custom-tiny table {
+        font-size: .6em
+      }
+    </style>
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+# load webexercises library for tasks and questions (just for a preview - the practical compiler should take care of this when compiling multiple excercises)
+library(webexercises)
+
+```
+
+
+
+
+# Overview {#sec-linmodel}
+
+In this practical we will:
+
+-   Prepare the data for modelling using machine learning approaches
+
+-   Fit a logistic regression models using R and perform model selection based on AIC
+
+-   Fit regularization regression using R and assess predictive performance
+
+-   Map the potential distribution of the species of interest.
+
+Invasive species are nonindigenous organisms, often introduced by human activities, that can cause major economic losses due to the environmental harm they cause to ecosystems, resulting in negative impacts on public health. For this practical, we are going to study the distribution of the small red-eyed damselflies (*Erythromma viridulum*) in Great Britain (GB), an invasive species that colonized the UK in the early 2000s and began spreading up North across England and Wales.
+
+You will be using data from 2015 to 2020 (sampling period in which the species’ distribution has remained relatively constant)obtained from the British Dragonfly Recording Scheme to establish the relationship between species occurrences and a set of 19 bio-climatic variables included in the WorldClim dataset:
+
+::: custom-tiny
+| Variable | Description {{< bi cloud-rain-fill >}} {{< fa temperature-low >}} |
+|-------------------------|-----------------------------------------------|
+| bio_clim1 | Annual Mean Temperature |
+| bio_clim2 | Mean Diurnal Range (Mean of monthly (max temp - min temp)) |
+| bio_clim3 | Isothermality (BIO2/BIO7) (×100) |
+| bio_clim4 | Temperature Seasonality (standard deviation ×100) |
+| bio_clim5 | Max Temperature of Warmest Month |
+| bio_clim6 | Min Temperature of Coldest Month |
+| bio_clim7 | Temperature Annual Range (BIO5-BIO6) |
+| bio_clim8 | Mean Temperature of Wettest Quarter |
+| bio_clim9 | Mean Temperature of Driest Quarter |
+| bio_clim10 | Mean Temperature of Warmest Quarter |
+| bio_clim11 | Mean Temperature of Coldest Quarter |
+| bio_clim12 | Annual Precipitation |
+| bio_clim13 | Precipitation of Wettest Month |
+| bio_clim14 | Precipitation of Driest Month |
+| bio_clim15 | Precipitation Seasonality (Coefficient of Variation) |
+| bio_clim16 | Precipitation of Wettest Quarter |
+| bio_clim17 | Precipitation of Driest Quarter |
+| bio_clim18 | Precipitation of Warmest Quarter |
+| bio_clim19 | Precipitation of Coldest Quarter |
+:::
+
+# Data preprocessing
+
+## Data loading and visualization
+
+Libraries to load:
+
+```{r}
+#| warning: false
+#| message: false
+
+# (1) libraries for data wrangling and visualization
+
+library(tidyr)
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+library(rsample)
+
+# (2) libraries for spatial data manipulation and visualization
+
+library(sf)
+library(terra)
+library(tidyterra)
+library(viridis)
+
+# (3) libraries for data analysis
+
+library(caret)
+library(corrplot)
+library(MASS)
+library(sjPlot)
+library(performance)
+library(glmnet)
+library(yardstick)
+
+```
+
+First, we read the data sets we will use on this session which can be downloaded below:
+
+{{< downloadthis E_viridulum_occ.csv dname="E_viridulum_occ" label="Download occurrence data set" icon="database-fill-down" type="info" >}}
+
+{{< downloadthis bioclim.tiff dname="bioclim" label="Download current climate data" icon="database-fill-down" type="info" >}}
+
+{{< downloadthis bioclim_CMIP6.tiff dname="bioclim_CMIP6" label="Download future climate projections" icon="database-fill-down" type="info" >}}
+
+We can use the `read.csv` function to read the csv file and the `rast` function from the `terra` package to load our raster data. Let's begin loading the *E. viridilum* occurrence data and the current bioclimate variables into R:
+
+```{r}
+occ_data <- read.csv("E_viridulum_occ.csv")
+bioclim_r <- rast("bioclim.tiff")
+```
+
+To visualize our data we can convert our data frame to aspatial `sf` object using the function `st_as_sf` from the `sf` library
+
+```{r}
+occ_data_sf <- occ_data %>% st_as_sf(coords = c("longitude", "latitude"),
+                                     crs = 27700)
+```
+
+Here, we have used the pipeline command `%>%` to pass our data frame to the `st_as_sf()` function. Then, we specify the columns containing the coordinate information and then assigne the correct CRS using the EPSG code (27700) for the UK.
+
+Now we can use `ggplot` to visualize our data by adding:
+
+1.  a raster layer using the `geom_spatraster` function from the `tidyterra` package. Notice that each individual layers of our raster object can be accessed using the `$` symbol. Here we selected `bio_1` which contains the annual mean temperature.
+2.  add the occurrence data using the `geom_sf` function from `sf` which receives as argument the spatial `sf` class of object we just created. We can colour our points based on the occurrence status.
+3.  Select appropriate filling and coloring palettes (type `?scale_fill_viridis` and `?scale_color_manual` for more details)
+
+```{r}
+#| code-fold: show
+#| fig-width: 6
+#| fig-height: 6
+#| fig-align: center
+#| warning: false
+#| message: false
+ggplot() + 
+  geom_spatraster(data=bioclim_r$bio_1) + 
+  geom_sf(data=occ_data_sf,aes(color=factor(presence)),size=1)+
+  scale_fill_viridis(name="Annual Mean Temperature",
+                    direction = -1,
+                    na.value = "transparent")+
+  scale_color_manual(name="Occupancy status",
+                     values=c("black","orange"),
+                     labels=c("Absence","Presence"))
+
+```
+
+## Data spliting
+
+Now we will split our data as follows : 60% into training, 20% in validation, and 20% in testing. To do so we will remove the columns containing the spatial coordinates using the `select()` function from the `dplyr` package, and then use `initial_validation_split()` function from the `rsample` package to the create a random three-way split of the data into a **training** set, a **validation** set, and a **testing** set as follows:
+
+::: callout-note
+Remember to set seed before splitting your data to ensure consistent and reproducible results.
+:::
+
+```{r}
+#| message: false
+#| warning: false
+library(rsample)
+
+# set seed for consistent results
+set.seed(123)
+
+# intiial split
+occ_split <- occ_data %>% 
+  dplyr::select(-c("longitude","latitude")) %>% 
+  rsample::initial_validation_split( prop = c(0.60,0.20), strata = presence)
+
+# store each data set 
+train_data <- training(occ_split)
+val_data <- validation(occ_split)
+test_data  <-  testing(occ_split)
+```
+
+## Scaling the predictors
+
+Now that we have split the data we can standardize our predictors by removing the mean and dividing over their standard deviation to ensure they all have mean zero and unit variance. This is an important step, not inly for numercial reasons, but also to make covariates effects comparable, especially if they have been measured at different scales.
+
+Pre-processing transformation should be estimated from the training data and then applied to any data set with the same variables to avoid **data leakage**.
+
+::: callout-note
+**Data leakage** occurs when information from outside the training dataset is used to create the model, giving you overly optimistic performance estimates that won't generalize to new data.
+:::
+
+To achieve this, we can use the `preProcess()` function from the `caret` package and then replace the values of our covariates in the training, validation and testing set by passing the precomputed scaling parameters via the `predict` function as follows:
+
+```{r}
+#| message: false
+#| warning: false
+library(caret)
+
+scalingData <- train_data %>% 
+  dplyr::select(-"presence") %>%
+  preProcess(method = c("center", "scale"))
+
+train_data[,-1] <- predict(scalingData,train_data[,-1] )
+val_data[,-1] <- predict(scalingData,val_data[,-1] )
+test_data[,-1] <- predict(scalingData,test_data[,-1] )
+
+```
+
+# Exploratory analysis
+
+Now that we have split our data and applied proper scaling we can carry on with some exploratory analysis on our training data set. For example, we can create a boxplot to explore whether the species presence records are associated with increasing mean annual temperature levels (`bio_curr.1` in our training set) .
+
+```{r}
+#| code-fold: show
+#| fig-width: 4
+#| fig-height: 4
+#| fig-align: center
+ggplot(data= train_data,
+       aes(x=factor(presence),
+           y= bio_curr.1,fill=factor(presence))) +
+  geom_boxplot()+
+  labs(y="Annaul mean temperture",x="Occurrence status")+
+  theme(legend.position = 'none')
+```
+
+::: {.callout-warning icon="false"}
+## {{< bi pencil-square color=#c8793c >}} Task
+
+Create a box plot that shows the annual precipitation by the species presence/absence records.
+
+`r hide("Take hint")`
+
+Take a look at the variable description table to find out which variable in the training set correspond to the annual precipitation.
+
+`r unhide()`
+
+```{r}
+#| fig-width: 6
+#| fig-height: 4
+#| fig-align: center
+#| webex.hide: "Click here to see the solution"
+#| code-fold: show
+#| purl: false
+
+ggplot(data= train_data,
+       aes(x=factor(presence),
+           y= bio_curr.12,fill=factor(presence))) +
+  geom_boxplot()+
+  labs(y="Annaul precipitation",x="Occurrence status")+
+  theme(legend.position = 'none')
+```
+:::
+
+We can also explore the relationship between our covariates to detect collinearity among them. To create a correlation plot we can compute the pairwise Pearson correlation using the `cor()` function and the pass this to the `corrplot()` function from the `corrplot` package as follow (type `?corrplot` for further details):
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-width: 6
+#| fig-height: 4
+#| fig-align: center
+#| code-fold: show
+library(corrplot)
+
+cor(train_data[, -1]) %>%
+corrplot( method = "color", tl.cex = 0.8, number.cex = 0.7)
+```
+
+# Formal Analysis
+
+## Logistic regression
+
+We begin our analysis with the full (saturated) logistic regression model fo the form:
+
+$$
+\begin{aligned}
+y_i &\sim \text{Bernoulli}(p_i)\\
+\text{logit}(p_i) &= \beta_0 + \sum_{j=1}^{19} \beta_j\times \text{bioclim}_j 
+\end{aligned}
+$$
+
+In R, this model can be fitted using the `glm` functionas follows:
+
+```{r}
+full_model <- glm(presence~.,data=train_data,family="binomial")
+```
+
+Here,the `~.` (tilde and fullstop) tells R to consider an additive model that includes all of the predictors in the `train_data`. Notice that we set the `family="binomial"` as we are working with binary data.
+
+::: callout-note
+The `glm` function maximized the log-likelihood rather than minimizing the cost function. However, it can be shown that these two approaches lead to the same optimization problem.
+:::
+
+You can run a summary of the model using the `summary` function. However, since we have a large number of predictors we first need to select which once are more relevant for our response. In this,case we will select these based on the AIC.
+
+::: {.callout-tip icon="false"}
+## {{< bi question-octagon color=#6dc83c >}} Question
+
+When comparing multiple logistic regression models using Akaike's Information Criterion (AIC), which of the following indicates a better model?
+
+`r mcq(c("A higher AIC value", answer = "A smaller AIC value", "An AIC value closer to zero"))`
+:::
+
+### Model selection
+
+Stepwise model selection is based on systematically searching through the entire list of variables not in the current model to make decisions on whether each should be included.
+
+We select the combination of variables that minimized our $AIC$ by adding/removing variables from our initial model using the `stepAIC()` function from the `MASS` library.
+
+```{r}
+final_model <- MASS::stepAIC(full_model,trace = 0)
+```
+
+We can visualize our results using the `tab_model()` and the `plot_model()` functions from the `sjPlot` package.
+
+```{r}
+#| fig-width: 4
+#| fig-height: 4
+#| fig-align: center
+#| code-fold: show
+sjPlot::plot_model(final_model, vline.color = "red",transform = NULL)
+```
+
+Here we see the coefficients of our final model on the log-odds scale (because we set `transform = NULL`). However, we can remove this option to see the effect that each covariate has on the odds of presence by setting `transfrom = "exp"`. For example, a table of our coefficients on the odds scale can be produces as follows:
+
+```{r}
+sjPlot::tab_model(final_model,transform = "exp")
+```
+
+Here we can see that the odds of *E. viridilum* being present increases by 15 for each unit increase on the annual mean temperature (`bio curr 1`)!
+
+### Model checking
+
+As with any model we fit , we need to check whether our modelling assumptions are met. We can use the `check_model()` function from the `performance` package to produce model diagnostic plots:
+
+```{r}
+#| code-fold: show
+performance::check_model(final_model,
+                  check=c("pp_check","binned_residuals",
+                          "outliers","qq","vif"),
+                  residual_type = "normal")
+```
+
+## Reguralised regression
+
+### Ridge regression
+
+Now we will fit a ridge regression using the `glmnet()` function from the `glmmnet` package. To do so, we will split our data into our design matrix $X$ and the binary response $Y$ as follows:
+
+```{r}
+#| message: false
+#| warning: false
+library(glmnet)
+set.seed(123)
+x <- model.matrix(presence ~.-1, data = train_data)
+y <- train_data$presence
+
+```
+
+Then, we fit the model by setting `alpha=0` as follows:
+
+```{r}
+fit.ridge <- glmnet(x, y, alpha = 0, family = "binomial")
+```
+
+We can visualize parameter shrinkage using the `plot()` function:
+
+```{r}
+#| code-fold: show
+#| fig-width: 4
+#| fig-height: 4
+#| fig-align: center
+plot(fit.ridge, xvar = "lambda", label = TRUE)
+```
+
+We can tune the shrinkage parameter using $k$-fold cross validation via the `cv.glmnet()` function:
+
+```{r}
+cv.ridge <- cv.glmnet(x, y, alpha = 0, family = "binomial")
+cv.ridge
+```
+
+Then, we can plot the binomial deviance for each value of \$\log \lambda as follows:
+
+```{r}
+#| fig-width: 4
+#| fig-height: 4
+#| fig-align: center
+#| code-fold: show
+plot(cv.ridge)
+```
+
+::: {.callout-tip icon="false"}
+## {{< bi question-octagon color=#6dc83c >}} Question
+
+What does the two vertical dashed lines in the plot above indicate?
+
+`r hide("Show Answer")` The one on the right is the $\lambda$ value at the minimum Deviance , and the left vertical line is within one standard error of the minimum Deviance `r unhide()`
+:::
+
+::: {.callout-warning icon="false"}
+## {{< bi pencil-square color=#c8793c >}} Task
+
+Fit a new ridge logistic regression model named `fit.ridge.min.lambda` using the $\lambda$ which is within one standard error of the minimum Deviance.
+
+`r hide("Take hint")`
+
+Check the out put from `cv.ridge`. Then, you can specify a fixed the shrinkage parameter in the `glmnet` via the `lambda` argument.
+
+`r unhide()`
+
+```{r}
+#| webex.hide: "Click here to see the solution"
+#| code-fold: show
+#| purl: false
+fit.ridge.min.lambda <- glmnet(x, y, alpha = 0, 
+                               family = "binomial",
+                               lambda = cv.ridge$lambda.1se)
+```
+:::
+
+### LASSO regression
+
+We can fit a LASSO logistic regression in a similar fashion to the ridge regression. We just need to change `alpha=1` to apply the $L_1$ norm penalty.
+
+```{r}
+#| fig-width: 4
+#| fig-height: 4
+#| fig-align: center
+fit.lasso <- glmnet(x, y, alpha = 1, family = "binomial")
+plot(fit.lasso)
+```
+
+::: {.callout-tip icon="false"}
+## {{< bi question-octagon color=#6dc83c >}} Question
+
+How can you interpret the plot above? `r hide("Show Answer")` Moving from left to right in the axis, we can see that the first lasso results in a model containing only the black term over, followed by an pink coefficient. Eventually, the remaining variables enter the model. `r unhide()`
+:::
+
+Likewise, shrinkage parameter can be tuned using cross validation:
+
+```{r}
+#| fig-width: 4
+#| fig-height: 4
+#| fig-align: center
+cv.lasso <- cv.glmnet(x, y, alpha = 1, family = "binomial")
+plot(cv.lasso)
+```
+
+::: {.callout-warning icon="false"}
+## {{< bi pencil-square color=#c8793c >}} Task
+
+Fit a new LASSO logistic regression model named `fit.lasso.min.lambda` using the $\lambda$ which is within one standard error of the minimum Deviance.
+
+`r hide("Take hint")`
+
+Check the out put from `cv.lasso`. Then, you can specify a fixed the shrinkage parameter in the `glmnet` via the `lambda` argument.
+
+`r unhide()`
+
+```{r}
+#| webex.hide: "Click here to see the solution"
+#| code-fold: show
+#| purl: false
+fit.lasso.min.lambda <- glmnet(x, y, alpha = 1, 
+                               family = "binomial",
+                               lambda = cv.lasso$lambda.1se)
+```
+:::
+
+### Elastic Nets
+
+For elastic nets, recall that the cost function is given by:
+
+$$C_E(\beta)   = \text{log-loss}+ \color{tomato}{\lambda\left((1-\alpha)\sum_{j=1}^{p}\beta_j^2 + \alpha\sum_{j=1}^{p}|\beta_j|\right)}$$
+
+We can tune the model by iterating over a number of $\alpha$ and $\lambda$ pairs and see which pair has the lowest cross validation error.
+
+To achieve this, we will use the `train()` function from the `caret` package. For classification problems, the `train` function expects the response variable a categorical factor.
+
+Thus, we will first create a new data set named `train_data_f` and declare the response to be a factor via the `mutate()` function as follows:
+
+```{r}
+train_data_f <- train_data %>% mutate(presence = as.factor(presence))
+```
+
+We will use this data to train and tun the different $\{\alpha , \lambda\}$ pairs (notice that tuning these parameters can take some time, so be patient):
+
+```{r}
+ 
+set.seed(123)
+model.net <- train(
+  presence ~.-1, data = train_data_f, method = "glmnet",
+  trControl = trainControl("cv", number = 10),
+  tuneLength = 10, family = "binomial")
+ 
+```
+
+Now that we have tuned our hyperparameter we can simply fit our elastic net using the `glmnet` function as before by passing the tuned $\{\alpha , \lambda\}$ parameters:
+
+```{r}
+fit.elastic.min.lambda <- glmnet(x, y, 
+                          alpha = model.net$bestTune[1,1],
+                          family ="binomial",
+                          lambda = model.net$bestTune[1,2])
+```
+
+# Model validation
+
+Now that we have fitted 4 different models, is time to assess which one has the *"best"* predictive power. To do so, we will evaluate how well the models predict the observed response variable on the **validation data** set we held out before.
+
+For our logistic regression we can do as follows:
+
+```{r}
+
+val.predict.glm <- predict(final_model, 
+                           val_data,
+                           type = "response") %>%
+              cbind(val_data,pi =.) %>%
+  mutate( truth =  factor(ifelse(presence  == 1, "presence", "absence"))) 
+
+```
+
+1.  First we use the `predict` function to compute the predicted occurrence probabilities by setting `type = "response"` and supplying the validation data frame containing the covariates only.
+
+2.  We append these predictions (named `pi`) to our validation data set using `cbind()`
+
+3.  Declare the `presence` column in the data as a presence/absence categorical variable named `truth`
+
+For the models fitted via `glmnet` we need to supply a design matrix instead of the `val_data` data frame Thus, we first create a design matrix `x.val` for the validation set:
+
+```{r}
+x.val <- model.matrix(presence ~.-1, data = val_data)
+
+```
+
+Then, we compute the predictions as we did before using the `x.val` we just created:
+
+```{r}
+val.predict.ridge <- predict(fit.ridge.min.lambda,
+                             x.val,
+                             type = "response")[,1] %>%
+                      cbind(val_data,pi = .) %>%
+                      mutate( truth =  
+            factor(ifelse(presence  == 1, "presence", "absence"))) 
+```
+
+::: {.callout-warning icon="false"}
+## {{< bi pencil-square color=#c8793c >}} Task
+
+Create two new data frames named `val.predict.lasso` and `val.predict.elastic` that contain the predictions for the lasso and elastic net models respectively.
+
+```{r}
+#| webex.hide: "Click here to see the solution"
+#| code-fold: show
+#| purl: false
+
+val.predict.lasso <- predict(fit.lasso.min.lambda,
+                             x.val,
+                             type = "response")[,1] %>% cbind(val_data,pi=.) %>%
+  mutate( truth =  
+            factor(ifelse(presence  == 1, "presence", "absence")))
+
+val.predict.elastic <- predict(fit.elastic.min.lambda, 
+                               x.val,
+                               type = "response")[,1]%>% cbind(val_data,pi=.) %>%
+  mutate( truth =  
+            factor(ifelse(presence  == 1, "presence", "absence"))) 
+```
+:::
+
+Now we can compute the AUC of the ROC curve using `roc_auc()` function from the `yardstick` library. The function receives as arguments the data (e.g., `val.predict.glm`) which contains both (i) model predicted probabilities (`pi` column) and reference categories (i.e., the `truth` column with the true presence/absence values). For example, the AUC for the logistic regression on the validation set can be computed as:
+
+```{r}
+#| message: false
+#| warning: false
+library(yardstick)
+roc_auc(val.predict.glm, truth, pi,event_level = "second") 
+```
+
+::: callout-important
+Notice that we passed on the argument `event_level = "second"` since the default behavior of the `roc_auc()` function is to consider the first class of the variable `truth` as the event. In our predictions data sets, the `"absence"` category appears as first due alphabetical order:
+
+```{r}
+levels(val.predict.glm$truth)
+```
+
+However we are modelling the probability of presence, not the probability of absence. Thus, we need to tell our function that we are interested in the second class of the variables `truth`, i.e. presence, as the event and not the other way around.
+:::
+
+We can then combine the AUC values for all the models we have fitted as follows:
+
+```{r}
+
+# Calculate AUC values
+auc_values <- bind_rows(
+  roc_auc(val.predict.glm, truth, pi,event_level = "second") 
+  %>% mutate(model = "GLM"),
+  roc_auc(val.predict.ridge, truth, pi,event_level = "second") 
+  %>% mutate(model = "Ridge"),
+  roc_auc(val.predict.lasso, truth, pi,event_level = "second") 
+  %>% mutate(model = "Lasso"),
+  roc_auc(val.predict.elastic, truth, pi,event_level = "second") 
+  %>% mutate(model = "Elastic")) 
+
+auc_values
+
+```
+
+Both the Elastic net and logistic regression show a relatively good predictive performance. We can plot the roc curves as using the following code:
+
+```{r}
+#| fig-width: 6
+#| fig-height: 5
+#| fig-align: center
+#| code-fold: true
+
+# Create ROC data
+roc_data <- bind_rows(
+  roc_curve(val.predict.glm, truth, pi,event_level = "second") 
+  %>% mutate(model = "GLM"),
+  roc_curve(val.predict.ridge, truth, pi,event_level = "second") 
+  %>% mutate(model = "Ridge"),
+  roc_curve(val.predict.lasso, truth, pi,event_level = "second") 
+  %>% mutate(model = "Lasso"),
+  roc_curve(val.predict.elastic, truth, pi,event_level = "second") 
+  %>% mutate(model = "Elastic")
+) 
+# add AUC labels
+
+auc_label_data <- data.frame(
+  x = 0.7,  # x-position for all labels
+  y = c(0.25, 0.15,0,5),  # y-positions for each label
+  label = paste0(c("GLM","Ridge", "Lasso","Elastic"), " AUC: ", round(auc_values$.estimate, 3)),
+  model = auc_values$model  # to match color mapping
+)
+
+# labels positioning
+auc_values$x = 0.55
+auc_values$y <- seq(0.5,0.25,length.out=4)
+auc_values = auc_values %>% mutate(label = paste(model,
+                                  "AUC: ",
+                                  round(.estimate,2)))
+
+# plot the ROC curves
+autoplot(roc_data)+aes(colour=model)+
+    geom_text(data = auc_values, 
+            aes(x = x, y = y, label = label, color = model),
+            hjust = 0, size = 4, fontface = "bold",
+            show.legend = FALSE)+
+  scale_color_manual(name="Model",
+                     values=c("tomato","black","orange","purple"))
+```
+
+Choosing a final model is not trivial. On the one hand, the logistic GLM has few parameters than the elastic net model. However, the elastic net accounts for the collinearity among the predictors.
+
+In this exercise we will use the parsimony principle and chose the logistic regression, but in practice we should conduct further analysis and use different comparison metrics other than ROC curves to have better informed decisions.
+
+# Model Testing and species distribution maps
+
+## Predictive performance of the final model
+
+Once we have chosen our final model, we can assess its predictive performance on "new" unseen data. We will use our testing data set for that.
+
+We can compute a collection of predictive performance metrics:
+
+![](images/tikz__pictures-1.png){fig-align="center" width="450"}
+
+The table can be interpreted as follows:
+
+-   The *correct classification rate* (CCR) or *accuracy* describes the overall proportion of teaching instructors (males or females) that were classified correctly among all the individuals.
+
+-   The *true positive rate* (TPR) or *sensitivity* (a.k.a. recall), denotes the proportion of actual male instructors that are correctly classified as males by the model.
+
+-   The *true negative rate* (TNR) or *specificity*, denotes the proportion of actual females that have been classified correctly as females by the model. **Note**: the *false positive rate* (FPR) computed as (1- *specificity*) is another popular metric that measures the proportion of actual negatives that are incorrectly predicted as positive.
+
+-   The model’s *precision* or *positive predictive value* (PPV) represents the proportion of predicted male instructors that were actually male, i.e. how many of the predicted positive cases were **actually positive**.
+
+-   The model’s *negative predictive value* (NPV) represents the proportion of predicted female instructors that were actually females, i.e. how many of the predicted negative cases were **actually negative**.
+
+Rather than computing these predictive performance metrics by hand, we can take advantage of the `metric_set()` function from the `yardstick` library to combine multiple metric functions together into a new function that calculates all of them at once.
+
+```{r}
+# Step (1) create a set with classification metrics we want to compute
+
+eval_metric <- yardstick::metric_set( yardstick::accuracy,
+                                       yardstick::sensitivity,
+                                       yardstick::specificity,ppv,npv)
+
+```
+
+Now we compute the predicted probabilities on our test set and also compute the predicted classes based on a 0.5 threshold:
+
+```{r}
+# Step (2) call out the metric set and input the data containing the observed and predicted classes
+
+test_results =  predict(final_model, 
+                           val_data,
+                           type = "response") %>%
+              cbind(val_data,pi =.) %>%
+  mutate( truth =  factor(ifelse(presence  == 1, "presence", "absence")),
+          predicted_class = 
+           factor(ifelse(pi > 0.5, "presence", "absence")))
+
+```
+
+Lastly, we compute the predictive performance metrics using the `eval_metric` function (notice we set `event_level = "second"` as before):
+
+```{r}
+eval_metric(test_results,
+            truth = truth,
+            estimate = predicted_class,  
+            event_level = "second") 
+```
+
+In general, this logistic regression model is doing a good job at **detecting species presence** (98% sensitivity - misses very few actual presences) but **poor at confirming species absence** (48% specificity - has many false positives).
+
+Overall it's **85.7% accurate**, but this high accuracy is largely driven by correctly identifying presences. The model is better suited for **screening purposes** where missing actual presences is costly, rather than for definitive absence confirmation.
+
+## Mapping current and future potential distribution
+
+As a last step, we can then predict the current distribution of *E. viridilum* and compare it against the potential distribution under a climate change scenario using the CMIP6 climate model output for 2021-2040.
+
+First, we read the future climate projections from the CMIP6 model output:
+
+```{r}
+future_climate = rast("bioclim_CMIP6.tiff")
+
+```
+
+Now, we need to make sure that layers in our raster (current and future climate) match the name of the variables used in our model:
+
+```{r}
+names(bioclim_r) = names(future_climate) = paste("bio_curr",1:19,sep=".")
+```
+
+Then, we need to scale our raster as our models were trained with the scaled version of the covariates:
+
+```{r}
+future_climate <- scale(future_climate)
+bioclim_r <- scale(bioclim_r)
+```
+
+Now we convert the raster data as a data frame
+
+```{r}
+future_climate_df <- data.frame(future_climate)
+current_climate_df <- data.frame(bioclim_r)
+```
+
+We use the `predict` function to compute the occurrence predicted probabilities at every raster grid cell:
+
+```{r}
+
+current_predictions_pi <- predict(object = final_model,current_climate_df, type = "response")
+
+future_predictions_pi <- predict(object = final_model,future_climate_df, type = "response")
+
+```
+
+Lastly, we convert back these prediction into a raster format using the `rast` function by combining (i) the coordinates information of the original raster (via the `crds` function) and (ii) the predicted occurrence probabilities:
+
+```{r}
+future_predictions_r = rast(data.frame(crds(future_climate),future_predictions_pi),
+                            crs=crs(bioclim_r))
+
+current_predictions_r = rast(data.frame(crds(bioclim_r),current_predictions_pi),
+                             crs=crs(future_climate))
+
+```
+
+We can map the predicted probabilities using the `plot` function:
+
+```{r}
+#| fig-width: 8
+#| fig-height: 6
+#| fig-align: center
+#| code-fold: true
+par(mfrow=c(1,2))
+plot(current_predictions_r,main="Current distribution")
+plot(future_predictions_r,main="Potential distribution")
+```
+
+::: {.callout-warning icon="false"}
+## {{< bi pencil-square color=#c8793c >}} Task
+
+Using ggplot reproduce the species distribution maps above:
+
+`r hide("Take hint")`
+
+You can use the `patchwork` library to show two ggplots together (e.g.,`ggplot_1 + ggplot_2 + plot_layout(ncol=2)`).
+
+`r unhide()`
+
+```{r}
+#| fig-width: 8
+#| fig-height: 6
+#| fig-align: center
+#| webex.hide: "Click here to see the solution"
+#| code-fold: show
+#| purl: false
+#| message: false
+#| warning: false
+
+library(patchwork)
+
+current_map  = ggplot()+
+  geom_spatraster(data=current_predictions_r)+
+  ggtitle("Current E. viridilum distribution")+
+  scale_fill_viridis(name="Predicted occurrence \n probabilities", 
+                     na.value = "transparent")
+
+future_map =ggplot()+
+  geom_spatraster(data=future_predictions_r)+
+  ggtitle("Potential E. viridilum distribution")+
+ scale_fill_viridis(name="Predicted occurrence \n probabilities",,
+                    na.value = "transparent")
+
+
+current_map + future_map  + plot_layout(ncol = 2,guides = "collect")
+
+```
+:::
+
+

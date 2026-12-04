@@ -1,0 +1,41 @@
+---
+title: "Data Analysis"
+subtitle: "Collaborative Coding 2"
+embed-resources: true
+title-slide-attributes: 
+  data-background-image: uog_cloistures2.jpg
+format: 
+   revealjs: 
+    logo:  UofG.png
+    theme: custom.scss
+    header-includes: |
+      <script src="custom.js" type="application/javascript"></script>
+slide-number: true
+header-logo: UofG.png
+author:
+  - name: Jafet Belmont 
+    email: jafet.BelmontOsuna@glasgow.ac.uk 
+    affiliations: School of Mathematics and Statistics
+editor_options: 
+  chunk_output_type: console
+---
+
+## ILOs
+
+By the end of this session you will be able to:
+
+1.  Learn the basics about collaborative work using GitHub.
+
+2.  Branching strategies
+
+3.  Creating and deleting a Branch
+
+4.  Merge conflicts
+
+5.  "A better approach to resolving merge conflicts"
+
+## **Inviting a collaborator** {.smaller}
+
+::: incremental
+1.  Ask for the username of the person you're inviting as a collaborator (the user name they used when they sign up for [GitHub](https://docs.github.com/en/get-started/start-your-journey/creating-an-account-on-github))
+:::

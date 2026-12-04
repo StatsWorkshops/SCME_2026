@@ -1,0 +1,2823 @@
+---
+title: "Species Distribution modelling"
+subtitle: "A Machine Learning-based approach"
+author:
+  - name: Jafet Belmont 
+    email: Jafet.BelmontOsuna@glasgow.ac.uk 
+    affiliations: School of Mathematics and Statistics
+title-slide-attributes: 
+  data-background-image: uog_cloistures2.jpg
+format:
+  revealjs:
+    margin: 0
+    logo:  UofG.png
+    theme: custom.scss
+    header-includes: |
+      <script src="custom.js" type="application/javascript"></script>
+      <script src="ml-apps.js"></script>
+slide-number: true
+include-in-header: 
+  text: |
+    <style>
+      .custom-small table {
+        font-size: .8em
+      }
+      .custom-tiny table {
+        font-size: .6em
+      }
+    </style>
+date: last-modified
+date-format: "DD MMM, YYYY"
+execute: 
+  eval: true
+  echo: true
+filters:
+  - shinylive
+---
+
+## ILOs for the session
+
+By the end of this session you will be able to:
+
+-   **Understand** the importance and relevance of Machine Learning based species distribution modelling.
+
+-   **Describe** how logistic regression models species-environment relationships
+
+-   **Understand** how regularization prevents overfitting in species distribution models
+
+-   **Conduct** model validation and assess model predictive performance
+
+## Monitoring species distributions {background-image="city_plan.gif" background-size="100%"}
+
+> Imagine planning a city without knowing where people live. This is exactly what we risk doing in conservation if we don't accurately map where species exist---and why.
+
+## Monitoring species distributions
+
+::: {style="height: 50px;"}
+:::
+
+::::: columns
+::: {.column width="40%"}
+-   Biodiversity monitoring programs have become essential to **understand** the spatial distribution of species.
+
+-   The analysis of species distribution data is **challenging**
+:::
+
+::: {.column width="60%"}
+![](images/ecological_framework.png){fig-align="center" width="100%" height="100%"}
+:::
+:::::
+
+## The Challenge of Data
+
+-   The information available for species distributions models is radically changing
+
+-   As the **volume** of recorded ecological data continues to grow, so does the need for **computationally efficient methods** for fitting complex models.
+
+![](NBN_Trust_Growth.gif){fig-align="center"}
+
+## Machine Learning in SDM {.smaller}
+
+:::::: columns
+::: {.column width="65%"}
+**🔄 Handling Complexity**
+
+-   Capture non-linear relationships and interactions
+
+-   Model complex ecological thresholds
+
+-   Accommodate high-dimensional data
+
+**📊 Big Data Ready**
+
+-   Scale to massive occurrence datasets (GBIF, iNaturalist)
+
+-   Process high-resolution environmental layers
+
+-   Handle feature-rich remote sensing data
+
+**🎯 Predictive Power**
+
+-   Superior performance in many benchmarking studies
+
+-   Better generalization to novel environments
+
+-   Uncertainty quantification capabilities
+:::
+
+:::: {.column width="35%"}
+::: {style="height: 50px;"}
+:::
+
+![ML Ecosystem](https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=400&h=300&fit=crop){width="100%"}
+
+*ML algorithms thrive on large, complex data*
+::::
+::::::
+
+# Case Study {background-image="e_viri.jpg"}
+
+## Erythromma viridulum in Great Britain {.smaller}
+
+::::: columns
+::: {.column width="40%"}
+**🛳️ Invasive Species Impact:**
+
+-   Non-indigenous organisms introduced by human activities
+
+-   Cause major economic losses and environmental harm
+
+-   Negative impacts on public health and ecosystems
+
+**📈 The Invader:**
+
+-   *Small red-eyed damselfly (Erythromma viridulum)*
+
+-   Colonized UK in early 2000s
+
+-   Rapid northward spread across England and Wales
+
+-   Significant range expansion observed
+:::
+
+::: {.column width="60%"}
+```{r}
+#| echo: false 
+#| message: false
+#| warning: false
+#| fig-align: center
+#| fig-width: 6
+#| fig-height: 5
+#| fig-cap: "Small red-eyed damselfly distribution data from the BDS."
+
+library(sf)
+library(terra)
+library(tidyterra)
+library(tidyverse)
+library(viridis)
+library(mapview)
+
+occ_data <- read.csv("E_viridulum_occ.csv")
+
+occ_data_sf <- occ_data %>% st_as_sf(coords = c("longitude", "latitude"),
+                                     crs = 27700)
+
+bioclim_r <- rast("bioclim.tiff")
+
+ggplot() + 
+  geom_spatraster(data=bioclim_r$bio_1) + 
+  geom_sf(data=occ_data_sf,aes(color=factor(presence)),size=1)+
+  scale_fill_viridis(name="Annual Mean Temperature",
+                    direction = -1,
+                    na.value = "transparent")+
+  scale_color_manual(name="Occupancy status",
+                     values=c("black","orange"),
+                     labels=c("Absence","Presence"))
+```
+:::
+:::::
+
+## Modelling Framework & Data Preparation
+
+**The goal**
+
+-   Identify the variables that affect *Erythromma viridulum* distribution in the UK.
+
+-   Predict the potential future distribution of *Erythromma viridulum* under a climate change scenario (using CMIP6 future climate projections)
+
+**The models**
+
+Today we will focus on two commonly used ML-based approaches:
+
+1.  Logistic Regression
+
+2.  Regularization techniques
+
+## Data Preparation {.smaller auto-animate="true"}
+
+::::: columns
+::: {.column width="40%"}
+**Data Pre-processing:**
+
+-   **Data cleaning**: Handle missing values, outliers.
+
+-   **Standardization**: Scale continuous variables (very important if variables within the same data have different ranges)
+
+-   **Spatial thinning**: Reduce sampling bias
+
+-   **Feature engineering**: Create relevant transformations
+:::
+
+::: {.column width="60%"}
+**Training/Validation/Test Split**
+
+![](train_val_test.png){fig-align="center" width="561"}
+:::
+:::::
+
+## Data Preparation {.smaller auto-animate="true"}
+
+::::: columns
+::: {.column width="40%"}
+**Data Pre-processing:**
+
+-   **Data cleaning**: Handle missing values, outliers.
+
+-   **Standardization**: Scale continuous variables (very important if variables within the same data have different ranges)
+
+-   **Spatial thinning**: Reduce sampling bias
+
+-   **Feature engineering**: Create relevant transformations
+:::
+
+::: {.column width="60%"}
+**Training/Validation/Test Split**
+
+![](sdm_train.png){fig-align="center" width="524"}
+:::
+:::::
+
+## Data Preparation {.smaller auto-animate="true"}
+
+::::: columns
+::: {.column width="40%"}
+**Data Pre-processing:**
+
+-   **Data cleaning**: Handle missing values, outliers.
+
+-   **Standardization**: Scale continuous variables (very important if variables within the same data have different ranges)
+
+-   **Spatial thinning**: Reduce sampling bias
+
+-   **Feature engineering**: Create relevant transformations
+:::
+
+::: {.column width="60%"}
+**Training/Validation/Test Split**
+
+![](sdm_train.png){fig-align="center" width="388"}
+
+We need to make sure that a similar proportion of presence/absence records are kept during splitting...how?
+:::
+:::::
+
+## Data Preparation {.smaller auto-animate="true"}
+
+::::: columns
+::: {.column width="40%"}
+**Data Pre-processing:**
+
+-   **Data cleaning**: Handle missing values, outliers.
+
+-   **Standardization**: Scale continuous variables (very important if variables within the same data have different ranges)
+
+-   **Spatial thinning**: Reduce sampling bias
+
+-   **Feature engineering**: Create relevant transformations
+:::
+
+::: {.column width="60%"}
+**Training/Validation/Test Split**
+
+![](sdm_train.png){fig-align="center" width="388"}
+
+We need to make sure that a similar proportion of presence/absence records are kept during splitting...how?
+
+-   *Stratified Sampling*
+:::
+:::::
+
+# Logistic Regression
+
+## GLM-Logistic regression {.smaller}
+
+Logistic regression is used to model outcomes of interest that take one of two categorical values (e.g. yes/no, success/failure, alive/dead), i.e.
+
+-   **binary**, taking the value 1 (say species presence, with probability $p_i$) or 0 (species absence, with probability $1-p_i$)
+-   We are interested in $\text{Prob}(presence) = p_i$.
+
+Suppose a random variable $y_i$ to describe the species presence /absence of a species at a collection of $n$ discrete sites.
+
+In this case,
+
+$$
+\begin{aligned}
+y_i &\sim \mathrm{Bin}(1,p_i) ~ \text{for } i = 1,\ldots,n\\
+g(p_i) &= \log \left(\frac{p_i}{1 - p_i} \right)
+\end{aligned}
+$$
+
+which is also referred to as the **log-odds** (since $p_i ~ / ~ 1-p_i$ is an odds ratio).
+
+$$p_i = \frac{\exp\left(\mathbf{x}_i^\top \boldsymbol{\beta}\right)}{1 + \exp\left(\mathbf{x}_i^\top \boldsymbol{\beta}\right)} ~~~ \in [0, 1].$$
+
+## Parameter estimation
+
+::: {style="height: 50px;"}
+:::
+
+Some possible questions of interest can be
+
+1."*What would our prediction* $\hat{y_i}$ of the response variable be, given some specific values for the input variable $x_i$ ?" or
+
+2.  "*How can we estimate* $\beta$?"
+
+For the later there are two commonly used methods:
+
+-   **maximum likelihood**: estimate the parameters that maximise the likelihood of observing the data we have.
+
+-   **least squares method**: we try to reduce the discrepancy between predictions and data.
+
+## Parameter estimation
+
+::: {style="height: 50px;"}
+:::
+
+In a traditional regression modelling setting the goal is to minimise the mean squared error (MSE):
+
+$$
+\begin{aligned}
+\text{MSE}(\hat{y}) &= \frac{1}{n} \sum_{i=1}^n(y_i - \hat{y}_i)^2\\
+&= \frac{1}{n} \sum_{i=1}^n(y_i - x_i^T\beta)^2
+\end{aligned}
+$$
+
+In order to make a prediction $\hat{y}_i$ we first need to make an estimation $\hat{\beta}$ . So, the **prediction** problem translates to an **estimation** problem.
+
+## Cost function {.smaller}
+
+::: {style="height: 50px;"}
+:::
+
+-   In order to solve the estimation problem we need to find a value for that minimises the **Cost function**
+
+$$
+C(\beta) = ||Y-X\pmb{\beta}||^2 = \dfrac{1}{n} \sum_{i=1}^n(y_i - x_i^T\beta)^2
+$$
+
+This is equivalent to saying that $\hat{\beta} = \text{argmin}_\beta C(\beta)$.
+
+-   In general, the cost function $C(\beta)$ can be written as:
+
+$$
+C(\beta) = \dfrac{1}{n} \sum_{i=1}^n\left(y_i - h_\beta(\mathbf{x}_i)\right)^2
+$$
+
+where $h_\beta(\mathbf{x})$ is known as the the **proposal function** used for making a prediction.
+
+## Optimizer {.smaller}
+
+For a general proposal $h_\beta(\mathbf{x})$, the minimisation is done numerically.
+
+-   If $C(\beta)$ is a convex function, we can use gradient descent to approximate $\beta$, otherwise we can use different optimisation schemes.
+
+-   We will not cover optimization algorithms today but their main structure is the following:
+
+    1.  Start with an initial parameter value $\pmb{\beta} = (\beta_1,\beta_2,\ldots,\beta_p)$
+
+    2.  Keep changing $\pmb{\beta}$ in a particular direction to reduce $C(\pmb{\beta})$ until $\text{min}\{C(\pmb{\beta})\}$ is reached.
+
+```{r}
+#| eval: false
+#| echo: false 
+library(ggplot2)
+library(gganimate)
+library(dplyr)
+
+# Set seed for reproducibility
+set.seed(123)
+
+# Generate sample data
+n <- 20
+x <- runif(n, 0, 10)
+y <- 2 * x + 3 + rnorm(n, 0, 2)  # True relationship: y = 2x + 3 + noise
+
+# Create data frame
+data <- data.frame(x = x, y = y)
+
+# Gradient descent parameters
+learning_rate <- 0.01
+n_iterations <- 30
+
+# Initialize coefficients
+beta0 <- 0
+beta1 <- 0
+
+# Store history for animation
+history <- data.frame(iteration = integer(),
+                     beta0 = numeric(),
+                     beta1 = numeric(),
+                     mse = numeric())
+
+# Perform gradient descent
+for (i in 1:n_iterations) {
+  # Calculate predictions
+  y_pred <- beta0 + beta1 * x
+  
+  # Calculate errors
+  errors <- y_pred - y
+  
+  # Calculate gradients
+  grad_beta0 <- mean(errors)
+  grad_beta1 <- mean(errors * x)
+  
+  # Update coefficients
+  beta0 <- beta0 - learning_rate * grad_beta0
+  beta1 <- beta1 - learning_rate * grad_beta1
+  
+  # Calculate MSE
+  mse <- mean(errors^2)
+  
+  # Store iteration results
+  history <- rbind(history, data.frame(iteration = i,
+                                      beta0 = beta0,
+                                      beta1 = beta1,
+                                      mse = mse))
+}
+
+
+p2 <- ggplot(data, aes(x = x, y = y)) +
+  geom_point(alpha = 0.7, size = 2) +
+  geom_abline(aes(intercept = beta0, slope = beta1), 
+              data = history, color = "tomato", size = 1) +
+  geom_abline(aes(intercept = beta0, slope = beta1, group = iteration),
+              data = history, color = "orange", alpha = 0.2, size = 0.5) +
+  # Moving annotation that follows the regression line
+  geom_label(data = history,
+            aes(x = mean(range(x)),  # Center of x-axis
+                y = max(y) * 0.8,   # Fixed y-position
+                label = paste("MSE", round(mse, 4),
+                             "\ny = ",round(beta0, 2) ,"+",round(beta1, 2), "x")),
+            size = 4.5, color = "white", fill = "#003865", alpha = 0.9,
+            fontface = "bold") +
+  labs(title = 'Optimizer: Iteration {frame_time}',
+       x = 'X', y = 'Y') +
+  transition_time(iteration) +
+  ease_aes('linear') +
+  theme_minimal()
+
+
+# Create convergence plot
+p3 <- ggplot(history, aes(x = iteration, y = mse)) +
+  geom_line(color = "#003865", size = 1) +
+  geom_point(color = "red", size = 2) +
+  labs(title = 'MSE Convergence: Iteration {round(frame_along, 0)}',
+       x = 'Iteration', y = 'Mean Squared Error') +
+  scale_y_log10() +  # Log scale to better see convergence
+  transition_time(iteration) +
+  transition_reveal(iteration)+
+  ease_aes('linear') +
+  theme_minimal()
+
+# Create and save the main regression animation
+gif1 <- animate(p2, duration = 10, fps = 5, width = 600, height = 400)
+anim_save("gradient_descent_regression.gif", gif1)
+
+gif3<- animate(p3, duration = 10, fps = 5, width = 600, height = 400)
+anim_save("gradient_descent_convergance.gif", gif3)
+
+```
+
+::: {layout-ncol="2"}
+![](gradient_descent_regression.gif){fig-align="center"}
+
+![](gradient_descent_convergance.gif){fig-align="center"}
+:::
+
+## Cost function - logistic regression {.smaller auto-animate="true"}
+
+For binary classification problems an appropriate loss function is given by the log-loss:
+
+$$
+C(\boldsymbol{\beta}) = -\sum_{i=1}^n \left[y_i \log(h_\beta(\mathbf{x}_i)) + (1-y_i)) \log(1-h_\beta(\mathbf{x}_i)\right]
+$$
+
+::::: columns
+::: {.column width="40%"}
+-   $y_i =\begin{cases}  1 & \text{if species is present}  \\ 0 & \text{if species is absent} \end{cases}$
+
+-   The cost function then becomes:
+
+    $C(\beta) = \begin{cases} -\log (h_\beta(\mathbf{x}_i)) & \text{if } y_i=1 \\ -\log (1 -h_\beta(\mathbf{x}_i)) & \text{if }  y_i=0 \end{cases}$
+:::
+
+::: {.column width="60%"}
+```{r}
+#| echo: false
+#| fig-align: center
+#| fig-width: 7
+#| fig-height: 4  
+#| eval: false
+library(ggplot2)
+library(patchwork)
+
+# Create data for the cost function
+create_cost_data <- function() {
+  # Probabilities from 0.01 to 0.99
+  p <- seq(0.01, 0.99, by = 0.01)
+  
+  # Cost when y = 1: -log(p)
+  cost_y1 <- data.frame(
+    probability = p,
+    cost = -log(p),
+    true_class = "y = 1"
+  )
+  
+  # Cost when y = 0: -log(1-p)
+  cost_y0 <- data.frame(
+    probability = p,
+    cost = -log(1 - p),
+    true_class = "y = 0"
+  )
+  
+  rbind(cost_y1, cost_y0)
+}
+
+cost_data <- create_cost_data()
+ann <- data.frame(
+  true_class = rep(c("y = 1", "y = 0"), each = 3),
+  label = c(
+    # y = 1 block
+    "C(beta) == -log(h[beta](x[i]))",
+    "h[beta](x[i]) %->% 1 %=>% hat(y) == 1 %=>% C(beta) %->% 0",
+    "h[beta](x[i]) %->% 0 %=>% hat(y) == 0 %=>% C(beta) %->% infinity",
+    # y = 0 block
+    "C(beta) == -log(1 - h[beta](x[i]))",
+    "h[beta](x[i]) %->% 0 %=>% hat(y) == 0 %=>% C(beta) %->% 0",
+    "h[beta](x[i]) %->% 1 %=>% hat(y) == 1 %=>% C(beta) %->% infinity"
+  ),
+  # x positions: keep y=1 left, y=0 slightly left of the edge
+  x = c(rep(0.2, 3), rep(0.02, 3)),
+  y = c(4, 3, 2, 4, 3, 2)
+)
+ggplot(cost_data, aes(x = probability, y = cost, color = true_class)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~ true_class, scales = "free_y") +
+  labs(
+    x = expression(h[beta](x[i])==p[i]),
+    y = expression(C(beta))
+  ) +
+  scale_color_manual(values = c("y = 1" = "tomato", "y = 0" = "#003865")) +
+  theme(
+    legend.position = "none",
+    strip.text = element_text(size = 12, face = "bold"),
+    panel.spacing = unit(2, "lines")
+  ) +
+    geom_text(
+    data = ann,
+    aes(x = x, y = y, label = label),
+    parse = TRUE,        # use plotmath parsing
+    hjust = 0,           # left-align to look like a text block
+    size = 4.25,
+    fontface = "italic",
+    color = "black"
+  )
+
+```
+:::
+:::::
+
+## Cost function - logistic regression {.smaller auto-animate="true"}
+
+For binary classification problems an appropriate loss function is given by the log-loss:
+
+$$
+C(\boldsymbol{\beta}) = -\sum_{i=1}^n \left[y_i \log(h_\beta(\mathbf{x}_i)) + (1-y_i)) \log(1-h_\beta(\mathbf{x}_i)\right]
+$$
+
+:::::: columns
+:::: {.column width="40%"}
+-   $y_i =\begin{cases}  1 & \text{if species is present}  \\ 0 & \text{if species is absent} \end{cases}$
+
+-   The cost function then becomes:
+
+    $C(\beta) = \begin{cases} -\log (h_\beta(\mathbf{x}_i)) & \text{if } y_i=1 \\ -\log (1 -h_\beta(\mathbf{x}_i)) & \text{if }  y_i=0 \end{cases}$
+
+::: incremental
+-   The predicted value $\widehat{p_i} = h_\beta(\mathbf{x}_i) \in [0,1]$
+
+-   We cannot be certain of that if we use a
+
+    linear proposal function!
+
+-   Use the logistic function as our **proposal function** $p_i = \dfrac{\exp(\beta_0 + \beta_1 x_{1i} + \beta_2 x_{2i} + \ldots + \beta_{pi})}{1 + \exp(\beta_0 + \beta_1 x_{1i} + \beta_2 x_{2i} + \ldots + \beta_{pi})}$
+:::
+::::
+
+::: {.column width="60%"}
+```{r}
+#| echo: false
+#| fig-align: center
+#| fig-width: 7
+#| fig-height: 4  
+library(ggplot2)
+library(patchwork)
+
+# Create data for the cost function
+create_cost_data <- function() {
+  # Probabilities from 0.01 to 0.99
+  p <- seq(0.01, 0.99, by = 0.01)
+  
+  # Cost when y = 1: -log(p)
+  cost_y1 <- data.frame(
+    probability = p,
+    cost = -log(p),
+    true_class = "y = 1"
+  )
+  
+  # Cost when y = 0: -log(1-p)
+  cost_y0 <- data.frame(
+    probability = p,
+    cost = -log(1 - p),
+    true_class = "y = 0"
+  )
+  
+  rbind(cost_y1, cost_y0)
+}
+
+cost_data <- create_cost_data()
+ann <- data.frame(
+  true_class = rep(c("y = 1", "y = 0"), each = 3),
+  label = c(
+    # y = 1 block
+    "C(beta) == -log(h[beta](x[i]))",
+    "h[beta](x[i]) %->% 1 %=>% hat(y) == 1 %=>% C(beta) %->% 0",
+    "h[beta](x[i]) %->% 0 %=>% hat(y) == 0 %=>% C(beta) %->% infinity",
+    # y = 0 block
+    "C(beta) == -log(1 - h[beta](x[i]))",
+    "h[beta](x[i]) %->% 0 %=>% hat(y) == 0 %=>% C(beta) %->% 0",
+    "h[beta](x[i]) %->% 1 %=>% hat(y) == 1 %=>% C(beta) %->% infinity"
+  ),
+  # x positions: keep y=1 left, y=0 slightly left of the edge
+  x = c(rep(0.2, 3), rep(0.02, 3)),
+  y = c(4, 3, 2, 4, 3, 2)
+)
+ggplot(cost_data, aes(x = probability, y = cost, color = true_class)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~ true_class, scales = "free_y") +
+  labs(
+    x = expression(h[beta](x[i])==p[i]),
+    y = expression(C(beta))
+  ) +
+  scale_color_manual(values = c("y = 1" = "tomato", "y = 0" = "#003865")) +
+  theme(
+    legend.position = "none",
+    strip.text = element_text(size = 12, face = "bold"),
+    panel.spacing = unit(2, "lines")
+  ) +
+    geom_text(
+    data = ann,
+    aes(x = x, y = y, label = label),
+    parse = TRUE,        # use plotmath parsing
+    hjust = 0,           # left-align to look like a text block
+    size = 4.25,
+    fontface = "italic",
+    color = "black"
+  )
+
+```
+:::
+::::::
+
+## Model training - variable selection {.smaller}
+
+:::::::: columns
+::::: {.column width="50%"}
+::: {style="height: 50px;"}
+:::
+
+-   While there are no hyperparameters to be tuned in logistic regression, model training involves feature selection.
+
+-   There are 19 bioclimatic variables (features) in our original data set that can be used to explain the distribution of *E.viridilum*.
+
+::: incremental
+-   How do we choose which ones to keep?
+:::
+:::::
+
+:::: {.column width="50%"}
+::: custom-tiny
+| Variable | Description {{< bi cloud-rain-fill >}} {{< fa temperature-low >}} |
+|-----------------------|------------------------------------------------|
+| bio_clim1 | Annual Mean Temperature |
+| bio_clim2 | Mean Diurnal Range (Mean of monthly (max temp - min temp)) |
+| bio_clim3 | Isothermality (BIO2/BIO7) (×100) |
+| bio_clim4 | Temperature Seasonality (standard deviation ×100) |
+| bio_clim5 | Max Temperature of Warmest Month |
+| bio_clim6 | Min Temperature of Coldest Month |
+| bio_clim7 | Temperature Annual Range (BIO5-BIO6) |
+| bio_clim8 | Mean Temperature of Wettest Quarter |
+| bio_clim9 | Mean Temperature of Driest Quarter |
+| bio_clim10 | Mean Temperature of Warmest Quarter |
+| bio_clim11 | Mean Temperature of Coldest Quarter |
+| bio_clim12 | Annual Precipitation |
+| bio_clim13 | Precipitation of Wettest Month |
+| bio_clim14 | Precipitation of Driest Month |
+| bio_clim15 | Precipitation Seasonality (Coefficient of Variation) |
+| bio_clim16 | Precipitation of Wettest Quarter |
+| bio_clim17 | Precipitation of Driest Quarter |
+| bio_clim18 | Precipitation of Warmest Quarter |
+| bio_clim19 | Precipitation of Coldest Quarter |
+:::
+::::
+::::::::
+
+## Model training - variable selection {.smaller}
+
+Suppose the full (saturated) model
+
+$$
+\begin{aligned}
+y_i &\sim \text{Bernoulli}(p_i)\\
+\text{logit}(p_i) &= \beta_0 + \sum_{j=1}^{19} \beta_j\times \text{bioclim}_j 
+\end{aligned}
+$$
+
+When the number of potential explanatory variables is large the problem of selecting which variables to include in the final model becomes more difficult.
+
+::: {.fragment .fade-in}
+The selection of a final regression model always involves a compromise:
+
+-   **Predictive accuracy** (improved by including more predictor/explanatory variables)
+-   **Interpretability** (achieved by having less predictor/explanatory variables)
+:::
+
+::: {.fragment .fade-in}
+There are many objective criteria for comparing different models applied to the same data set. All of them trade off the two objectives above, i.e. *fit to the data against complexity*.
+:::
+
+## Model training - variable selection {.smaller}
+
+Akaike’s Information Criteria (AIC) is a value based on the maximum likelihood function of the parameters in the fitted model penalised by the number of parameters in the model
+
+$$
+AIC = -2 \log L(\beta|y)+2p
+$$
+
+::: incremental
+-   $-2 \log L(\beta|y)$: Is the deviance which measures how poorly the model fits the data. A higher deviance means a worse fit.
+
+-   $p$: The number of estimated parameters in the model.
+
+-   $2p$: This is the penalty term. It increases the AIC value for models with more parameters, discouraging overfitting.
+
+-   It is used to compare any models fitted to the same response variable
+
+-   The smaller the AIC the *‘better’* the model, i.e. no distributional results are employed to assess differences
+:::
+
+## Model training - variable selection {.smaller}
+
+Stepwise model selection is based on systematically searching through the entire list of variables not in the current model to make decisions on whether each should be included.
+
+-   We select the combination of variables that minimized our $AIC$ by adding/removing variables from our initial model.
+
+-   Based on $AIC$ criteria, our final model consider the following effects:
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 4
+#| fig-height: 4
+#| fig-align: center
+
+
+library(tidymodels)
+library(caret)
+
+set.seed(123)
+# To put 60% into training, 20% in validation, and 20% in testing:
+
+#occ_data$presence_f <- as.factor(occ_data$presence)
+#levels(occ_data$presence_f) <- c("Absence","Presence")
+occ_split <- occ_data %>% 
+  dplyr::select(-c("longitude","latitude")) %>% 
+  initial_validation_split( prop = c(0.60,0.20), strata = presence)
+
+train_data <- training(occ_split)
+val_data <- validation(occ_split)
+test_data  <-  testing(occ_split)
+
+
+#### Scale variables ####
+
+scalingData <- train_data %>% 
+  dplyr::select(-"presence") %>%
+  preProcess(method = c("center", "scale"))
+
+train_data[,-1] <- predict(scalingData,train_data[,-1] )
+val_data[,-1] <- predict(scalingData,val_data[,-1] )
+test_data[,-1] <- predict(scalingData,test_data[,-1] )
+
+# Define control parameters 
+
+
+full_model <- glm(presence~.,data=train_data,family="binomial")
+final_model <- MASS::stepAIC(full_model,trace = 0)
+library(sjPlot)
+plot_model(final_model, vline.color = "red",transform = NULL)
+
+```
+
+## Model training - model checks {.smaller auto-animate="true"}
+
+As with any model we fit , we need to check whether our modelling assumptions are met.
+
+```{r}
+#| echo: false
+#| fig-align: center
+#| fig-width: 5
+#| fig-height: 3
+#| message: false
+#| warning: false
+
+library(performance)
+performance::check_model(final_model,check="pp_check",residual_type = "normal")
+
+```
+
+-   **Predictive checks**: Compares the observed data (in this case the number of observed presence and absence records) against the predicted number of presence and absence using simulated data. We can look for systematic discrepancies between real and simulated data to assess the goodness of fit
+
+## Model training - model checks {.smaller auto-animate="true"}
+
+As with any model we fit , we need to check whether our modelling assumptions are met.
+
+```{r}
+#| echo: false
+#| fig-align: center
+#| fig-width: 5
+#| fig-height: 3
+#| message: false
+#| warning: false
+
+performance::check_model(final_model,check="binned_residuals",residual_type = "normal")
+
+```
+
+-   **Binned residuals**: Bin the observations based on their fitted values, and average the residual value in each bin. The plots shows the average residual values versus the average fitted value for each bin. If the model were true, one would expect about $\approx$ 95% of the residuals to fall inside the error bounds.
+
+## Model training - model checks {.smaller auto-animate="true"}
+
+As with any model we fit , we need to check whether our modelling assumptions are met.
+
+```{r}
+#| echo: false
+#| fig-align: center
+#| fig-width: 5
+#| fig-height: 3
+#| message: false
+#| warning: false
+
+performance::check_model(final_model,check="outliers",residual_type = "normal")
+
+```
+
+-   **Influential observations**: This plot is used to identify influential observations. If any points in this plot fall outside of Cook’s distance (the dashed lines) then it is considered an influential observation.
+
+## Model training - model checks {.smaller auto-animate="true"}
+
+As with any model we fit , we need to check whether our modelling assumptions are met.
+
+```{r}
+#| echo: false
+#| fig-align: center
+#| fig-width: 5
+#| fig-height: 3
+#| message: false
+#| warning: false
+
+performance::check_model(final_model,check="qq")
+
+```
+
+-   **Uniformity of residuals**: Since our response is not normally distributed, residuals are not expected to be normally distributed either. Thus, we can use QQ plots to check the uniformity of residuals, i.e. the extent to which the observed values deviate from the model expectations using simulated residuals instead of the usual Pearson residuals
+
+## Model training - model checks {.smaller auto-animate="true"}
+
+As with any model we fit , we need to check whether our modelling assumptions are met.
+
+```{r}
+#| echo: false
+#| fig-align: center
+#| fig-width: 5
+#| fig-height: 3
+#| message: false
+#| warning: false
+
+performance::check_model(final_model,check="vif",residual_type = "normal")
+
+```
+
+-   **Collinearity**: Detect collinearity between our covariates using the VIF. Typically a $VIF \geq 10$ suggest high collinearity which leads to inflated parameter uncertainty.
+
+## Model Validation - Predictive performance {.smaller}
+
+Is not surprising that collinearity would be an issues for interpretability:
+
+```{r}
+#| echo: false
+#| message: false  
+#| warning: false
+#| fig-width: 5
+#| fig-height: 5
+#| fig-align: center
+
+
+library(corrplot)
+corrplot(cor(occ_data[, 2:20]), method = "color", tl.cex = 0.8, number.cex = 0.7)
+
+
+```
+
+But what about predictive performance? How well our model predicts new observations?
+
+## Model Validation - Predictive performance {.smaller}
+
+::: {style="height: 70px;"}
+:::
+
+The idea is to use the **held-out validation set** to predict the response at those locations and measure how different our predictions are from the true values.
+
+-   Compute the **predicted classes** and compare them against the **observed values** on the *validation set*.
+
+-   We typically classify these probabilities into discrete classes based on a **threshold** (commonly 0.5 for binary classification)
+
+```{r}
+#| echo: false
+
+pred_results = final_model %>% 
+  broom::augment(type.predict = c("response"),newdata = val_data ) %>%
+  mutate(predicted_class = 
+           factor(ifelse(.fitted > 0.5, "presence", "absence")),
+         truth =  factor(ifelse(presence  == 1, "presence", "absence")))
+
+
+```
+
+::: custom-small
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+library(kableExtra)
+
+pred_results %>% 
+  dplyr::select(c(truth,.fitted,predicted_class)) %>% 
+  slice(1:5) %>%
+  rename("predicted probability" = .fitted) %>%
+  kable(digits=2)
+```
+:::
+
+## Predictive performance metrics {.smaller}
+
+We can use these predicted classes to compute different predictive performance/evaluation metrics
+
+::::: columns
+::: {.column width="40%"}
+![](images/tikz__pictures-1.png){fig-align="center" width="462"}
+:::
+
+::: {.column width="60%"}
+-   The *correct classification rate* (CCR) or *accuracy* describes the overall proportion of records (presence or abscence) that were classified correctly.
+
+-   The *true positive rate* (TPR) or *sensitivity* (a.k.a. recall), denotes the proportion of actual presence instructors that are correctly classified as present by the model.
+
+-   The *true negative rate* (TNR) or *specificity*, denotes the proportion of actual absence that have been classified correctly as asbent by the model.
+
+-   The model's *precision* or *positive predictive value* (PPV) represents the proportion of predicted prescence records that were actually present
+
+-   The model's *negative predictive value* (NPV) represents the proportion of predicted absence records.
+:::
+:::::
+
+## ROC Curve {.smaller}
+
+-   Plot true positive rate (sensitivity) and the false positive rate (1 - specificity) at various **threshold** levels.
+
+-   The closer the ROC curve is to the top-left corner, the better the model is at distinguishing between the positive and negative classes
+
+::::: columns
+::: {.column width="60%"}
+```{r}
+#| echo: false
+#| fig-align: center
+#| fig-width: 4
+#| fig-height: 4
+
+AUC = yardstick::roc_auc(pred_results,
+        truth = truth,
+        .fitted,
+        event_level = "second")
+
+p1 = pred_results %>% 
+roc_curve( truth = truth ,
+          .fitted,
+          event_level = "second") %>%
+  autoplot() +
+annotate(
+    geom = "label",           # The type of geom to use
+    x = 0.75,                 # X position of the label (0 to 1)
+    y = 0.25,                 # Y position of the label (0 to 1)
+    label = paste("AUC =", round(AUC$.estimate, 3)), # The text
+    size = 5,
+    color = "black",
+    fill = "white",
+    alpha = 0.7
+  )
+p1
+```
+:::
+
+::: {.column width="40%"}
+The area under the ROC curve (AUC) is a single value to summarize the model’s performance:
+
+The AUC ranges from 0 to 1:
+
+-   $AUC = 1$: Perfect classifier.
+
+-   $AUC = 0.5$: No better than random guessing.
+
+-   $AUC \leq 0.5$: Worse than random guessing, meaning the model is consistently misclassifying.
+:::
+:::::
+
+# Regularised regression
+
+## Reminder on linear regression models {.smaller}
+
+::: {style="height: 50px;"}
+:::
+
+Let the general form of the linear model:
+
+$$y_i = \beta_0 + \beta_1 x_{i,1} + \beta_2 x_{i,2} + ... +  \beta_p x_{i,p} + \epsilon_i,  \ i = 1,..n$$
+
+Using matrix notation, the linear model can be written as
+
+$$\mathbf{Y} = \mathbf{X}\boldsymbol{\beta} + \boldsymbol{\epsilon} \ \mathrm{such \  that } \ \epsilon \sim \mathrm{Normal}(0,\sigma^2)$$
+
+**Parameter estimation**
+
+-   Maximum likelihood and OLS
+-   Find a value of $\beta$ that minimises $C(\beta) = \sum_{i=1}^n(y_i - \mathbf{x}_i^T\beta)^2$\
+    $$\hat{\beta} = \mathrm{argmin}_\beta C(\beta)$$
+
+## Example of a linear regression {.smaller}
+
+Using some simulated data we can fit a polynomial model of $q$ degree, i.e., $E(y_i) = \sum_{i=0}^q \beta_i x^i$
+
+```{=html}
+<div class="poly-app"></div>
+```
+
+
+
+<!-- ```{shinylive-r} -->
+<!-- #| standalone: true -->
+<!-- #| viewerHeight: 500 -->
+<!-- library(shiny) -->
+<!-- library(shinyWidgets) -->
+<!-- library(ggplot2) -->
+<!-- library(polynom) -->
+<!-- library(munsell) -->
+
+<!-- ui <- fluidPage( -->
+<!--   # All controls in one horizontal layout -->
+<!--   splitLayout( -->
+<!--     cellWidths = c("40%", "30%", "30%"), # Adjust widths as needed -->
+<!--     cellArgs = list(style = "padding: 10px;"), -->
+
+<!--     # Slider -->
+<!--     sliderInput("degree", "Polynomial degree:", -->
+<!--                 min = 1, max = 10, value = 1, step = 1), -->
+
+<!--     # First checkbox -->
+<!--     prettyCheckbox( -->
+<!--       inputId = "showlm", -->
+<!--       label = "Show Simple regression", -->
+<!--       thick = TRUE, -->
+<!--       animation = "pulse", -->
+<!--       status = "info" -->
+<!--     ), -->
+
+<!--     # Second checkbox -->
+<!--     prettyCheckbox( -->
+<!--       inputId = "pointnew", -->
+<!--       label = "Add new observations", -->
+<!--       thick = TRUE, -->
+<!--       shape = "round", -->
+<!--       animation = "pulse", -->
+<!--       status = "info" -->
+<!--     ) -->
+<!--   ), -->
+
+<!--   plotOutput("regPlot", width = "100%", height = "300px") -->
+<!-- ) -->
+<!-- server <- function(input, output, session) { -->
+
+<!--   # Reactive expression for your original data -->
+<!--   simdata <- reactive({ -->
+<!--     data.frame( -->
+<!--       x = c(59, 65, 66, 68, 70, 74, 85, 89, 95, 100, 104), -->
+<!--       y = c(60, 76, 87, 107, 105, 105.5, 106, 110, 122, 111, 113) -->
+<!--     ) -->
+<!--   }) -->
+
+<!--   # Reactive expression for new points (with your original logic) -->
+<!--   new_points <- reactive({ -->
+<!--     if (input$pointnew) { -->
+<!--       set.seed(2020) -->
+<!--       new.point <- data.frame(x = sample(x = 60:100, size = 10, replace = FALSE)) -->
+<!--       new.point$y <- sample(x = seq(min(simdata()$y), max(simdata()$y)), 10, replace = FALSE) -->
+<!--       new.point -->
+<!--     } else { -->
+<!--       NULL -->
+<!--     } -->
+<!--   }) -->
+
+<!--   # Main plot rendering -->
+<!--   output$regPlot <- renderPlot({ -->
+<!--     req(input$degree) -->
+
+<!--     # Your original model fitting logic -->
+<!--     formula <- y ~ poly(x, input$degree) -->
+<!--     m <- lm(formula, data = simdata()) -->
+<!--     m0 <- lm(y ~ x, data = simdata()) -->
+<!--     xnew <- seq(59, 105, by = 0.01) -->
+
+<!--     # Your original equation text logic -->
+<!--     my.eq <- paste("y ==", as.character(signif(as.polynomial(coef(m)), 3))) -->
+<!--     label.text <- paste(gsub("x", "~italic(x)", my.eq, fixed = TRUE), -->
+<!--                         paste("italic(R)^2",   -->
+<!--                               format(summary(m)$r.squared, digits = 2),  -->
+<!--                               sep = "~`=`~"), -->
+<!--                         sep = "~~~~") -->
+
+<!--     # Handle text wrapping for higher degrees (your commented logic) -->
+<!--     if(input$degree >= 5) { -->
+<!--       label.text <- gsub('(\\^5 \\+)', '\\1~\n', label.text) -->
+<!--     } -->
+
+<!--     # Start with your original base plot -->
+<!--     p <- ggplot() + -->
+<!--       geom_point(data = simdata(), aes(x, y), alpha = 2/10, shape = 21,  -->
+<!--                  fill = "blue", colour = "black", size = 5) + -->
+<!--       geom_line(data = data.frame(x = xnew, y = predict(m, data.frame(x = xnew))), -->
+<!--                 aes(x, y), colour = "red", linewidth = 1) + -->
+<!--       ylim(50, 280) + -->
+<!--       annotate(geom = "text", x = 60, y = 250, label = label.text,  -->
+<!--                family = "serif", hjust = 0, parse = TRUE,  -->
+<!--                size = ifelse(input$degree < 7, 6, 5)) + -->
+<!--       annotate(geom = "text", x = 60, y = 220,  -->
+<!--                label = paste("RSS(sample) == ", round(sum(m$residuals^2), digits = 2)),  -->
+<!--                family = "serif", hjust = 0, parse = TRUE, size = 6) -->
+
+<!--     # Your original conditional logic for linear regression -->
+<!--     if (input$showlm == TRUE) { -->
+<!--       p <- p +  -->
+<!--         geom_smooth(data = simdata(), method = "lm", -->
+<!--                     aes(x, y, colour = "Simple Regression"), se = FALSE, linetype = 2) + -->
+<!--         scale_colour_manual(name = "", values = "black") -->
+
+<!--       # Your original logic for new points with linear regression -->
+<!--       if (input$pointnew == TRUE) { -->
+<!--         current_points <- new_points() -->
+<!--         p <- p +  -->
+<!--           geom_segment(aes(x = current_points$x, y = current_points$y,  -->
+<!--                            xend = current_points$x, yend = predict(m0, current_points)), -->
+<!--                        linetype = 1, colour = "black", linewidth = 0.8) + -->
+<!--           annotate(geom = "text", x = 60, y = 180,  -->
+<!--                    label = paste("RSS ==", round(sum((current_points$y - predict(m0, current_points))^2), digits = 2)),  -->
+<!--                    family = "serif", hjust = 0, parse = TRUE, size = 6, colour = "black") -->
+<!--       } -->
+<!--     } -->
+
+<!--     # Your original logic for new points without linear regression -->
+<!--     if (input$pointnew == TRUE) { -->
+<!--       current_points <- new_points() -->
+<!--       p <- p + -->
+<!--         geom_point(data = current_points, aes(x, y), alpha = 0.5, shape = 21,  -->
+<!--                    fill = "orange", colour = "black", size = 5) + -->
+<!--         geom_segment(aes(x = current_points$x, y = current_points$y,  -->
+<!--                          xend = current_points$x, yend = predict(m, current_points)), -->
+<!--                      linetype = 2, colour = "red", linewidth = 0.8) + -->
+<!--         annotate(geom = "text", x = 60, y = 200,  -->
+<!--                  label = paste("RSS ==", round(sum((current_points$y - predict(m, current_points))^2), digits = 2)),  -->
+<!--                  family = "serif", hjust = 0, parse = TRUE, size = 6, colour = "red") -->
+<!--     } -->
+
+<!--     # Your original theme settings -->
+<!--     p + theme( -->
+<!--       legend.position = "none",  -->
+<!--       text = element_text(size = 15, family = "serif"), -->
+<!--       plot.background = element_rect(fill = "transparent", colour = NA_character_), -->
+<!--       panel.background = element_rect(fill = "white") -->
+<!--     ) -->
+<!--   }) -->
+<!-- } -->
+
+<!-- shinyApp(ui, server) -->
+<!-- ``` -->
+
+
+::: notes
+-   The higher the degree of the fitted polynomial, the smaller the in-sample MSE of predictions, we say that the model has a low bias since it is flexible and can adapt to the curve in the relationship between x and y
+-   The polynomial curve of higher degree **overfits** the data - that means it will generalized poorly to new data sets
+-   The higher the over-fitting of the model to the data, the higher the variance of the predictions.
+-   Thus, as we grow up in complexity, the bias decreases but variance increases.
+-   in regularised regression we "add" some bias to our estimates but keeping in mind that this added bias may result in lower variance and therefore much better predictive performance
+:::
+
+## Cost function for regularised regression {.smaller auto-animate="true"}
+
+Suppose the following cost function
+
+$$C(\beta)  = \sum_i^n ( y_i - \beta_0 - \beta_1 x_i - \beta_2 x_i^2 - \beta_3 x_i^3)^2 $$
+
+-   $\hat{\beta} = \mathrm{argmin}_\beta C(\beta)$
+
+::: notes
+-   When LS are used to find $\hat{\beta}$, it minimizes the RSS/MSE
+:::
+
+## Cost function for regularised regression {.smaller auto-animate="true"}
+
+Suppose the following cost function
+
+$$C(\beta)  = \sum_i^n ( y_i - \beta_0 - \beta_1 x_i - \beta_2 x_i^2 - \beta_3 x_i)^3 + \color{tomato}{1000 \beta_2^2} $$
+
+-   $\hat{\beta} = \mathrm{argmin}_\beta C(\beta) + \color{tomato}{1000 \beta_2^2} \rightarrow$ Include a penalty on $\beta_2$
+
+::: notes
+-   if we wanted to minimize $C(\beta)$, $\beta_2$ would need to take values close to 0 (since if the additional term takes large positive values, the value of the cost function will increase)
+-   this is equivalent to including a penalty for having $\beta_2$ in the model
+-   The cost function for regularised regression can be expressed as
+:::
+
+## Cost function for regularised regression {.smaller auto-animate="true"}
+
+Suppose the following cost function
+
+$$C(\beta)  = \sum_i^n ( y_i - \beta_0 - \beta_1 x_i - \beta_2 x_i^2 - \beta_3 x_i)^3 + \color{tomato}{1000 \beta_2^2} $$
+
+-   $\hat{\beta} = \mathrm{argmin}_\beta C(\beta) + \color{tomato}{1000 \beta_2^2} \rightarrow$ Include a penalty on $\beta_2$
+-   The cost function for regularised regression can be expressed as
+
+$$C(\beta)  = \sum_i^n ( y_i -  x_i^T\beta)^2 + \color{green}{\lambda} \  \color{deepskyblue}{penalty(\beta)}$$
+
+> -   Would someone need to increase or decrease $\lambda$ to avoid over-fitting the data?
+
+::: incremental
+-   As $\lambda \rightarrow 0$, regularized regression tend to linear regression estimates.
+-   As $\lambda \rightarrow \infty$, parameters get penalised more.
+-   The higher the value of $\lambda$ , the less the over-fitting to the data.
+:::
+
+::: notes
+-   In here we define a function that introduces the parameter penalty
+-   $\lambda>0$ is a hyperparameter known as the regularisation parameter, (a.k.a tuning parameter) and controls how severe that penalty is
+-   The basic idea can be seen as defining a new cost to be equal to the old cost plus some penalty for specific parameters.
+:::
+
+## Ridge regression {.smaller auto-animate="true"}
+
+Ridge regression uses the $L_2$ norm as its penalty function. Thus, the cost function for ridge regression is
+
+$$C_R(\beta)   = \sum_i^n ( y_i - \mathbf{x}^T_i \beta)^2 + \color{tomato}{\lambda \sum_{j=1}^p\beta_j^2}$$
+
+-   $\boldsymbol{\hat{\beta}}_R=\operatorname*{argmin}_{\boldsymbol{\beta}}\text{C}_R{(\boldsymbol{\beta})}$.
+-   The closed form solution for is $\hat{\beta}_R= (\mathbf{X}^T\mathbf{X}+\lambda I)^{-1}\mathbf{X}^T\mathbf{Y}$
+-   Helps with multicollinearity
+-   Helps when $p >n$
+-   Not *scale equivariant*
+
+::: notes
+-   adds a penalty equivalent to the square of the size of the regression coefficients
+
+-   When there are many correlated variables in a linear regression model, their coefficients can become poorly determined and exhibit high variance. By imposing a size constraint on the coefficients this problem is alleviated.
+
+-   Moreover, if $p \approx n$ the OLS will have a large variance, and if $p>n$ there ill not be an unique solution, whereas ridge regression can still perform well by trading off a small increase in bias for large decrease in variance.
+
+-   It is important that all the predictors are standardized. If covariates were measured on different scales, the penalisation would be uneven. E.g., $\mathbf{x}_2 \times 0.01$
+
+-   then the coefficient of the OLS estimate would be 100 times the size, and would be penalised more when running Ridge.
+:::
+
+## Ridge regression {auto-animate="true"}
+
+::: {style="font-size: 70%;"}
+Ridge regression uses the $L_2$ norm as its penalty function. Thus, the cost function for ridge regression is
+
+$$C_R(\beta)   = \sum_i^n ( y_i - \mathbf{x}^T_i \beta)^2 + \color{tomato}{\lambda \sum_{j=1}^p\beta_j^2}$$
+
+-   $\boldsymbol{\hat{\beta}}_R=\operatorname*{argmin}_{\boldsymbol{\beta}}\text{C}_R{(\boldsymbol{\beta})}$.
+-   The closed form solution for is $\hat{\beta}_R= (\mathbf{X}^T\mathbf{X}+\lambda I)^{-1}\mathbf{X}^T\mathbf{Y}$
+:::
+
+:::::: columns
+:::: {.column width="40%"}
+::: {style="font-size: 70%;"}
+**Geometric interpretation**
+
+$$\mathrm{argmin}_\beta \ \sum_i^n ( y_i - \mathbf{x}^T_i \beta)^2, \ \mathrm{s.t.} \sum_{j=1}^p \beta_j^2 \leq c^2$$
+
+> -   $\uparrow c \implies \downarrow \lambda$, i.e., $\hat{\beta}_R \rightarrow OLS$
+> -   $\downarrow c \implies \uparrow \lambda$, i.e., $\hat{\beta}_R \rightarrow \ 0$.
+:::
+::::
+
+::: {.column width="60%"}
+![](images/ridge.png){fig-align="center" width="491"}
+:::
+::::::
+
+::: notes
+-   Another way of looking into this is as a constrained optimization problem where the RSS is our objective function to be minimized subject to the constrain of how large we want this penalty term to be to be.
+
+-   The $(y_i - \mathbf{x}^T_i \beta)^2$ gives rise to an ellipse contours of the RSS centered around the Maximum Likelihood Estimator (RSS is minimized at the OLS estimates).
+
+-   The $L_2$ norm\$ gives a circle with radius c
+
+-   We are trying to minimize the ellipse size and circle simultaneously. Thus, the solution to the constrained optimization lies at the intersection between the contours of the two functions
+
+-   This intersection varies as a function of $\lambda$
+:::
+
+## LASSO
+
+::: {style="font-size: 70%;"}
+Lasso regression uses the $L_1$ norm as its penalty function. Thus, the cost function for Lasso regression is $$\text{C}_L(\boldsymbol{\beta})= \sum_{i=1}^{n}(y_i-\boldsymbol{x}_i^{\intercal}\boldsymbol{\beta})^2+ \color{orange}{\lambda \sum_{j=1}^{p}|\beta_j|} $$
+
+$\boldsymbol{\hat{\beta}}_{Lasso}=\operatorname*{argmin}_{\boldsymbol{\beta}}\text{C}_L{(\boldsymbol{\beta})}$.
+
+-   No closed form solution for $\boldsymbol{\hat{\beta}}_{Lasso}$, so we can use the least angle regression (LAR) algorithm to solve it.
+:::
+
+:::::: columns
+:::: {.column width="40%"}
+::: {style="font-size: 70%;"}
+**Geometric interpretation**
+
+$\mathrm{argmin}_\beta \ \sum_i^n ( y_i - \mathbf{x}^T_i \beta)^2, \ \mathrm{s.t.} \sum_{j=1}^p |\beta_j| \leq c$
+
+> -   $\uparrow c \implies \downarrow \lambda$, i.e., $\hat{\beta}_{Lasso} \rightarrow OLS$
+> -   Sparsity - feature selection
+:::
+::::
+
+::: {.column width="60%"}
+![](images/lasso.png){fig-align="center" width="419"}
+:::
+::::::
+
+::: notes
+-   Now, in order to find the Lasso estimate, $\boldsymbol{\hat{\beta}}_L$, we need to minimise the aforementioned cost function.
+-   This can not be done analytically but the Lasso cost function $\boldsymbol{\hat{\beta}}_L$ is convex so we can use the least angle regression (LAR) algorithm to solve the previous equation.
+-   LASSO regression can be visualized similarly to ridge regression, but since c is defined by the sum of absolute values of beta, rather than sum of squares, the area it constrains is diamond shaped rather than circular.
+-   So, if the solution occurs at a corner, then it has a one parameter $\beta_j$ will be set to to zero.
+-   has the effect of forcing some of the coefficient estimates to be set to zero when $\lambda$ is large
+:::
+
+## LASSO
+
+::: {style="font-size: 70%;"}
+Lasso regression uses the $L_1$ norm as its penalty function. Thus, the cost function for Lasso regression is $$\text{C}_L(\boldsymbol{\beta})= \sum_{i=1}^{n}(y_i-\boldsymbol{x}_i^{\intercal}\boldsymbol{\beta})^2+ \color{orange}{\lambda \sum_{j=1}^{p}|\beta_j|} $$
+
+$\boldsymbol{\hat{\beta}}_{Lasso}=\operatorname*{argmin}_{\boldsymbol{\beta}}\text{C}_L{(\boldsymbol{\beta})}$.
+
+-   No closed form solution for $\boldsymbol{\hat{\beta}}_{Lasso}$, so we can use the least angle regression (LAR) algorithm to solve it.
+:::
+
+:::::: columns
+:::: {.column width="40%"}
+::: {style="font-size: 70%;"}
+**Geometric interpretation**
+
+$\mathrm{argmin}_\beta \ \sum_i^n ( y_i - \mathbf{x}^T_i \beta)^2, \ \mathrm{s.t.} \sum_{j=1}^p |\beta_j| \leq c$
+
+> -   $\uparrow c \implies \downarrow \lambda$, i.e., $\hat{\beta}_{Lasso} \rightarrow OLS$
+> -   Sparsity - feature selection
+:::
+::::
+
+::: {.column width="60%"}
+![](images/lassocoef.png){fig-align="center" width="350"}
+:::
+::::::
+
+::: notes
+-   Consider the following coefficients, When $\lambda = 0$, then the lasso simply gives the least squares fit,
+-   and when $\lambda$ becomes sufficiently large, the lasso gives the null model in which all coefficient estimates equal zero
+-   Moving from left to right in the axis, we can see that the first lasso results in a model containing only this blue term over here, followed by this orange and red coef. Eventually, the remaining variables enter the model.
+-   Thus, depending on the value of $\lambda$, the lasso can produce a model involving any number of parameter
+:::
+
+## LASSO
+
+::: {style="font-size: 70%;"}
+Lasso regression uses the $L_1$ norm as its penalty function. Thus, the cost function for Lasso regression is $$\text{C}_L(\boldsymbol{\beta})= \sum_{i=1}^{n}(y_i-\boldsymbol{x}_i^{\intercal}\boldsymbol{\beta})^2+ \color{orange}{\lambda \sum_{j=1}^{p}|\beta_j|} $$
+
+$\boldsymbol{\hat{\beta}}_{Lasso}=\operatorname*{argmin}_{\boldsymbol{\beta}}\text{C}_L{(\boldsymbol{\beta})}$.
+
+-   No closed form solution for $\boldsymbol{\hat{\beta}}_{Lasso}$, so we can use the least angle regression (LAR) algorithm to solve it.
+:::
+
+:::::: columns
+:::: {.column width="40%"}
+::: {style="font-size: 70%;"}
+**Geometric interpretation**
+
+$\mathrm{argmin}_\beta \ \sum_i^n ( y_i - \mathbf{x}^T_i \beta)^2, \ \mathrm{s.t.} \sum_{j=1}^p |\beta_j| \leq c$
+
+> -   $\uparrow c \implies \downarrow \lambda$, i.e., $\hat{\beta}_{Lasso} \rightarrow OLS$
+> -   Sparsity - feature selection
+> -   How do we choose lambda?
+:::
+::::
+
+::: {.column width="60%"}
+![](images/lassocoef.png){fig-align="center" width="350"}
+:::
+::::::
+
+## Choosing $\lambda$ {.smaller}
+
+-   $\lambda$ is a tuning parameter, and therefore it cannot be found analytically.
+
+1.  We choose a grid of $\lambda$ values
+2.  Compute the cross-validation error for each value of $\lambda$.
+3.  Select the tuning parameter value for which the cross-validation error is smallest
+
+![](images/selectlambda.png){fig-align="center" width="491"}
+
+::: notes
+-   $\lambda$ is a tuning parameter, and therefore it cannot be found analytically. Instead, you have to implement a trial and error process with various values for $\lambda$ , and determine which seems to be a good one.
+-   one fold is held out as and the model is fitted to the training data conformed by the remaining folds
+-   The MSE compares how close the models' predictions are to the true values of the data in the fold being retained
+:::
+
+# LASSO or Ridge Regression?
+
+## Elastic Nets {.smaller}
+
+The elastic nets combine the strengths of Lasso and ridge regression by including the penalties from both $L_1$ and $L_2$ regularisation.
+
+$$\text{C}_{\text{E}}(\boldsymbol{\beta}) =         \|\mathbf{y}-\boldsymbol{X}\boldsymbol{\beta}\|^2+\lambda_1\|\boldsymbol{\beta}\|_1+\lambda_2\|\boldsymbol{\beta}\|_2^2$$ where $\lambda_1$ and $\lambda_2$ are regularisation parameters
+
+The elastic net estimate $\hat{\boldsymbol{\beta}}_{\text{E}}$ is
+
+$$\hat{\boldsymbol{\beta}}_{\text{E}}=
+      \mathrm{argmin}_\beta( 
+        \|\mathbf{y}-\boldsymbol{X}\boldsymbol{\beta}\|^2+\lambda_1\|\boldsymbol{\beta}\|_1+\lambda_2\|\boldsymbol{\beta}\|_2^2)$$
+
+-   There is no closed form solution for $\hat{\boldsymbol{\beta}}_{\text{E}}$
+-   $\lambda_1, \lambda_2 > 0$
+    -   when $\lambda_1=0$ and $\lambda_2=1$ this corresponds to ridge regression.
+    -   when $\lambda_1=1$ and and $\lambda_2=0$ this corresponds to Lasso regression.
+
+::: notes
+-   Specifically, elastic nets use the sum of $L_1$ and squared$L_2$ norms as the penalty function.
+-   The cost function for elastic nets takes the form where $\lambda_1, \lambda_2$ are regularisation parameters
+-   The elastic net estimate is
+-   $\mbox{C}_{\mbox{E}}(\boldsymbol{\beta})$ is convex and thus it has an unique minimum
+-   It is important to highlight these two hyperparameters
+:::
+
+## Elastic Nets {.smaller}
+
+In practice we use the following cost function:
+
+$$ \text{RSS}(\hat{\mathbf{y}}) = \sum_{i=1}^{n}(y_i-\hat{y}_i)^2 + \lambda\left((1-\alpha)\sum_{j=1}^{p}\beta_j^2 + \alpha\sum_{j=1}^{p}|\beta_j|\right)$$
+
+::::: columns
+::: {.column width="40%"}
+-   Changing $\alpha$ will result in some coefficients shrinking and other coefficients being set to $0$.
+:::
+
+::: {.column width="60%"}
+
+```{=html}
+<div class="enet-app"></div>
+```
+
+
+<!-- ```{shinylive-r} -->
+<!-- #| standalone: true -->
+<!-- #| viewerHeight: 400 -->
+<!-- #| cache: false -->
+
+<!-- library(shiny) -->
+<!-- library(ggplot2) -->
+<!-- library(MASS) -->
+<!-- library(shinyWidgets) -->
+<!-- library(munsell) -->
+
+
+<!-- ui <-   fluidPage( -->
+<!--   prettyRadioButtons( -->
+<!--     "radio",  -->
+<!--     label = HTML("&alpha;:"), -->
+<!--     inline = TRUE, -->
+<!--     shape = "round", -->
+<!--     animation = "smooth", -->
+<!--     choices = list( -->
+<!--       "0" = 1,  -->
+<!--       "0.2" = 2,  -->
+<!--       "0.4" = 3, -->
+<!--       "0.6" = 4,   -->
+<!--       "0.8" = 5,  -->
+<!--       "1" = 6 -->
+<!--     ),  -->
+<!--     selected = 1,  -->
+<!--     width = '100%' -->
+<!--   ), -->
+
+<!--   plotOutput("regPlot", width = "110%", height = "300px") -->
+<!-- ) -->
+
+
+
+<!-- server <- function(input, output, session) { -->
+
+<!--   mlb = structure(list(Height = c(74L, 74L, 72L, 72L, 73L, 69L, 69L,  -->
+<!-- 71L, 76L, 71L, 73L, 73L, 74L, 74L, 69L, 70L, 72L, 73L, 75L, 78L,  -->
+<!-- 79L, 76L, 74L, 76L, 72L, 71L, 75L, 77L, 74L, 73L, 74L, 78L, 73L,  -->
+<!-- 75L, 73L, 75L, 75L, 74L, 69L, 71L, 74L, 73L, 73L, 76L, 74L, 74L,  -->
+<!-- 70L, 72L, 77L, 74L, 70L, 76L, 75L, 73L, 75L, 76L, 76L, 78L, 74L,  -->
+<!-- 74L, 76L, 77L, 81L, 78L, 75L, 77L, 75L, 76L, 74L, 72L, 72L, 75L,  -->
+<!-- 73L, 73L, 73L, 70L, 70L, 70L, 76L, 68L, 71L, 72L, 75L, 75L, 75L,  -->
+<!-- 75L, 68L, 74L, 78L, 71L, 73L, 76L, 74L, 74L, 79L, 75L, 73L, 76L,  -->
+<!-- 74L, 74L, 73L, 72L, 74L, 73L, 74L, 72L, 73L, 69L, 72L, 73L, 75L,  -->
+<!-- 75L, 73L, 72L, 72L, 76L, 74L, 72L, 76L, 77L, 74L, 77L, 75L, 76L,  -->
+<!-- 80L, 74L, 74L, 75L, 78L, 73L, 73L, 74L, 75L, 76L, 71L, 73L, 74L,  -->
+<!-- 76L, 76L, 74L, 73L, 74L, 70L, 72L, 73L, 73L, 73L, 73L, 71L, 74L,  -->
+<!-- 74L, 72L, 74L, 71L, 74L, 75L, 73L, 75L, 75L, 79L, 73L, 75L, 76L,  -->
+<!-- 74L, 76L, 78L, 74L, 76L, 72L, 74L, 76L, 74L, 75L, 78L, 75L, 72L,  -->
+<!-- 74L, 72L, 74L, 70L, 71L, 70L, 75L, 71L, 71L, 73L, 72L, 71L, 73L,  -->
+<!-- 72L, 75L, 70L, 74L, 74L, 75L, 73L, 77L, 73L, 76L, 75L, 74L, 76L,  -->
+<!-- 75L, 73L, 71L, 76L, 75L, 72L, 71L, 77L, 73L, 74L, 71L, 72L, 74L,  -->
+<!-- 75L, 73L, 72L, 75L, 75L, 74L, 72L, 74L, 71L, 70L, 75L, 74L, 77L,  -->
+<!-- 77L, 75L, 75L, 78L, 75L, 76L, 73L, 75L, 75L, 79L, 77L, 76L, 71L,  -->
+<!-- 75L, 74L, 69L, 71L, 76L, 72L, 72L, 70L, 72L, 73L, 71L, 72L, 71L,  -->
+<!-- 73L, 72L, 73L, 74L, 74L, 72L, 73L, 75L, 74L, 74L, 77L, 75L, 73L,  -->
+<!-- 72L, 71L, 74L, 77L, 75L, 75L, 75L, 78L, 78L, 74L, 76L, 78L, 76L,  -->
+<!-- 70L, 72L, 80L, 74L, 74L, 71L, 70L, 72L, 71L, 74L, 71L, 72L, 71L,  -->
+<!-- 74L, 69L, 76L, 75L, 75L, 76L, 73L, 76L, 73L, 77L, 73L, 72L, 72L,  -->
+<!-- 77L, 77L, 71L, 74L, 74L, 73L, 78L, 75L, 73L, 70L, 74L, 72L, 73L,  -->
+<!-- 73L, 75L, 75L, 74L, 76L, 73L, 74L, 75L, 73L, 75L, 72L, 73L, 73L,  -->
+<!-- 72L, 74L, 78L, 76L, 73L, 74L, 75L, 70L, 75L, 71L, 72L, 78L, 75L,  -->
+<!-- 73L, 73L, 71L, 75L, 77L, 72L, 69L, 73L, 74L, 72L, 70L, 75L, 70L,  -->
+<!-- 72L, 72L, 74L, 73L, 74L, 75L, 76L, 75L, 80L, 72L, 75L, 73L, 74L,  -->
+<!-- 74L, 73L, 75L, 75L, 71L, 73L, 75L, 74L, 74L, 72L, 74L, 74L, 74L,  -->
+<!-- 73L, 76L, 75L, 72L, 73L, 73L, 73L, 72L, 72L, 72L, 72L, 71L, 75L,  -->
+<!-- 77L, 75L, 74L, 73L, 75L, 79L, 74L, 76L, 73L, 74L, 74L, 72L, 74L,  -->
+<!-- 74L, 75L, 78L, 74L, 74L, 74L, 77L, 70L, 73L, 74L, 73L, 71L, 75L,  -->
+<!-- 71L, 72L, 77L, 74L, 70L, 77L, 73L, 77L, 74L, 72L, 76L, 71L, 76L,  -->
+<!-- 78L, 75L, 73L, 78L, 74L, 79L, 75L, 76L, 72L, 75L, 75L, 70L, 72L,  -->
+<!-- 70L, 74L, 71L, 76L, 73L, 76L, 71L, 69L, 72L, 72L, 69L, 73L, 69L,  -->
+<!-- 73L, 74L, 74L, 72L, 71L, 74L, 73L, 72L, 72L, 76L, 76L, 76L, 74L,  -->
+<!-- 76L, 75L, 71L, 72L, 71L, 73L, 75L, 76L, 75L, 71L, 75L, 74L, 72L,  -->
+<!-- 73L, 73L, 73L, 73L, 76L, 72L, 76L, 73L, 73L, 73L, 75L, 75L, 77L,  -->
+<!-- 73L, 72L, 75L, 70L, 74L, 72L, 80L, 71L, 71L, 74L, 74L, 73L, 75L,  -->
+<!-- 76L, 73L, 77L, 72L, 73L, 77L, 76L, 71L, 75L, 73L, 74L, 77L, 71L,  -->
+<!-- 72L, 73L, 69L, 73L, 70L, 74L, 76L, 73L, 73L, 75L, 73L, 79L, 74L,  -->
+<!-- 73L, 74L, 77L, 75L, 74L, 73L, 77L, 73L, 77L, 74L, 74L, 73L, 77L,  -->
+<!-- 74L, 77L, 75L, 77L, 75L, 71L, 74L, 70L, 79L, 72L, 72L, 70L, 74L,  -->
+<!-- 74L, 72L, 73L, 72L, 74L, 74L, 76L, 82L, 74L, 74L, 70L, 73L, 73L,  -->
+<!-- 74L, 77L, 72L, 76L, 73L, 73L, 72L, 74L, 74L, 71L, 72L, 75L, 74L,  -->
+<!-- 74L, 77L, 70L, 71L, 73L, 76L, 71L, 75L, 74L, 72L, 76L, 79L, 76L,  -->
+<!-- 73L, 76L, 78L, 75L, 76L, 72L, 72L, 73L, 73L, 75L, 71L, 76L, 70L,  -->
+<!-- 75L, 74L, 75L, 73L, 71L, 71L, 72L, 73L, 73L, 72L, 69L, 73L, 78L,  -->
+<!-- 71L, 73L, 75L, 76L, 70L, 74L, 77L, 75L, 79L, 72L, 72L, 77L, 73L,  -->
+<!-- 75L, 75L, 75L, 73L, 73L, 76L, 77L, 75L, 70L, 71L, 71L, 75L, 74L,  -->
+<!-- 69L, 70L, 75L, 72L, 75L, 73L, 72L, 72L, 72L, 76L, 75L, 74L, 75L,  -->
+<!-- 69L, 73L, 72L, 72L, 75L, 77L, 76L, 80L, 77L, 76L, 79L, 71L, 75L,  -->
+<!-- 73L, 76L, 77L, 73L, 76L, 70L, 75L, 73L, 75L, 70L, 69L, 71L, 72L,  -->
+<!-- 72L, 73L, 70L, 70L, 73L, 76L, 75L, 72L, 73L, 79L, 71L, 72L, 74L,  -->
+<!-- 74L, 74L, 72L, 76L, 76L, 72L, 72L, 71L, 72L, 72L, 70L, 77L, 74L,  -->
+<!-- 72L, 76L, 71L, 76L, 71L, 73L, 70L, 73L, 73L, 72L, 71L, 71L, 71L,  -->
+<!-- 72L, 72L, 74L, 74L, 74L, 71L, 72L, 75L, 72L, 71L, 72L, 72L, 72L,  -->
+<!-- 72L, 74L, 74L, 77L, 75L, 73L, 75L, 73L, 76L, 72L, 77L, 75L, 72L,  -->
+<!-- 71L, 71L, 75L, 72L, 73L, 73L, 71L, 70L, 75L, 71L, 76L, 73L, 68L,  -->
+<!-- 71L, 72L, 74L, 77L, 72L, 76L, 78L, 81L, 72L, 73L, 76L, 72L, 72L,  -->
+<!-- 74L, 76L, 73L, 76L, 75L, 70L, 71L, 74L, 72L, 73L, 76L, 76L, 73L,  -->
+<!-- 71L, 68L, 71L, 71L, 74L, 77L, 69L, 72L, 76L, 73L, 75L, 76L, 75L,  -->
+<!-- 76L, 72L, 74L, 76L, 74L, 72L, 75L, 78L, 77L, 70L, 72L, 79L, 74L,  -->
+<!-- 71L, 68L, 77L, 75L, 71L, 72L, 70L, 72L, 72L, 73L, 72L, 74L, 72L,  -->
+<!-- 72L, 75L, 72L, 73L, 74L, 72L, 78L, 75L, 72L, 74L, 75L, 75L, 76L,  -->
+<!-- 74L, 74L, 73L, 74L, 71L, 74L, 75L, 76L, 74L, 76L, 76L, 73L, 75L,  -->
+<!-- 75L, 74L, 68L, 72L, 75L, 71L, 70L, 72L, 73L, 72L, 75L, 74L, 70L,  -->
+<!-- 73L, 76L, 71L, 82L, 72L, 73L, 74L, 71L, 75L, 77L, 72L, 74L, 72L,  -->
+<!-- 73L, 78L, 77L, 73L, 73L, 73L, 73L, 73L, 76L, 75L, 70L, 73L, 72L,  -->
+<!-- 73L, 75L, 74L, 73L, 73L, 76L, 73L, 75L, 70L, 77L, 72L, 77L, 74L,  -->
+<!-- 75L, 75L, 75L, 75L, 72L, 74L, 71L, 76L, 71L, 75L, 76L, 83L, 75L,  -->
+<!-- 74L, 76L, 72L, 72L, 75L, 75L, 72L, 77L, 73L, 72L, 70L, 74L, 72L,  -->
+<!-- 74L, 72L, 71L, 70L, 71L, 76L, 74L, 76L, 74L, 74L, 74L, 75L, 75L,  -->
+<!-- 71L, 71L, 74L, 77L, 71L, 74L, 75L, 77L, 76L, 74L, 76L, 72L, 71L,  -->
+<!-- 72L, 75L, 73L, 68L, 72L, 69L, 73L, 73L, 75L, 70L, 70L, 74L, 75L,  -->
+<!-- 74L, 74L, 73L, 74L, 75L, 77L, 73L, 74L, 76L, 74L, 75L, 73L, 76L,  -->
+<!-- 78L, 75L, 73L, 77L, 74L, 72L, 74L, 72L, 71L, 73L, 75L, 73L, 67L,  -->
+<!-- 67L, 76L, 74L, 73L, 70L, 75L, 70L, 72L, 77L, 79L, 78L, 74L, 75L,  -->
+<!-- 75L, 78L, 76L, 75L, 69L, 75L, 72L, 75L, 73L, 74L, 75L, 75L, 73L -->
+<!-- ), Weight = c(180L, 215L, 210L, 210L, 188L, 176L, 209L, 200L,  -->
+<!-- 231L, 180L, 188L, 180L, 185L, 160L, 180L, 185L, 197L, 189L, 185L,  -->
+<!-- 219L, 230L, 205L, 230L, 195L, 180L, 192L, 225L, 203L, 195L, 182L,  -->
+<!-- 188L, 200L, 180L, 200L, 200L, 245L, 240L, 215L, 185L, 175L, 199L,  -->
+<!-- 200L, 215L, 200L, 205L, 206L, 186L, 188L, 220L, 210L, 195L, 244L,  -->
+<!-- 195L, 200L, 200L, 212L, 224L, 210L, 205L, 220L, 195L, 200L, 260L,  -->
+<!-- 228L, 270L, 200L, 210L, 190L, 220L, 180L, 205L, 210L, 220L, 211L,  -->
+<!-- 200L, 180L, 190L, 170L, 230L, 155L, 185L, 185L, 200L, 225L, 225L,  -->
+<!-- 220L, 160L, 205L, 235L, 250L, 210L, 190L, 160L, 200L, 205L, 222L,  -->
+<!-- 195L, 205L, 220L, 220L, 170L, 185L, 195L, 220L, 230L, 180L, 220L,  -->
+<!-- 180L, 180L, 170L, 210L, 215L, 200L, 213L, 180L, 192L, 235L, 185L,  -->
+<!-- 230L, 235L, 210L, 222L, 210L, 230L, 220L, 180L, 190L, 200L, 210L,  -->
+<!-- 194L, 180L, 190L, 240L, 200L, 198L, 200L, 195L, 210L, 220L, 190L,  -->
+<!-- 210L, 225L, 180L, 185L, 170L, 185L, 185L, 180L, 178L, 175L, 200L,  -->
+<!-- 204L, 211L, 190L, 210L, 240L, 190L, 190L, 185L, 290L, 175L, 185L,  -->
+<!-- 200L, 220L, 170L, 220L, 190L, 220L, 205L, 200L, 250L, 225L, 215L,  -->
+<!-- 210L, 215L, 195L, 200L, 194L, 220L, 180L, 180L, 170L, 195L, 180L,  -->
+<!-- 170L, 206L, 205L, 200L, 225L, 201L, 225L, 226L, 233L, 180L, 225L,  -->
+<!-- 180L, 220L, 180L, 237L, 215L, 190L, 235L, 190L, 180L, 165L, 195L,  -->
+<!-- 200L, 190L, 190L, 185L, 185L, 205L, 190L, 205L, 206L, 220L, 208L,  -->
+<!-- 170L, 195L, 210L, 190L, 211L, 230L, 170L, 185L, 230L, 185L, 241L,  -->
+<!-- 225L, 210L, 175L, 230L, 200L, 215L, 198L, 226L, 278L, 215L, 230L,  -->
+<!-- 240L, 184L, 219L, 170L, 218L, 190L, 225L, 220L, 176L, 190L, 197L,  -->
+<!-- 204L, 167L, 180L, 195L, 220L, 215L, 185L, 190L, 205L, 205L, 200L,  -->
+<!-- 200L, 210L, 215L, 200L, 205L, 211L, 190L, 208L, 200L, 210L, 232L,  -->
+<!-- 230L, 210L, 220L, 210L, 202L, 212L, 225L, 170L, 190L, 200L, 237L,  -->
+<!-- 220L, 170L, 193L, 190L, 150L, 220L, 200L, 190L, 185L, 185L, 200L,  -->
+<!-- 172L, 220L, 225L, 190L, 195L, 219L, 190L, 197L, 200L, 195L, 210L,  -->
+<!-- 177L, 220L, 235L, 180L, 195L, 195L, 190L, 230L, 190L, 200L, 190L,  -->
+<!-- 190L, 200L, 200L, 184L, 200L, 180L, 219L, 187L, 200L, 220L, 205L,  -->
+<!-- 205L, 190L, 170L, 160L, 215L, 175L, 205L, 200L, 214L, 200L, 190L,  -->
+<!-- 180L, 205L, 220L, 190L, 215L, 235L, 191L, 200L, 181L, 200L, 210L,  -->
+<!-- 240L, 185L, 165L, 190L, 185L, 175L, 155L, 210L, 170L, 175L, 220L,  -->
+<!-- 210L, 205L, 200L, 225L, 205L, 195L, 240L, 150L, 200L, 215L, 202L,  -->
+<!-- 200L, 190L, 205L, 190L, 160L, 215L, 185L, 200L, 190L, 210L, 185L,  -->
+<!-- 220L, 190L, 202L, 205L, 220L, 175L, 160L, 190L, 200L, 229L, 206L,  -->
+<!-- 220L, 180L, 195L, 175L, 250L, 188L, 230L, 190L, 200L, 190L, 219L,  -->
+<!-- 235L, 180L, 180L, 180L, 200L, 234L, 185L, 220L, 223L, 200L, 210L,  -->
+<!-- 200L, 210L, 190L, 177L, 227L, 180L, 195L, 199L, 175L, 185L, 240L,  -->
+<!-- 210L, 180L, 194L, 225L, 275L, 195L, 180L, 205L, 193L, 230L, 230L,  -->
+<!-- 220L, 200L, 249L, 190L, 208L, 245L, 250L, 160L, 192L, 220L, 170L,  -->
+<!-- 197L, 155L, 190L, 200L, 220L, 210L, 228L, 190L, 160L, 184L, 180L,  -->
+<!-- 180L, 200L, 176L, 160L, 222L, 211L, 195L, 200L, 210L, 225L, 175L,  -->
+<!-- 206L, 240L, 185L, 260L, 185L, 221L, 205L, 200L, 170L, 201L, 205L,  -->
+<!-- 185L, 205L, 245L, 220L, 210L, 220L, 185L, 175L, 170L, 180L, 200L,  -->
+<!-- 210L, 175L, 220L, 206L, 180L, 210L, 195L, 200L, 200L, 164L, 180L,  -->
+<!-- 220L, 195L, 205L, 170L, 240L, 210L, 195L, 200L, 205L, 192L, 190L,  -->
+<!-- 170L, 240L, 200L, 205L, 175L, 250L, 220L, 224L, 210L, 195L, 180L,  -->
+<!-- 245L, 175L, 180L, 215L, 175L, 180L, 195L, 230L, 230L, 205L, 215L,  -->
+<!-- 195L, 180L, 205L, 180L, 190L, 180L, 190L, 190L, 220L, 210L, 255L,  -->
+<!-- 190L, 230L, 200L, 205L, 210L, 225L, 215L, 220L, 205L, 200L, 220L,  -->
+<!-- 197L, 225L, 187L, 245L, 185L, 185L, 175L, 200L, 180L, 188L, 225L,  -->
+<!-- 200L, 210L, 245L, 213L, 231L, 165L, 228L, 210L, 250L, 191L, 190L,  -->
+<!-- 200L, 215L, 254L, 232L, 180L, 215L, 220L, 180L, 200L, 170L, 195L,  -->
+<!-- 210L, 200L, 220L, 165L, 180L, 200L, 200L, 170L, 224L, 220L, 180L,  -->
+<!-- 198L, 240L, 239L, 185L, 210L, 220L, 200L, 195L, 220L, 230L, 170L,  -->
+<!-- 220L, 230L, 165L, 205L, 192L, 210L, 205L, 200L, 210L, 185L, 195L,  -->
+<!-- 202L, 205L, 195L, 180L, 200L, 185L, 240L, 185L, 220L, 205L, 205L,  -->
+<!-- 180L, 201L, 190L, 208L, 240L, 230L, 180L, 230L, 195L, 215L, 190L,  -->
+<!-- 195L, 215L, 215L, 220L, 220L, 230L, 195L, 190L, 195L, 209L, 204L,  -->
+<!-- 170L, 185L, 205L, 175L, 210L, 190L, 180L, 180L, 160L, 235L, 200L,  -->
+<!-- 210L, 224L, 180L, 190L, 197L, 203L, 205L, 170L, 200L, 250L, 200L,  -->
+<!-- 220L, 200L, 190L, 170L, 190L, 220L, 215L, 206L, 215L, 185L, 235L,  -->
+<!-- 188L, 230L, 195L, 168L, 190L, 160L, 200L, 200L, 189L, 180L, 190L,  -->
+<!-- 200L, 220L, 187L, 240L, 190L, 180L, 185L, 210L, 220L, 219L, 190L,  -->
+<!-- 193L, 175L, 180L, 215L, 210L, 200L, 190L, 185L, 220L, 170L, 195L,  -->
+<!-- 205L, 195L, 210L, 190L, 190L, 180L, 220L, 190L, 186L, 185L, 190L,  -->
+<!-- 180L, 190L, 170L, 210L, 240L, 220L, 180L, 210L, 210L, 195L, 160L,  -->
+<!-- 180L, 205L, 200L, 185L, 245L, 190L, 210L, 200L, 200L, 222L, 215L,  -->
+<!-- 240L, 170L, 220L, 156L, 190L, 202L, 221L, 200L, 190L, 210L, 190L,  -->
+<!-- 200L, 165L, 190L, 185L, 230L, 208L, 209L, 175L, 180L, 200L, 205L,  -->
+<!-- 200L, 250L, 210L, 230L, 244L, 202L, 240L, 200L, 215L, 177L, 210L,  -->
+<!-- 170L, 215L, 217L, 198L, 200L, 220L, 170L, 200L, 230L, 231L, 183L,  -->
+<!-- 192L, 167L, 190L, 180L, 180L, 215L, 160L, 205L, 223L, 205L, 175L,  -->
+<!-- 170L, 190L, 240L, 175L, 230L, 223L, 196L, 167L, 195L, 190L, 250L,  -->
+<!-- 190L, 190L, 190L, 170L, 160L, 150L, 225L, 220L, 209L, 210L, 176L,  -->
+<!-- 260L, 195L, 190L, 184L, 180L, 195L, 195L, 219L, 225L, 212L, 202L,  -->
+<!-- 185L, 200L, 209L, 200L, 195L, 228L, 210L, 190L, 212L, 190L, 218L,  -->
+<!-- 220L, 190L, 235L, 210L, 200L, 188L, 210L, 235L, 188L, 215L, 216L,  -->
+<!-- 220L, 180L, 185L, 200L, 210L, 220L, 185L, 231L, 210L, 195L, 200L,  -->
+<!-- 205L, 200L, 200L, 190L, 250L, 185L, 180L, 170L, 180L, 208L, 235L,  -->
+<!-- 215L, 244L, 220L, 185L, 230L, 190L, 200L, 180L, 190L, 196L, 180L,  -->
+<!-- 230L, 224L, 160L, 178L, 205L, 185L, 210L, 180L, 190L, 200L, 257L,  -->
+<!-- 190L, 220L, 165L, 205L, 200L, 208L, 185L, 215L, 170L, 235L, 210L,  -->
+<!-- 170L, 180L, 170L, 190L, 150L, 230L, 203L, 260L, 246L, 186L, 210L,  -->
+<!-- 198L, 210L, 215L, 180L, 200L, 245L, 200L, 192L, 192L, 200L, 192L,  -->
+<!-- 205L, 190L, 186L, 170L, 197L, 219L, 200L, 220L, 207L, 225L, 207L,  -->
+<!-- 212L, 225L, 170L, 190L, 210L, 230L, 210L, 200L, 238L, 234L, 222L,  -->
+<!-- 200L, 190L, 170L, 220L, 223L, 210L, 215L, 196L, 175L, 175L, 189L,  -->
+<!-- 205L, 210L, 180L, 180L, 197L, 220L, 228L, 190L, 204L, 165L, 216L,  -->
+<!-- 220L, 208L, 210L, 215L, 195L, 200L, 215L, 229L, 240L, 207L, 205L,  -->
+<!-- 208L, 185L, 190L, 170L, 208L, 225L, 190L, 225L, 185L, 180L, 165L,  -->
+<!-- 240L, 220L, 212L, 163L, 215L, 175L, 205L, 210L, 205L, 208L, 215L,  -->
+<!-- 180L, 200L, 230L, 211L, 230L, 190L, 220L, 180L, 205L, 190L, 180L,  -->
+<!-- 205L, 190L, 195L), Age = c(22.99, 34.69, 30.78, 35.43, 35.71,  -->
+<!-- 29.39, 30.77, 35.07, 30.19, 27.05, 23.88, 26.96, 23.29, 26.11,  -->
+<!-- 27.55, 34.27, 30, 27.99, 22.38, 22.89, 25.76, 36.33, 31.17, 32.31,  -->
+<!-- 31.03, 29.26, 29.47, 32.46, 35.67, 25.89, 26.55, 24.17, 26.69,  -->
+<!-- 25.13, 27.9, 30.17, 31.36, 30.99, 32.24, 27.61, 28.2, 28.85,  -->
+<!-- 24.21, 22.02, 24.97, 26.78, 32.51, 30.95, 33.09, 32.74, 30.69,  -->
+<!-- 36.51, 26.03, 23.45, 24.94, 24.09, 35.23, 27.43, 30.6, 27.94,  -->
+<!-- 29.99, 25.17, 24.13, 30.46, 25.96, 22.55, 26.29, 24.79, 31.74,  -->
+<!-- 23.92, 25.33, 24.02, 23.7, 31.59, 29.95, 23.64, 32.33, 23.13,  -->
+<!-- 26.6, 26.46, 25.75, 27.51, 25.11, 32.51, 34.67, 31.06, 29.1,  -->
+<!-- 28.66, 28.35, 33.77, 30.89, 37.74, 24.14, 25.71, 24.41, 24.32,  -->
+<!-- 28.09, 33.31, 36.4, 37.36, 31.61, 25.14, 30.29, 36.37, 34.89,  -->
+<!-- 23.79, 27.96, 23.54, 31.37, 31.29, 33.01, 25.1, 31.28, 34.75,  -->
+<!-- 23.46, 25.37, 29.57, 27.33, 31.28, 40.29, 40.58, 26.79, 32.55,  -->
+<!-- 26.27, 29.47, 29.07, 23.15, 24.9, 23.29, 31.18, 26.56, 25.03,  -->
+<!-- 35.66, 29.64, 30.74, 28.43, 33.77, 40.97, 23.52, 28.19, 26.84,  -->
+<!-- 26.16, 28.67, 24.2, 27.08, 24.76, 23.36, 25.35, 24.63, 24.02,  -->
+<!-- 24.58, 30.82, 32.89, 33.33, 33.52, 29.74, 36.24, 28.5, 29.42,  -->
+<!-- 26.61, 23.79, 24.96, 25.93, 22.81, 25.29, 26.07, 26.09, 23.23,  -->
+<!-- 33.49, 31.84, 42.3, 35.82, 35.27, 26.81, 38.49, 32.68, 34.93,  -->
+<!-- 26.26, 27.56, 23.98, 29.73, 31.33, 27.13, 26.75, 27.09, 29.23,  -->
+<!-- 28.88, 33.01, 30.57, 31.24, 24.95, 27.35, 24.62, 24.98, 26.22,  -->
+<!-- 26.04, 26.45, 25.25, 27.77, 35.16, 37.1, 34.51, 29.28, 32.14,  -->
+<!-- 23.94, 27.45, 28.77, 23.58, 27.56, 24.01, 26.52, 35.54, 29.43,  -->
+<!-- 29.9, 32.7, 28.8, 32.82, 24.36, 32.68, 31.59, 33.32, 32.97, 32.72,  -->
+<!-- 22.55, 27.45, 36.14, 38.23, 31.14, 34.71, 26.13, 24.43, 23.76,  -->
+<!-- 26.92, 25.85, 30.16, 25.03, 24.21, 26.51, 26.36, 30.88, 32.57,  -->
+<!-- 37.68, 37.25, 35.25, 33.95, 32.66, 26.68, 25.18, 31.39, 33.74,  -->
+<!-- 31.42, 27.5, 24.25, 29.78, 30, 33.09, 25.96, 23.34, 29.98, 38.28,  -->
+<!-- 27.12, 24.97, 24.34, 29.49, 24.02, 24.73, 42.3, 29.54, 29.95,  -->
+<!-- 29.24, 30.3, 40.77, 38.85, 22.31, 25.44, 21.78, 22.64, 26.11,  -->
+<!-- 27.55, 24.63, 23.58, 30.73, 32.17, 30.43, 23.27, 32.51, 25.08,  -->
+<!-- 22.41, 27.9, 34.74, 30.79, 25.71, 29.26, 21.58, 33.36, 24.94,  -->
+<!-- 20.9, 21.52, 25.85, 27.27, 26.75, 36.03, 30.52, 32.55, 29.86,  -->
+<!-- 29.58, 30.02, 29.16, 22.3, 22.06, 25.65, 25.49, 27.86, 23.73,  -->
+<!-- 31.78, 23.06, 26.6, 29.39, 26.51, 25.08, 25.76, 22.52, 25.57,  -->
+<!-- 25.43, 34.65, 22.68, 21.46, 26.27, 23.47, 23.1, 29.14, 29.77,  -->
+<!-- 23.85, 28.88, 24.49, 25.19, 27.48, 28.31, 26.54, 26.77, 23.75,  -->
+<!-- 26.41, 36.47, 26.06, 27.55, 31.28, 29.04, 32.95, 26.65, 27.5,  -->
+<!-- 30.9, 29.09, 36.67, 23.44, 29.09, 22.89, 25.48, 25.84, 27.2,  -->
+<!-- 25.22, 24.67, 39.25, 32.17, 33.61, 32.77, 29.83, 31.02, 29.73,  -->
+<!-- 28.48, 26.51, 26, 23.36, 25.9, 28.5, 25.62, 30.94, 26.59, 22.78,  -->
+<!-- 32.26, 30.35, 33.26, 32.35, 27.3, 32.08, 25.25, 25.03, 26.89,  -->
+<!-- 24.69, 22.44, 30.36, 26.27, 29.5, 29.75, 38.3, 39.75, 32.84,  -->
+<!-- 26.66, 26.6, 24.94, 27.76, 23.66, 24.96, 23.65, 29.42, 32.18,  -->
+<!-- 26.66, 27.47, 25.66, 35.13, 31.15, 35.67, 29.6, 30.14, 24.53,  -->
+<!-- 24.49, 26.28, 24.06, 35.88, 30.42, 30.09, 26.5, 24.94, 29.6,  -->
+<!-- 32.43, 37.16, 30.57, 27.01, 30.23, 26.03, 28.23, 38.76, 23.62,  -->
+<!-- 25.21, 25.45, 26.24, 30.15, 29.8, 33.41, 30.95, 31.17, 30.95,  -->
+<!-- 29.44, 27.14, 26.21, 24.08, 23.96, 24.94, 29.56, 26.42, 23.92,  -->
+<!-- 25.23, 35.82, 23.87, 32.57, 25.79, 31.47, 22.61, 24.85, 27.33,  -->
+<!-- 26.67, 37.43, 29.31, 29.85, 27.93, 31.62, 30.55, 24.77, 28.38,  -->
+<!-- 35.02, 33.77, 27.97, 27.85, 23.26, 25.38, 23.35, 25.45, 26.49,  -->
+<!-- 24, 24.16, 28.1, 25.65, 28.58, 32.27, 29.86, 25.14, 23.03, 30.25,  -->
+<!-- 30.67, 27.73, 23.34, 25.94, 31.56, 34.85, 23.98, 23.14, 28.99,  -->
+<!-- 25.02, 29.85, 27.03, 25.15, 27.12, 31.63, 32.62, 39.79, 34.47,  -->
+<!-- 23.47, 25.31, 27.1, 24.35, 23.45, 28.24, 28.77, 26.53, 25.64,  -->
+<!-- 25.83, 38.06, 36.38, 25.27, 27.2, 31.59, 29.56, 35.5, 30.35,  -->
+<!-- 24.11, 23.29, 31.48, 27.23, 24.07, 28.68, 27.05, 31.15, 31.85,  -->
+<!-- 31.68, 34.23, 32.01, 25.41, 24.73, 25.66, 24.5, 24.38, 26.89,  -->
+<!-- 24.2, 26.97, 25.21, 30.46, 28.53, 25.75, 31.15, 26.48, 26.93,  -->
+<!-- 29.55, 34.75, 29.71, 29.83, 33.57, 28.21, 27.54, 26.05, 23.64,  -->
+<!-- 24.82, 29.8, 34.71, 29.22, 23.96, 23.87, 26.77, 23.49, 26.77,  -->
+<!-- 24.51, 33.23, 31.04, 32.02, 31.44, 43.47, 28.38, 27.81, 24.57,  -->
+<!-- 23.34, 27.09, 25.14, 27.07, 24.02, 27.6, 27.99, 27.56, 28.63,  -->
+<!-- 30.99, 26.33, 26.97, 22.85, 23.19, 23.87, 33.98, 28.26, 29.12,  -->
+<!-- 26.18, 28.03, 23.08, 26.24, 26.63, 24.21, 23.01, 23.13, 23.08,  -->
+<!-- 25.13, 24.66, 26.03, 28.7, 25.57, 24.65, 25.55, 22.27, 24.76,  -->
+<!-- 23.98, 27.85, 22.14, 27.05, 31.45, 32.03, 29.95, 23.47, 37.21,  -->
+<!-- 25.67, 34.69, 30.04, 32.52, 24.15, 26.86, 27.94, 26.63, 27.31,  -->
+<!-- 30.55, 40.68, 37.27, 25.78, 30.98, 28.41, 30.01, 31.57, 28.81,  -->
+<!-- 27.77, 24.09, 26.47, 30.5, 23.74, 24.49, 26.73, 27.01, 39.75,  -->
+<!-- 27.16, 25.74, 37.43, 39.85, 28.62, 23.9, 25.18, 33.53, 33.03,  -->
+<!-- 31.35, 22.39, 27.99, 27.22, 27.49, 27.53, 26.26, 25.18, 27.12,  -->
+<!-- 27.69, 25.69, 36.32, 28.11, 31.21, 30.8, 30.21, 28.06, 26.52,  -->
+<!-- 23.1, 25.02, 26.14, 25.38, 27.6, 25.5, 24.24, 23.32, 31.56, 34.19,  -->
+<!-- 36.78, 27.73, 34.88, 31, 48.52, 34.68, 37.38, 24.33, 37.3, 23.72,  -->
+<!-- 24.19, 25.7, 29.06, 33.48, 29.85, 34.3, 40.66, 21.9, 27.39, 23.13,  -->
+<!-- 35.35, 40.93, 33.67, 37.39, 27.97, 25.54, 25.81, 22.53, 22.86,  -->
+<!-- 24.07, 29.5, 30.03, 27.38, 30.51, 28.3, 29.84, 33.41, 33.6, 35.6,  -->
+<!-- 24.19, 37.88, 27.56, 24.42, 31.05, 31.56, 35.55, 41.21, 27.12,  -->
+<!-- 26.97, 28.92, 30.06, 31.51, 30.69, 30.19, 38.11, 28.68, 27.44,  -->
+<!-- 24.63, 28.11, 28.9, 24.11, 40.53, 29.5, 28.62, 26.42, 30.18,  -->
+<!-- 33.75, 30.06, 29.22, 24.47, 24.94, 28.77, 28.54, 27.32, 35.12,  -->
+<!-- 24.04, 36.39, 22.81, 33.6, 38.98, 34.39, 33.15, 29.35, 26.59,  -->
+<!-- 23.46, 22.43, 24.89, 24.67, 26.17, 29.54, 39.49, 34.08, 30.52,  -->
+<!-- 28.77, 33.75, 32.69, 22.59, 37.04, 22.7, 25.6, 27.23, 25.74,  -->
+<!-- 30.29, 26.72, 33.9, 29.86, 36.13, 27.54, 31.49, 28.1, 34.07,  -->
+<!-- 27.28, 30.8, 28.2, 27.9, 28.26, 30.96, 24.18, 27.52, 27.78, 26.25,  -->
+<!-- 29.5, 30.39, 28.66, 23.18, 25.81, 23.01, 31.72, 44.28, 36.91,  -->
+<!-- 26.54, 29.27, 30.51, 31.28, 26.51, 34.87, 39.28, 28.56, 27.82,  -->
+<!-- 25.94, 28.53, 22.11, 27.71, 37.38, 30.67, 30.48, 27.12, 22.81,  -->
+<!-- 24.46, 34.73, 36.53, 24.53, 27.17, 26.9, 33.67, 29.14, 32.61,  -->
+<!-- 33.87, 24.41, 24.94, 27.36, 26.33, 25.72, 28.7, 28.53, 26.07,  -->
+<!-- 27.31, 23.26, 28.62, 32.16, 38.43, 31.81, 29.1, 31.28, 29.17,  -->
+<!-- 25.89, 26.13, 29.13, 28.92, 26.01, 24.81, 28.79, 33.77, 33.85,  -->
+<!-- 27.36, 26.01, 29.95, 28.12, 32.87, 31.2, 34.14, 36.11, 25.6,  -->
+<!-- 26.31, 27.5, 27.77, 40.88, 25.75, 31.41, 30.84, 30.57, 39.79,  -->
+<!-- 39.38, 29.42, 26.19, 23.74, 26.03, 28.59, 26.77, 27.21, 24.87,  -->
+<!-- 30.26, 22.34, 26.2, 28.45, 27.63, 25.93, 28.94, 26.8, 22.42,  -->
+<!-- 27.26, 28.38, 25.23, 28.16, 28.48, 26.78, 25.24, 27.45, 29.05,  -->
+<!-- 29.08, 25.84, 25.4, 26.54, 22.73, 28.53, 25.37, 25.35, 26.43,  -->
+<!-- 25.43, 29.23, 30.22, 32.3, 28.42, 25.24, 29.13, 24.63, 24.95,  -->
+<!-- 28.06, 25.86, 27.32, 25.91, 26.63, 25.95, 29.17, 29.19, 28.44,  -->
+<!-- 26.36, 28.29, 29.45, 25.34, 26.86, 26.36, 27.39, 25.84, 25.08,  -->
+<!-- 23.87, 24.68, 24.64, 29.19, 28.84, 25.33, 24.45, 28.32, 32.34,  -->
+<!-- 34.97, 32.04, 23.49, 26.09, 26.41, 26.55, 24.62, 28.49, 32.61,  -->
+<!-- 28.06, 28.08, 37.34, 35.25, 24.77, 39.85, 35.49, 31.84, 26.67,  -->
+<!-- 34.75, 28.91, 32.73, 35.72, 42.6, 26.22, 21.85, 24.28, 22.41,  -->
+<!-- 32.56, 32.74, 26.39, 28.8, 28.2, 26.52, 34.52, 34.32, 26.98,  -->
+<!-- 28.86, 24.96, 25.3, 27.06, 25.44, 25.53, 34.87, 24.63, 27.99,  -->
+<!-- 27.12, 31.14, 30.21, 32.11, 31.91, 34.44, 36.68, 37.66, 30.98,  -->
+<!-- 27.07, 29.11, 25.82, 25.5, 29.57, 25.37, 33.99, 29.86, 31.84,  -->
+<!-- 38.31, 34.48, 36.88, 32.34, 31.58, 28.89, 25.08, 25.73, 25.19,  -->
+<!-- 31.01, 27.92)), class = "data.frame", row.names = c(NA, -1034L -->
+<!-- )) -->
+
+<!--   # Quadratic helpers -->
+<!--   delta <- function(a, b, c) b^2 - 4 * a * c -->
+<!--   result <- function(a, b, c) { -->
+<!--     if (delta(a, b, c) > 0) { -->
+<!--       x_1 = (-b + sqrt(delta(a, b, c))) / (2 * a) -->
+<!--       x_2 = (-b - sqrt(delta(a, b, c))) / (2 * a) -->
+<!--       c(x_1, x_2) -->
+<!--     } else if (delta(a, b, c) == 0) { -->
+<!--       -b / (2 * a) -->
+<!--     } else { -->
+<!--       NA -->
+<!--     } -->
+<!--   } -->
+
+<!--   # Prep data -->
+<!--   fit <- lm(Height ~ Weight + Age - 1, data = as.data.frame(scale(mlb))) -->
+<!--   points = data.frame( -->
+<!--     x = c(0, fit$coefficients[1]),  -->
+<!--     y = c(0, fit$coefficients[2]),  -->
+<!--     z = c("(0,0)", "OLS Coef") -->
+<!--   ) -->
+
+<!--   Y = scale(mlb$Height) -->
+<!--   X = scale(mlb[, c(2, 3)]) -->
+<!--   beta1 = seq(-0.556, 1.556, length.out = 100) -->
+<!--   beta2 = seq(-0.661, 0.3386, length.out = 100) -->
+<!--   df <- expand.grid(beta1 = beta1, beta2 = beta2) -->
+<!--   b = as.matrix(df) -->
+<!--   df$sse <- rep(t(Y) %*% Y, 100 * 100) - 2 * b %*% t(X) %*% Y + diag(b %*% t(X) %*% X %*% t(b)) -->
+
+
+<!--   # Base plot -->
+<!--   base <- ggplot(df) +  -->
+<!--     stat_contour( -->
+<!--       aes(beta1, beta2, z = sse), -->
+<!--       breaks = round(quantile(df$sse, seq(0, 0.2, 0.03)), 0),  -->
+<!--       size = 0.5, -->
+<!--       color = "darkorchid2", -->
+<!--       alpha = 0.8 -->
+<!--     ) +  -->
+<!--     scale_x_continuous(limits = c(-0.4, 1)) + -->
+<!--     scale_y_continuous(limits = c(-0.55, 0.4)) + -->
+<!--     coord_fixed(ratio = 1) + -->
+<!--     geom_vline(xintercept = 0) + -->
+<!--     geom_hline(yintercept = 0) + -->
+<!--     geom_point(data = points, aes(x, y)) + -->
+<!--     geom_text(data = points, aes(x, y, label = z), vjust = 2, size = 3.5) -->
+
+
+<!--   # Plot_alpha function -->
+<!--   plot_alpha = function(alpha = 0, restrict = 0.2, beta1_range = 0.2, annot = c(0.15, -0.25, 0.205, -0.05)) { -->
+<!--     a = alpha -->
+<!--     t = restrict -->
+<!--     k = beta1_range -->
+<!--     tex = paste("(", as.character(annot[3]), ",", as.character(annot[4]), ")", sep = "") -->
+<!--     K = seq(0, k, length.out = 50) -->
+<!--     y = unlist(lapply((1 - a) * K^2 / 2 + a * K - t, result, a = (1 - a) / 2, b = a))[seq(1, 99, by = 2)] -->
+
+<!--     fills = data.frame(x = c(rev(-K), K), y1 = c(rev(y), y), y2 = c(-rev(y), -y)) -->
+<!--     pos = data.frame(x = annot[1], y = annot[2], xend = annot[3], yend = annot[4]) -->
+
+<!--     p <- base +  -->
+<!--       geom_line(data = fills, aes(x = x, y = y1), colour = "salmon1", alpha = 0.6, size = 0.7) + -->
+<!--       geom_line(data = fills, aes(x = x, y = y2), colour = "salmon1", alpha = 0.6, size = 0.7) + -->
+<!--       geom_polygon(data = fills, aes(x, y1), fill = "red", alpha = 0.2) + -->
+<!--       geom_polygon(data = fills, aes(x, y2), fill = "red", alpha = 0.2) + -->
+<!--       geom_segment( -->
+<!--         data = pos, -->
+<!--         aes(x = x, y = y, xend = xend, yend = yend), -->
+<!--         arrow = arrow(length = unit(0.30, "cm")), -->
+<!--         alpha = 0.8, -->
+<!--         colour = "magenta" -->
+<!--       ) + -->
+<!--       annotate( -->
+<!--         "text",  -->
+<!--         x = annot[1] - 0.01,  -->
+<!--         y = annot[2] - 0.11, -->
+<!--         label = paste(tex, "\n", "Point of Contact \n i.e., Coef of", "alpha =", fractions(a)), -->
+<!--         size = 3 -->
+<!--       ) + -->
+<!--       xlab(expression(beta[1])) + -->
+<!--       ylab(expression(beta[2])) + -->
+<!--       ggtitle(paste("alpha =", as.character(fractions(a)))) -->
+
+<!--     return(p) -->
+<!--   } -->
+
+<!--   # Render plot -->
+<!--   output$regPlot <- renderPlot({ -->
+<!--     if (input$radio == 1) { -->
+<!--       p <- plot_alpha(alpha = 0, restrict = (0.21^2) / 2, beta1_range = 0.21, annot = c(0.15, -0.25, 0.205, -0.05)) -->
+<!--     } else if (input$radio == 2) { -->
+<!--       p <- plot_alpha(alpha = 1/9, restrict = 0.046, beta1_range = 0.22, annot = c(0.15, -0.25, 0.212, -0.02)) -->
+<!--     } else if (input$radio == 3) { -->
+<!--       p <- plot_alpha(alpha = 1/5, restrict = 0.063, beta1_range = 0.22, annot = c(0.13, -0.25, 0.22, 0)) -->
+<!--     } else if (input$radio == 4) { -->
+<!--       p <- plot_alpha(alpha = 1/2, restrict = 0.123, beta1_range = 0.22, annot = c(0.12, -0.25, 0.22, 0)) -->
+<!--     } else if (input$radio == 5) { -->
+<!--       p <- plot_alpha(alpha = 3/4, restrict = 0.17, beta1_range = 0.22, annot = c(0.12, -0.25, 0.22, 0)) -->
+<!--     } else if (input$radio == 6) { -->
+<!--       t = 0.22 -->
+<!--       K = seq(0, t, length.out = 50) -->
+<!--       fills = data.frame( -->
+<!--         x = c(-rev(K), K), -->
+<!--         y1 = c(rev(t - K), c(t - K)), -->
+<!--         y2 = c(-rev(t - K), -c(t - K)) -->
+<!--       ) -->
+
+<!--       pos = data.frame(x = 0.12, y = -0.25, xend = 0.22, yend = 0) -->
+
+<!--       p <- base +  -->
+<!--         geom_line(data = fills, aes(x = x, y = y1), colour = "salmon1", alpha = 0.6, size = 0.7) + -->
+<!--         geom_line(data = fills, aes(x = x, y = y2), colour = "salmon1", alpha = 0.6, size = 0.7) + -->
+<!--         geom_polygon(data = fills, aes(x, y1), fill = "red", alpha = 0.2) + -->
+<!--         geom_polygon(data = fills, aes(x, y2), fill = "red", alpha = 0.2) + -->
+<!--         geom_segment( -->
+<!--           data = pos, -->
+<!--           aes(x = x, y = y, xend = xend, yend = yend), -->
+<!--           arrow = arrow(length = unit(0.30, "cm")), -->
+<!--           alpha = 0.8, -->
+<!--           colour = "magenta" -->
+<!--         ) + -->
+<!--         annotate( -->
+<!--           "text", -->
+<!--           x = 0.11, -->
+<!--           y = -0.36, -->
+<!--           label = "(0.22,0)\n Point of Contact \n i.e Coef of LASSO", -->
+<!--           size = 3 -->
+<!--         ) + -->
+<!--         xlab(expression(beta[1])) + -->
+<!--         ylab(expression(beta[2])) + -->
+<!--         ggtitle("alpha = 1") -->
+<!--     } -->
+
+<!--     p + theme( -->
+<!--       legend.position.inside = 0,  -->
+<!--       text = element_text(size = 15, family = "serif"), -->
+<!--       plot.background = element_rect(fill = "transparent", colour = NA_character_) -->
+<!--     ) -->
+<!--   }) -->
+<!-- } -->
+
+<!-- shinyApp(ui, server) -->
+<!-- ``` -->
+
+:::
+:::::
+
+::: notes
+-   where $n$ is the number of samples, $p$ the number of parameters, and $\lambda,\alpha$ hyperparameters that control the shrinkage. Have a look at the aforementioned paper to see how this cost function is similar to the general one we introduced earlier.
+-   The important thing to notice here is that when $\alpha=0$ this corresponds to ridge regression whereas when $\alpha=1$ this corresponds to Lasso regression. This means that if we decide to plug in $0$ for that parameter, the penalty function reduces to the $L_1$ (ridge) term and if we set the parameter to 1 we get the $L_2$ (lasso) term.
+-   We can choose a value of $\alpha$ between $0$ and $1$ to optimize the elastic net
+:::
+
+## Elastic Nets {.smaller}
+
+In practice we use the following cost function:
+
+$$ \text{RSS}(\hat{\mathbf{y}}) = \sum_{i=1}^{n}(y_i-\hat{y}_i)^2 + \lambda\left((1-\alpha)\sum_{j=1}^{p}\beta_j^2 + \alpha\sum_{j=1}^{p}|\beta_j|\right)$$
+
+::::: columns
+::: {.column width="40%"}
+-   Changing $\alpha$ will result in some coefficients shrinking and other coefficients being set to $0$.
+-   We can tune the model by iterating over a number of $\alpha$ and $\lambda$ pairs and see which pair has the lowest error.
+:::
+
+::: {.column width="60%"}
+
+```{=html}
+<div class="enet-app"></div>
+```
+
+
+<!-- ```{shinylive-r} -->
+<!-- #| standalone: true -->
+<!-- #| viewerHeight: 400 -->
+<!-- library(shiny) -->
+<!-- library(ggplot2) -->
+<!-- library(MASS) -->
+<!-- library(shinyWidgets) -->
+<!-- library(munsell) -->
+
+
+<!-- ui <-   fluidPage( -->
+<!--   prettyRadioButtons( -->
+<!--     "radio",  -->
+<!--     label = HTML("&alpha;:"), -->
+<!--     inline = TRUE, -->
+<!--     shape = "round", -->
+<!--     animation = "smooth", -->
+<!--     choices = list( -->
+<!--       "0" = 1,  -->
+<!--       "0.2" = 2,  -->
+<!--       "0.4" = 3, -->
+<!--       "0.6" = 4,   -->
+<!--       "0.8" = 5,  -->
+<!--       "1" = 6 -->
+<!--     ),  -->
+<!--     selected = 1,  -->
+<!--     width = '100%' -->
+<!--   ), -->
+
+<!--   plotOutput("regPlot", width = "110%", height = "300px") -->
+<!-- ) -->
+
+
+
+<!-- server <- function(input, output, session) { -->
+
+<!--   mlb = structure(list(Height = c(74L, 74L, 72L, 72L, 73L, 69L, 69L,  -->
+<!-- 71L, 76L, 71L, 73L, 73L, 74L, 74L, 69L, 70L, 72L, 73L, 75L, 78L,  -->
+<!-- 79L, 76L, 74L, 76L, 72L, 71L, 75L, 77L, 74L, 73L, 74L, 78L, 73L,  -->
+<!-- 75L, 73L, 75L, 75L, 74L, 69L, 71L, 74L, 73L, 73L, 76L, 74L, 74L,  -->
+<!-- 70L, 72L, 77L, 74L, 70L, 76L, 75L, 73L, 75L, 76L, 76L, 78L, 74L,  -->
+<!-- 74L, 76L, 77L, 81L, 78L, 75L, 77L, 75L, 76L, 74L, 72L, 72L, 75L,  -->
+<!-- 73L, 73L, 73L, 70L, 70L, 70L, 76L, 68L, 71L, 72L, 75L, 75L, 75L,  -->
+<!-- 75L, 68L, 74L, 78L, 71L, 73L, 76L, 74L, 74L, 79L, 75L, 73L, 76L,  -->
+<!-- 74L, 74L, 73L, 72L, 74L, 73L, 74L, 72L, 73L, 69L, 72L, 73L, 75L,  -->
+<!-- 75L, 73L, 72L, 72L, 76L, 74L, 72L, 76L, 77L, 74L, 77L, 75L, 76L,  -->
+<!-- 80L, 74L, 74L, 75L, 78L, 73L, 73L, 74L, 75L, 76L, 71L, 73L, 74L,  -->
+<!-- 76L, 76L, 74L, 73L, 74L, 70L, 72L, 73L, 73L, 73L, 73L, 71L, 74L,  -->
+<!-- 74L, 72L, 74L, 71L, 74L, 75L, 73L, 75L, 75L, 79L, 73L, 75L, 76L,  -->
+<!-- 74L, 76L, 78L, 74L, 76L, 72L, 74L, 76L, 74L, 75L, 78L, 75L, 72L,  -->
+<!-- 74L, 72L, 74L, 70L, 71L, 70L, 75L, 71L, 71L, 73L, 72L, 71L, 73L,  -->
+<!-- 72L, 75L, 70L, 74L, 74L, 75L, 73L, 77L, 73L, 76L, 75L, 74L, 76L,  -->
+<!-- 75L, 73L, 71L, 76L, 75L, 72L, 71L, 77L, 73L, 74L, 71L, 72L, 74L,  -->
+<!-- 75L, 73L, 72L, 75L, 75L, 74L, 72L, 74L, 71L, 70L, 75L, 74L, 77L,  -->
+<!-- 77L, 75L, 75L, 78L, 75L, 76L, 73L, 75L, 75L, 79L, 77L, 76L, 71L,  -->
+<!-- 75L, 74L, 69L, 71L, 76L, 72L, 72L, 70L, 72L, 73L, 71L, 72L, 71L,  -->
+<!-- 73L, 72L, 73L, 74L, 74L, 72L, 73L, 75L, 74L, 74L, 77L, 75L, 73L,  -->
+<!-- 72L, 71L, 74L, 77L, 75L, 75L, 75L, 78L, 78L, 74L, 76L, 78L, 76L,  -->
+<!-- 70L, 72L, 80L, 74L, 74L, 71L, 70L, 72L, 71L, 74L, 71L, 72L, 71L,  -->
+<!-- 74L, 69L, 76L, 75L, 75L, 76L, 73L, 76L, 73L, 77L, 73L, 72L, 72L,  -->
+<!-- 77L, 77L, 71L, 74L, 74L, 73L, 78L, 75L, 73L, 70L, 74L, 72L, 73L,  -->
+<!-- 73L, 75L, 75L, 74L, 76L, 73L, 74L, 75L, 73L, 75L, 72L, 73L, 73L,  -->
+<!-- 72L, 74L, 78L, 76L, 73L, 74L, 75L, 70L, 75L, 71L, 72L, 78L, 75L,  -->
+<!-- 73L, 73L, 71L, 75L, 77L, 72L, 69L, 73L, 74L, 72L, 70L, 75L, 70L,  -->
+<!-- 72L, 72L, 74L, 73L, 74L, 75L, 76L, 75L, 80L, 72L, 75L, 73L, 74L,  -->
+<!-- 74L, 73L, 75L, 75L, 71L, 73L, 75L, 74L, 74L, 72L, 74L, 74L, 74L,  -->
+<!-- 73L, 76L, 75L, 72L, 73L, 73L, 73L, 72L, 72L, 72L, 72L, 71L, 75L,  -->
+<!-- 77L, 75L, 74L, 73L, 75L, 79L, 74L, 76L, 73L, 74L, 74L, 72L, 74L,  -->
+<!-- 74L, 75L, 78L, 74L, 74L, 74L, 77L, 70L, 73L, 74L, 73L, 71L, 75L,  -->
+<!-- 71L, 72L, 77L, 74L, 70L, 77L, 73L, 77L, 74L, 72L, 76L, 71L, 76L,  -->
+<!-- 78L, 75L, 73L, 78L, 74L, 79L, 75L, 76L, 72L, 75L, 75L, 70L, 72L,  -->
+<!-- 70L, 74L, 71L, 76L, 73L, 76L, 71L, 69L, 72L, 72L, 69L, 73L, 69L,  -->
+<!-- 73L, 74L, 74L, 72L, 71L, 74L, 73L, 72L, 72L, 76L, 76L, 76L, 74L,  -->
+<!-- 76L, 75L, 71L, 72L, 71L, 73L, 75L, 76L, 75L, 71L, 75L, 74L, 72L,  -->
+<!-- 73L, 73L, 73L, 73L, 76L, 72L, 76L, 73L, 73L, 73L, 75L, 75L, 77L,  -->
+<!-- 73L, 72L, 75L, 70L, 74L, 72L, 80L, 71L, 71L, 74L, 74L, 73L, 75L,  -->
+<!-- 76L, 73L, 77L, 72L, 73L, 77L, 76L, 71L, 75L, 73L, 74L, 77L, 71L,  -->
+<!-- 72L, 73L, 69L, 73L, 70L, 74L, 76L, 73L, 73L, 75L, 73L, 79L, 74L,  -->
+<!-- 73L, 74L, 77L, 75L, 74L, 73L, 77L, 73L, 77L, 74L, 74L, 73L, 77L,  -->
+<!-- 74L, 77L, 75L, 77L, 75L, 71L, 74L, 70L, 79L, 72L, 72L, 70L, 74L,  -->
+<!-- 74L, 72L, 73L, 72L, 74L, 74L, 76L, 82L, 74L, 74L, 70L, 73L, 73L,  -->
+<!-- 74L, 77L, 72L, 76L, 73L, 73L, 72L, 74L, 74L, 71L, 72L, 75L, 74L,  -->
+<!-- 74L, 77L, 70L, 71L, 73L, 76L, 71L, 75L, 74L, 72L, 76L, 79L, 76L,  -->
+<!-- 73L, 76L, 78L, 75L, 76L, 72L, 72L, 73L, 73L, 75L, 71L, 76L, 70L,  -->
+<!-- 75L, 74L, 75L, 73L, 71L, 71L, 72L, 73L, 73L, 72L, 69L, 73L, 78L,  -->
+<!-- 71L, 73L, 75L, 76L, 70L, 74L, 77L, 75L, 79L, 72L, 72L, 77L, 73L,  -->
+<!-- 75L, 75L, 75L, 73L, 73L, 76L, 77L, 75L, 70L, 71L, 71L, 75L, 74L,  -->
+<!-- 69L, 70L, 75L, 72L, 75L, 73L, 72L, 72L, 72L, 76L, 75L, 74L, 75L,  -->
+<!-- 69L, 73L, 72L, 72L, 75L, 77L, 76L, 80L, 77L, 76L, 79L, 71L, 75L,  -->
+<!-- 73L, 76L, 77L, 73L, 76L, 70L, 75L, 73L, 75L, 70L, 69L, 71L, 72L,  -->
+<!-- 72L, 73L, 70L, 70L, 73L, 76L, 75L, 72L, 73L, 79L, 71L, 72L, 74L,  -->
+<!-- 74L, 74L, 72L, 76L, 76L, 72L, 72L, 71L, 72L, 72L, 70L, 77L, 74L,  -->
+<!-- 72L, 76L, 71L, 76L, 71L, 73L, 70L, 73L, 73L, 72L, 71L, 71L, 71L,  -->
+<!-- 72L, 72L, 74L, 74L, 74L, 71L, 72L, 75L, 72L, 71L, 72L, 72L, 72L,  -->
+<!-- 72L, 74L, 74L, 77L, 75L, 73L, 75L, 73L, 76L, 72L, 77L, 75L, 72L,  -->
+<!-- 71L, 71L, 75L, 72L, 73L, 73L, 71L, 70L, 75L, 71L, 76L, 73L, 68L,  -->
+<!-- 71L, 72L, 74L, 77L, 72L, 76L, 78L, 81L, 72L, 73L, 76L, 72L, 72L,  -->
+<!-- 74L, 76L, 73L, 76L, 75L, 70L, 71L, 74L, 72L, 73L, 76L, 76L, 73L,  -->
+<!-- 71L, 68L, 71L, 71L, 74L, 77L, 69L, 72L, 76L, 73L, 75L, 76L, 75L,  -->
+<!-- 76L, 72L, 74L, 76L, 74L, 72L, 75L, 78L, 77L, 70L, 72L, 79L, 74L,  -->
+<!-- 71L, 68L, 77L, 75L, 71L, 72L, 70L, 72L, 72L, 73L, 72L, 74L, 72L,  -->
+<!-- 72L, 75L, 72L, 73L, 74L, 72L, 78L, 75L, 72L, 74L, 75L, 75L, 76L,  -->
+<!-- 74L, 74L, 73L, 74L, 71L, 74L, 75L, 76L, 74L, 76L, 76L, 73L, 75L,  -->
+<!-- 75L, 74L, 68L, 72L, 75L, 71L, 70L, 72L, 73L, 72L, 75L, 74L, 70L,  -->
+<!-- 73L, 76L, 71L, 82L, 72L, 73L, 74L, 71L, 75L, 77L, 72L, 74L, 72L,  -->
+<!-- 73L, 78L, 77L, 73L, 73L, 73L, 73L, 73L, 76L, 75L, 70L, 73L, 72L,  -->
+<!-- 73L, 75L, 74L, 73L, 73L, 76L, 73L, 75L, 70L, 77L, 72L, 77L, 74L,  -->
+<!-- 75L, 75L, 75L, 75L, 72L, 74L, 71L, 76L, 71L, 75L, 76L, 83L, 75L,  -->
+<!-- 74L, 76L, 72L, 72L, 75L, 75L, 72L, 77L, 73L, 72L, 70L, 74L, 72L,  -->
+<!-- 74L, 72L, 71L, 70L, 71L, 76L, 74L, 76L, 74L, 74L, 74L, 75L, 75L,  -->
+<!-- 71L, 71L, 74L, 77L, 71L, 74L, 75L, 77L, 76L, 74L, 76L, 72L, 71L,  -->
+<!-- 72L, 75L, 73L, 68L, 72L, 69L, 73L, 73L, 75L, 70L, 70L, 74L, 75L,  -->
+<!-- 74L, 74L, 73L, 74L, 75L, 77L, 73L, 74L, 76L, 74L, 75L, 73L, 76L,  -->
+<!-- 78L, 75L, 73L, 77L, 74L, 72L, 74L, 72L, 71L, 73L, 75L, 73L, 67L,  -->
+<!-- 67L, 76L, 74L, 73L, 70L, 75L, 70L, 72L, 77L, 79L, 78L, 74L, 75L,  -->
+<!-- 75L, 78L, 76L, 75L, 69L, 75L, 72L, 75L, 73L, 74L, 75L, 75L, 73L -->
+<!-- ), Weight = c(180L, 215L, 210L, 210L, 188L, 176L, 209L, 200L,  -->
+<!-- 231L, 180L, 188L, 180L, 185L, 160L, 180L, 185L, 197L, 189L, 185L,  -->
+<!-- 219L, 230L, 205L, 230L, 195L, 180L, 192L, 225L, 203L, 195L, 182L,  -->
+<!-- 188L, 200L, 180L, 200L, 200L, 245L, 240L, 215L, 185L, 175L, 199L,  -->
+<!-- 200L, 215L, 200L, 205L, 206L, 186L, 188L, 220L, 210L, 195L, 244L,  -->
+<!-- 195L, 200L, 200L, 212L, 224L, 210L, 205L, 220L, 195L, 200L, 260L,  -->
+<!-- 228L, 270L, 200L, 210L, 190L, 220L, 180L, 205L, 210L, 220L, 211L,  -->
+<!-- 200L, 180L, 190L, 170L, 230L, 155L, 185L, 185L, 200L, 225L, 225L,  -->
+<!-- 220L, 160L, 205L, 235L, 250L, 210L, 190L, 160L, 200L, 205L, 222L,  -->
+<!-- 195L, 205L, 220L, 220L, 170L, 185L, 195L, 220L, 230L, 180L, 220L,  -->
+<!-- 180L, 180L, 170L, 210L, 215L, 200L, 213L, 180L, 192L, 235L, 185L,  -->
+<!-- 230L, 235L, 210L, 222L, 210L, 230L, 220L, 180L, 190L, 200L, 210L,  -->
+<!-- 194L, 180L, 190L, 240L, 200L, 198L, 200L, 195L, 210L, 220L, 190L,  -->
+<!-- 210L, 225L, 180L, 185L, 170L, 185L, 185L, 180L, 178L, 175L, 200L,  -->
+<!-- 204L, 211L, 190L, 210L, 240L, 190L, 190L, 185L, 290L, 175L, 185L,  -->
+<!-- 200L, 220L, 170L, 220L, 190L, 220L, 205L, 200L, 250L, 225L, 215L,  -->
+<!-- 210L, 215L, 195L, 200L, 194L, 220L, 180L, 180L, 170L, 195L, 180L,  -->
+<!-- 170L, 206L, 205L, 200L, 225L, 201L, 225L, 226L, 233L, 180L, 225L,  -->
+<!-- 180L, 220L, 180L, 237L, 215L, 190L, 235L, 190L, 180L, 165L, 195L,  -->
+<!-- 200L, 190L, 190L, 185L, 185L, 205L, 190L, 205L, 206L, 220L, 208L,  -->
+<!-- 170L, 195L, 210L, 190L, 211L, 230L, 170L, 185L, 230L, 185L, 241L,  -->
+<!-- 225L, 210L, 175L, 230L, 200L, 215L, 198L, 226L, 278L, 215L, 230L,  -->
+<!-- 240L, 184L, 219L, 170L, 218L, 190L, 225L, 220L, 176L, 190L, 197L,  -->
+<!-- 204L, 167L, 180L, 195L, 220L, 215L, 185L, 190L, 205L, 205L, 200L,  -->
+<!-- 200L, 210L, 215L, 200L, 205L, 211L, 190L, 208L, 200L, 210L, 232L,  -->
+<!-- 230L, 210L, 220L, 210L, 202L, 212L, 225L, 170L, 190L, 200L, 237L,  -->
+<!-- 220L, 170L, 193L, 190L, 150L, 220L, 200L, 190L, 185L, 185L, 200L,  -->
+<!-- 172L, 220L, 225L, 190L, 195L, 219L, 190L, 197L, 200L, 195L, 210L,  -->
+<!-- 177L, 220L, 235L, 180L, 195L, 195L, 190L, 230L, 190L, 200L, 190L,  -->
+<!-- 190L, 200L, 200L, 184L, 200L, 180L, 219L, 187L, 200L, 220L, 205L,  -->
+<!-- 205L, 190L, 170L, 160L, 215L, 175L, 205L, 200L, 214L, 200L, 190L,  -->
+<!-- 180L, 205L, 220L, 190L, 215L, 235L, 191L, 200L, 181L, 200L, 210L,  -->
+<!-- 240L, 185L, 165L, 190L, 185L, 175L, 155L, 210L, 170L, 175L, 220L,  -->
+<!-- 210L, 205L, 200L, 225L, 205L, 195L, 240L, 150L, 200L, 215L, 202L,  -->
+<!-- 200L, 190L, 205L, 190L, 160L, 215L, 185L, 200L, 190L, 210L, 185L,  -->
+<!-- 220L, 190L, 202L, 205L, 220L, 175L, 160L, 190L, 200L, 229L, 206L,  -->
+<!-- 220L, 180L, 195L, 175L, 250L, 188L, 230L, 190L, 200L, 190L, 219L,  -->
+<!-- 235L, 180L, 180L, 180L, 200L, 234L, 185L, 220L, 223L, 200L, 210L,  -->
+<!-- 200L, 210L, 190L, 177L, 227L, 180L, 195L, 199L, 175L, 185L, 240L,  -->
+<!-- 210L, 180L, 194L, 225L, 275L, 195L, 180L, 205L, 193L, 230L, 230L,  -->
+<!-- 220L, 200L, 249L, 190L, 208L, 245L, 250L, 160L, 192L, 220L, 170L,  -->
+<!-- 197L, 155L, 190L, 200L, 220L, 210L, 228L, 190L, 160L, 184L, 180L,  -->
+<!-- 180L, 200L, 176L, 160L, 222L, 211L, 195L, 200L, 210L, 225L, 175L,  -->
+<!-- 206L, 240L, 185L, 260L, 185L, 221L, 205L, 200L, 170L, 201L, 205L,  -->
+<!-- 185L, 205L, 245L, 220L, 210L, 220L, 185L, 175L, 170L, 180L, 200L,  -->
+<!-- 210L, 175L, 220L, 206L, 180L, 210L, 195L, 200L, 200L, 164L, 180L,  -->
+<!-- 220L, 195L, 205L, 170L, 240L, 210L, 195L, 200L, 205L, 192L, 190L,  -->
+<!-- 170L, 240L, 200L, 205L, 175L, 250L, 220L, 224L, 210L, 195L, 180L,  -->
+<!-- 245L, 175L, 180L, 215L, 175L, 180L, 195L, 230L, 230L, 205L, 215L,  -->
+<!-- 195L, 180L, 205L, 180L, 190L, 180L, 190L, 190L, 220L, 210L, 255L,  -->
+<!-- 190L, 230L, 200L, 205L, 210L, 225L, 215L, 220L, 205L, 200L, 220L,  -->
+<!-- 197L, 225L, 187L, 245L, 185L, 185L, 175L, 200L, 180L, 188L, 225L,  -->
+<!-- 200L, 210L, 245L, 213L, 231L, 165L, 228L, 210L, 250L, 191L, 190L,  -->
+<!-- 200L, 215L, 254L, 232L, 180L, 215L, 220L, 180L, 200L, 170L, 195L,  -->
+<!-- 210L, 200L, 220L, 165L, 180L, 200L, 200L, 170L, 224L, 220L, 180L,  -->
+<!-- 198L, 240L, 239L, 185L, 210L, 220L, 200L, 195L, 220L, 230L, 170L,  -->
+<!-- 220L, 230L, 165L, 205L, 192L, 210L, 205L, 200L, 210L, 185L, 195L,  -->
+<!-- 202L, 205L, 195L, 180L, 200L, 185L, 240L, 185L, 220L, 205L, 205L,  -->
+<!-- 180L, 201L, 190L, 208L, 240L, 230L, 180L, 230L, 195L, 215L, 190L,  -->
+<!-- 195L, 215L, 215L, 220L, 220L, 230L, 195L, 190L, 195L, 209L, 204L,  -->
+<!-- 170L, 185L, 205L, 175L, 210L, 190L, 180L, 180L, 160L, 235L, 200L,  -->
+<!-- 210L, 224L, 180L, 190L, 197L, 203L, 205L, 170L, 200L, 250L, 200L,  -->
+<!-- 220L, 200L, 190L, 170L, 190L, 220L, 215L, 206L, 215L, 185L, 235L,  -->
+<!-- 188L, 230L, 195L, 168L, 190L, 160L, 200L, 200L, 189L, 180L, 190L,  -->
+<!-- 200L, 220L, 187L, 240L, 190L, 180L, 185L, 210L, 220L, 219L, 190L,  -->
+<!-- 193L, 175L, 180L, 215L, 210L, 200L, 190L, 185L, 220L, 170L, 195L,  -->
+<!-- 205L, 195L, 210L, 190L, 190L, 180L, 220L, 190L, 186L, 185L, 190L,  -->
+<!-- 180L, 190L, 170L, 210L, 240L, 220L, 180L, 210L, 210L, 195L, 160L,  -->
+<!-- 180L, 205L, 200L, 185L, 245L, 190L, 210L, 200L, 200L, 222L, 215L,  -->
+<!-- 240L, 170L, 220L, 156L, 190L, 202L, 221L, 200L, 190L, 210L, 190L,  -->
+<!-- 200L, 165L, 190L, 185L, 230L, 208L, 209L, 175L, 180L, 200L, 205L,  -->
+<!-- 200L, 250L, 210L, 230L, 244L, 202L, 240L, 200L, 215L, 177L, 210L,  -->
+<!-- 170L, 215L, 217L, 198L, 200L, 220L, 170L, 200L, 230L, 231L, 183L,  -->
+<!-- 192L, 167L, 190L, 180L, 180L, 215L, 160L, 205L, 223L, 205L, 175L,  -->
+<!-- 170L, 190L, 240L, 175L, 230L, 223L, 196L, 167L, 195L, 190L, 250L,  -->
+<!-- 190L, 190L, 190L, 170L, 160L, 150L, 225L, 220L, 209L, 210L, 176L,  -->
+<!-- 260L, 195L, 190L, 184L, 180L, 195L, 195L, 219L, 225L, 212L, 202L,  -->
+<!-- 185L, 200L, 209L, 200L, 195L, 228L, 210L, 190L, 212L, 190L, 218L,  -->
+<!-- 220L, 190L, 235L, 210L, 200L, 188L, 210L, 235L, 188L, 215L, 216L,  -->
+<!-- 220L, 180L, 185L, 200L, 210L, 220L, 185L, 231L, 210L, 195L, 200L,  -->
+<!-- 205L, 200L, 200L, 190L, 250L, 185L, 180L, 170L, 180L, 208L, 235L,  -->
+<!-- 215L, 244L, 220L, 185L, 230L, 190L, 200L, 180L, 190L, 196L, 180L,  -->
+<!-- 230L, 224L, 160L, 178L, 205L, 185L, 210L, 180L, 190L, 200L, 257L,  -->
+<!-- 190L, 220L, 165L, 205L, 200L, 208L, 185L, 215L, 170L, 235L, 210L,  -->
+<!-- 170L, 180L, 170L, 190L, 150L, 230L, 203L, 260L, 246L, 186L, 210L,  -->
+<!-- 198L, 210L, 215L, 180L, 200L, 245L, 200L, 192L, 192L, 200L, 192L,  -->
+<!-- 205L, 190L, 186L, 170L, 197L, 219L, 200L, 220L, 207L, 225L, 207L,  -->
+<!-- 212L, 225L, 170L, 190L, 210L, 230L, 210L, 200L, 238L, 234L, 222L,  -->
+<!-- 200L, 190L, 170L, 220L, 223L, 210L, 215L, 196L, 175L, 175L, 189L,  -->
+<!-- 205L, 210L, 180L, 180L, 197L, 220L, 228L, 190L, 204L, 165L, 216L,  -->
+<!-- 220L, 208L, 210L, 215L, 195L, 200L, 215L, 229L, 240L, 207L, 205L,  -->
+<!-- 208L, 185L, 190L, 170L, 208L, 225L, 190L, 225L, 185L, 180L, 165L,  -->
+<!-- 240L, 220L, 212L, 163L, 215L, 175L, 205L, 210L, 205L, 208L, 215L,  -->
+<!-- 180L, 200L, 230L, 211L, 230L, 190L, 220L, 180L, 205L, 190L, 180L,  -->
+<!-- 205L, 190L, 195L), Age = c(22.99, 34.69, 30.78, 35.43, 35.71,  -->
+<!-- 29.39, 30.77, 35.07, 30.19, 27.05, 23.88, 26.96, 23.29, 26.11,  -->
+<!-- 27.55, 34.27, 30, 27.99, 22.38, 22.89, 25.76, 36.33, 31.17, 32.31,  -->
+<!-- 31.03, 29.26, 29.47, 32.46, 35.67, 25.89, 26.55, 24.17, 26.69,  -->
+<!-- 25.13, 27.9, 30.17, 31.36, 30.99, 32.24, 27.61, 28.2, 28.85,  -->
+<!-- 24.21, 22.02, 24.97, 26.78, 32.51, 30.95, 33.09, 32.74, 30.69,  -->
+<!-- 36.51, 26.03, 23.45, 24.94, 24.09, 35.23, 27.43, 30.6, 27.94,  -->
+<!-- 29.99, 25.17, 24.13, 30.46, 25.96, 22.55, 26.29, 24.79, 31.74,  -->
+<!-- 23.92, 25.33, 24.02, 23.7, 31.59, 29.95, 23.64, 32.33, 23.13,  -->
+<!-- 26.6, 26.46, 25.75, 27.51, 25.11, 32.51, 34.67, 31.06, 29.1,  -->
+<!-- 28.66, 28.35, 33.77, 30.89, 37.74, 24.14, 25.71, 24.41, 24.32,  -->
+<!-- 28.09, 33.31, 36.4, 37.36, 31.61, 25.14, 30.29, 36.37, 34.89,  -->
+<!-- 23.79, 27.96, 23.54, 31.37, 31.29, 33.01, 25.1, 31.28, 34.75,  -->
+<!-- 23.46, 25.37, 29.57, 27.33, 31.28, 40.29, 40.58, 26.79, 32.55,  -->
+<!-- 26.27, 29.47, 29.07, 23.15, 24.9, 23.29, 31.18, 26.56, 25.03,  -->
+<!-- 35.66, 29.64, 30.74, 28.43, 33.77, 40.97, 23.52, 28.19, 26.84,  -->
+<!-- 26.16, 28.67, 24.2, 27.08, 24.76, 23.36, 25.35, 24.63, 24.02,  -->
+<!-- 24.58, 30.82, 32.89, 33.33, 33.52, 29.74, 36.24, 28.5, 29.42,  -->
+<!-- 26.61, 23.79, 24.96, 25.93, 22.81, 25.29, 26.07, 26.09, 23.23,  -->
+<!-- 33.49, 31.84, 42.3, 35.82, 35.27, 26.81, 38.49, 32.68, 34.93,  -->
+<!-- 26.26, 27.56, 23.98, 29.73, 31.33, 27.13, 26.75, 27.09, 29.23,  -->
+<!-- 28.88, 33.01, 30.57, 31.24, 24.95, 27.35, 24.62, 24.98, 26.22,  -->
+<!-- 26.04, 26.45, 25.25, 27.77, 35.16, 37.1, 34.51, 29.28, 32.14,  -->
+<!-- 23.94, 27.45, 28.77, 23.58, 27.56, 24.01, 26.52, 35.54, 29.43,  -->
+<!-- 29.9, 32.7, 28.8, 32.82, 24.36, 32.68, 31.59, 33.32, 32.97, 32.72,  -->
+<!-- 22.55, 27.45, 36.14, 38.23, 31.14, 34.71, 26.13, 24.43, 23.76,  -->
+<!-- 26.92, 25.85, 30.16, 25.03, 24.21, 26.51, 26.36, 30.88, 32.57,  -->
+<!-- 37.68, 37.25, 35.25, 33.95, 32.66, 26.68, 25.18, 31.39, 33.74,  -->
+<!-- 31.42, 27.5, 24.25, 29.78, 30, 33.09, 25.96, 23.34, 29.98, 38.28,  -->
+<!-- 27.12, 24.97, 24.34, 29.49, 24.02, 24.73, 42.3, 29.54, 29.95,  -->
+<!-- 29.24, 30.3, 40.77, 38.85, 22.31, 25.44, 21.78, 22.64, 26.11,  -->
+<!-- 27.55, 24.63, 23.58, 30.73, 32.17, 30.43, 23.27, 32.51, 25.08,  -->
+<!-- 22.41, 27.9, 34.74, 30.79, 25.71, 29.26, 21.58, 33.36, 24.94,  -->
+<!-- 20.9, 21.52, 25.85, 27.27, 26.75, 36.03, 30.52, 32.55, 29.86,  -->
+<!-- 29.58, 30.02, 29.16, 22.3, 22.06, 25.65, 25.49, 27.86, 23.73,  -->
+<!-- 31.78, 23.06, 26.6, 29.39, 26.51, 25.08, 25.76, 22.52, 25.57,  -->
+<!-- 25.43, 34.65, 22.68, 21.46, 26.27, 23.47, 23.1, 29.14, 29.77,  -->
+<!-- 23.85, 28.88, 24.49, 25.19, 27.48, 28.31, 26.54, 26.77, 23.75,  -->
+<!-- 26.41, 36.47, 26.06, 27.55, 31.28, 29.04, 32.95, 26.65, 27.5,  -->
+<!-- 30.9, 29.09, 36.67, 23.44, 29.09, 22.89, 25.48, 25.84, 27.2,  -->
+<!-- 25.22, 24.67, 39.25, 32.17, 33.61, 32.77, 29.83, 31.02, 29.73,  -->
+<!-- 28.48, 26.51, 26, 23.36, 25.9, 28.5, 25.62, 30.94, 26.59, 22.78,  -->
+<!-- 32.26, 30.35, 33.26, 32.35, 27.3, 32.08, 25.25, 25.03, 26.89,  -->
+<!-- 24.69, 22.44, 30.36, 26.27, 29.5, 29.75, 38.3, 39.75, 32.84,  -->
+<!-- 26.66, 26.6, 24.94, 27.76, 23.66, 24.96, 23.65, 29.42, 32.18,  -->
+<!-- 26.66, 27.47, 25.66, 35.13, 31.15, 35.67, 29.6, 30.14, 24.53,  -->
+<!-- 24.49, 26.28, 24.06, 35.88, 30.42, 30.09, 26.5, 24.94, 29.6,  -->
+<!-- 32.43, 37.16, 30.57, 27.01, 30.23, 26.03, 28.23, 38.76, 23.62,  -->
+<!-- 25.21, 25.45, 26.24, 30.15, 29.8, 33.41, 30.95, 31.17, 30.95,  -->
+<!-- 29.44, 27.14, 26.21, 24.08, 23.96, 24.94, 29.56, 26.42, 23.92,  -->
+<!-- 25.23, 35.82, 23.87, 32.57, 25.79, 31.47, 22.61, 24.85, 27.33,  -->
+<!-- 26.67, 37.43, 29.31, 29.85, 27.93, 31.62, 30.55, 24.77, 28.38,  -->
+<!-- 35.02, 33.77, 27.97, 27.85, 23.26, 25.38, 23.35, 25.45, 26.49,  -->
+<!-- 24, 24.16, 28.1, 25.65, 28.58, 32.27, 29.86, 25.14, 23.03, 30.25,  -->
+<!-- 30.67, 27.73, 23.34, 25.94, 31.56, 34.85, 23.98, 23.14, 28.99,  -->
+<!-- 25.02, 29.85, 27.03, 25.15, 27.12, 31.63, 32.62, 39.79, 34.47,  -->
+<!-- 23.47, 25.31, 27.1, 24.35, 23.45, 28.24, 28.77, 26.53, 25.64,  -->
+<!-- 25.83, 38.06, 36.38, 25.27, 27.2, 31.59, 29.56, 35.5, 30.35,  -->
+<!-- 24.11, 23.29, 31.48, 27.23, 24.07, 28.68, 27.05, 31.15, 31.85,  -->
+<!-- 31.68, 34.23, 32.01, 25.41, 24.73, 25.66, 24.5, 24.38, 26.89,  -->
+<!-- 24.2, 26.97, 25.21, 30.46, 28.53, 25.75, 31.15, 26.48, 26.93,  -->
+<!-- 29.55, 34.75, 29.71, 29.83, 33.57, 28.21, 27.54, 26.05, 23.64,  -->
+<!-- 24.82, 29.8, 34.71, 29.22, 23.96, 23.87, 26.77, 23.49, 26.77,  -->
+<!-- 24.51, 33.23, 31.04, 32.02, 31.44, 43.47, 28.38, 27.81, 24.57,  -->
+<!-- 23.34, 27.09, 25.14, 27.07, 24.02, 27.6, 27.99, 27.56, 28.63,  -->
+<!-- 30.99, 26.33, 26.97, 22.85, 23.19, 23.87, 33.98, 28.26, 29.12,  -->
+<!-- 26.18, 28.03, 23.08, 26.24, 26.63, 24.21, 23.01, 23.13, 23.08,  -->
+<!-- 25.13, 24.66, 26.03, 28.7, 25.57, 24.65, 25.55, 22.27, 24.76,  -->
+<!-- 23.98, 27.85, 22.14, 27.05, 31.45, 32.03, 29.95, 23.47, 37.21,  -->
+<!-- 25.67, 34.69, 30.04, 32.52, 24.15, 26.86, 27.94, 26.63, 27.31,  -->
+<!-- 30.55, 40.68, 37.27, 25.78, 30.98, 28.41, 30.01, 31.57, 28.81,  -->
+<!-- 27.77, 24.09, 26.47, 30.5, 23.74, 24.49, 26.73, 27.01, 39.75,  -->
+<!-- 27.16, 25.74, 37.43, 39.85, 28.62, 23.9, 25.18, 33.53, 33.03,  -->
+<!-- 31.35, 22.39, 27.99, 27.22, 27.49, 27.53, 26.26, 25.18, 27.12,  -->
+<!-- 27.69, 25.69, 36.32, 28.11, 31.21, 30.8, 30.21, 28.06, 26.52,  -->
+<!-- 23.1, 25.02, 26.14, 25.38, 27.6, 25.5, 24.24, 23.32, 31.56, 34.19,  -->
+<!-- 36.78, 27.73, 34.88, 31, 48.52, 34.68, 37.38, 24.33, 37.3, 23.72,  -->
+<!-- 24.19, 25.7, 29.06, 33.48, 29.85, 34.3, 40.66, 21.9, 27.39, 23.13,  -->
+<!-- 35.35, 40.93, 33.67, 37.39, 27.97, 25.54, 25.81, 22.53, 22.86,  -->
+<!-- 24.07, 29.5, 30.03, 27.38, 30.51, 28.3, 29.84, 33.41, 33.6, 35.6,  -->
+<!-- 24.19, 37.88, 27.56, 24.42, 31.05, 31.56, 35.55, 41.21, 27.12,  -->
+<!-- 26.97, 28.92, 30.06, 31.51, 30.69, 30.19, 38.11, 28.68, 27.44,  -->
+<!-- 24.63, 28.11, 28.9, 24.11, 40.53, 29.5, 28.62, 26.42, 30.18,  -->
+<!-- 33.75, 30.06, 29.22, 24.47, 24.94, 28.77, 28.54, 27.32, 35.12,  -->
+<!-- 24.04, 36.39, 22.81, 33.6, 38.98, 34.39, 33.15, 29.35, 26.59,  -->
+<!-- 23.46, 22.43, 24.89, 24.67, 26.17, 29.54, 39.49, 34.08, 30.52,  -->
+<!-- 28.77, 33.75, 32.69, 22.59, 37.04, 22.7, 25.6, 27.23, 25.74,  -->
+<!-- 30.29, 26.72, 33.9, 29.86, 36.13, 27.54, 31.49, 28.1, 34.07,  -->
+<!-- 27.28, 30.8, 28.2, 27.9, 28.26, 30.96, 24.18, 27.52, 27.78, 26.25,  -->
+<!-- 29.5, 30.39, 28.66, 23.18, 25.81, 23.01, 31.72, 44.28, 36.91,  -->
+<!-- 26.54, 29.27, 30.51, 31.28, 26.51, 34.87, 39.28, 28.56, 27.82,  -->
+<!-- 25.94, 28.53, 22.11, 27.71, 37.38, 30.67, 30.48, 27.12, 22.81,  -->
+<!-- 24.46, 34.73, 36.53, 24.53, 27.17, 26.9, 33.67, 29.14, 32.61,  -->
+<!-- 33.87, 24.41, 24.94, 27.36, 26.33, 25.72, 28.7, 28.53, 26.07,  -->
+<!-- 27.31, 23.26, 28.62, 32.16, 38.43, 31.81, 29.1, 31.28, 29.17,  -->
+<!-- 25.89, 26.13, 29.13, 28.92, 26.01, 24.81, 28.79, 33.77, 33.85,  -->
+<!-- 27.36, 26.01, 29.95, 28.12, 32.87, 31.2, 34.14, 36.11, 25.6,  -->
+<!-- 26.31, 27.5, 27.77, 40.88, 25.75, 31.41, 30.84, 30.57, 39.79,  -->
+<!-- 39.38, 29.42, 26.19, 23.74, 26.03, 28.59, 26.77, 27.21, 24.87,  -->
+<!-- 30.26, 22.34, 26.2, 28.45, 27.63, 25.93, 28.94, 26.8, 22.42,  -->
+<!-- 27.26, 28.38, 25.23, 28.16, 28.48, 26.78, 25.24, 27.45, 29.05,  -->
+<!-- 29.08, 25.84, 25.4, 26.54, 22.73, 28.53, 25.37, 25.35, 26.43,  -->
+<!-- 25.43, 29.23, 30.22, 32.3, 28.42, 25.24, 29.13, 24.63, 24.95,  -->
+<!-- 28.06, 25.86, 27.32, 25.91, 26.63, 25.95, 29.17, 29.19, 28.44,  -->
+<!-- 26.36, 28.29, 29.45, 25.34, 26.86, 26.36, 27.39, 25.84, 25.08,  -->
+<!-- 23.87, 24.68, 24.64, 29.19, 28.84, 25.33, 24.45, 28.32, 32.34,  -->
+<!-- 34.97, 32.04, 23.49, 26.09, 26.41, 26.55, 24.62, 28.49, 32.61,  -->
+<!-- 28.06, 28.08, 37.34, 35.25, 24.77, 39.85, 35.49, 31.84, 26.67,  -->
+<!-- 34.75, 28.91, 32.73, 35.72, 42.6, 26.22, 21.85, 24.28, 22.41,  -->
+<!-- 32.56, 32.74, 26.39, 28.8, 28.2, 26.52, 34.52, 34.32, 26.98,  -->
+<!-- 28.86, 24.96, 25.3, 27.06, 25.44, 25.53, 34.87, 24.63, 27.99,  -->
+<!-- 27.12, 31.14, 30.21, 32.11, 31.91, 34.44, 36.68, 37.66, 30.98,  -->
+<!-- 27.07, 29.11, 25.82, 25.5, 29.57, 25.37, 33.99, 29.86, 31.84,  -->
+<!-- 38.31, 34.48, 36.88, 32.34, 31.58, 28.89, 25.08, 25.73, 25.19,  -->
+<!-- 31.01, 27.92)), class = "data.frame", row.names = c(NA, -1034L -->
+<!-- )) -->
+
+<!--   # Quadratic helpers -->
+<!--   delta <- function(a, b, c) b^2 - 4 * a * c -->
+<!--   result <- function(a, b, c) { -->
+<!--     if (delta(a, b, c) > 0) { -->
+<!--       x_1 = (-b + sqrt(delta(a, b, c))) / (2 * a) -->
+<!--       x_2 = (-b - sqrt(delta(a, b, c))) / (2 * a) -->
+<!--       c(x_1, x_2) -->
+<!--     } else if (delta(a, b, c) == 0) { -->
+<!--       -b / (2 * a) -->
+<!--     } else { -->
+<!--       NA -->
+<!--     } -->
+<!--   } -->
+
+<!--   # Prep data -->
+<!--   fit <- lm(Height ~ Weight + Age - 1, data = as.data.frame(scale(mlb))) -->
+<!--   points = data.frame( -->
+<!--     x = c(0, fit$coefficients[1]),  -->
+<!--     y = c(0, fit$coefficients[2]),  -->
+<!--     z = c("(0,0)", "OLS Coef") -->
+<!--   ) -->
+
+<!--   Y = scale(mlb$Height) -->
+<!--   X = scale(mlb[, c(2, 3)]) -->
+<!--   beta1 = seq(-0.556, 1.556, length.out = 100) -->
+<!--   beta2 = seq(-0.661, 0.3386, length.out = 100) -->
+<!--   df <- expand.grid(beta1 = beta1, beta2 = beta2) -->
+<!--   b = as.matrix(df) -->
+<!--   df$sse <- rep(t(Y) %*% Y, 100 * 100) - 2 * b %*% t(X) %*% Y + diag(b %*% t(X) %*% X %*% t(b)) -->
+
+
+<!--   # Base plot -->
+<!--   base <- ggplot(df) +  -->
+<!--     stat_contour( -->
+<!--       aes(beta1, beta2, z = sse), -->
+<!--       breaks = round(quantile(df$sse, seq(0, 0.2, 0.03)), 0),  -->
+<!--       size = 0.5, -->
+<!--       color = "darkorchid2", -->
+<!--       alpha = 0.8 -->
+<!--     ) +  -->
+<!--     scale_x_continuous(limits = c(-0.4, 1)) + -->
+<!--     scale_y_continuous(limits = c(-0.55, 0.4)) + -->
+<!--     coord_fixed(ratio = 1) + -->
+<!--     geom_vline(xintercept = 0) + -->
+<!--     geom_hline(yintercept = 0) + -->
+<!--     geom_point(data = points, aes(x, y)) + -->
+<!--     geom_text(data = points, aes(x, y, label = z), vjust = 2, size = 3.5) -->
+
+
+<!--   # Plot_alpha function -->
+<!--   plot_alpha = function(alpha = 0, restrict = 0.2, beta1_range = 0.2, annot = c(0.15, -0.25, 0.205, -0.05)) { -->
+<!--     a = alpha -->
+<!--     t = restrict -->
+<!--     k = beta1_range -->
+<!--     tex = paste("(", as.character(annot[3]), ",", as.character(annot[4]), ")", sep = "") -->
+<!--     K = seq(0, k, length.out = 50) -->
+<!--     y = unlist(lapply((1 - a) * K^2 / 2 + a * K - t, result, a = (1 - a) / 2, b = a))[seq(1, 99, by = 2)] -->
+
+<!--     fills = data.frame(x = c(rev(-K), K), y1 = c(rev(y), y), y2 = c(-rev(y), -y)) -->
+<!--     pos = data.frame(x = annot[1], y = annot[2], xend = annot[3], yend = annot[4]) -->
+
+<!--     p <- base +  -->
+<!--       geom_line(data = fills, aes(x = x, y = y1), colour = "salmon1", alpha = 0.6, size = 0.7) + -->
+<!--       geom_line(data = fills, aes(x = x, y = y2), colour = "salmon1", alpha = 0.6, size = 0.7) + -->
+<!--       geom_polygon(data = fills, aes(x, y1), fill = "red", alpha = 0.2) + -->
+<!--       geom_polygon(data = fills, aes(x, y2), fill = "red", alpha = 0.2) + -->
+<!--       geom_segment( -->
+<!--         data = pos, -->
+<!--         aes(x = x, y = y, xend = xend, yend = yend), -->
+<!--         arrow = arrow(length = unit(0.30, "cm")), -->
+<!--         alpha = 0.8, -->
+<!--         colour = "magenta" -->
+<!--       ) + -->
+<!--       annotate( -->
+<!--         "text",  -->
+<!--         x = annot[1] - 0.01,  -->
+<!--         y = annot[2] - 0.11, -->
+<!--         label = paste(tex, "\n", "Point of Contact \n i.e., Coef of", "alpha =", fractions(a)), -->
+<!--         size = 3 -->
+<!--       ) + -->
+<!--       xlab(expression(beta[1])) + -->
+<!--       ylab(expression(beta[2])) + -->
+<!--       ggtitle(paste("alpha =", as.character(fractions(a)))) -->
+
+<!--     return(p) -->
+<!--   } -->
+
+<!--   # Render plot -->
+<!--   output$regPlot <- renderPlot({ -->
+<!--     if (input$radio == 1) { -->
+<!--       p <- plot_alpha(alpha = 0, restrict = (0.21^2) / 2, beta1_range = 0.21, annot = c(0.15, -0.25, 0.205, -0.05)) -->
+<!--     } else if (input$radio == 2) { -->
+<!--       p <- plot_alpha(alpha = 1/9, restrict = 0.046, beta1_range = 0.22, annot = c(0.15, -0.25, 0.212, -0.02)) -->
+<!--     } else if (input$radio == 3) { -->
+<!--       p <- plot_alpha(alpha = 1/5, restrict = 0.063, beta1_range = 0.22, annot = c(0.13, -0.25, 0.22, 0)) -->
+<!--     } else if (input$radio == 4) { -->
+<!--       p <- plot_alpha(alpha = 1/2, restrict = 0.123, beta1_range = 0.22, annot = c(0.12, -0.25, 0.22, 0)) -->
+<!--     } else if (input$radio == 5) { -->
+<!--       p <- plot_alpha(alpha = 3/4, restrict = 0.17, beta1_range = 0.22, annot = c(0.12, -0.25, 0.22, 0)) -->
+<!--     } else if (input$radio == 6) { -->
+<!--       t = 0.22 -->
+<!--       K = seq(0, t, length.out = 50) -->
+<!--       fills = data.frame( -->
+<!--         x = c(-rev(K), K), -->
+<!--         y1 = c(rev(t - K), c(t - K)), -->
+<!--         y2 = c(-rev(t - K), -c(t - K)) -->
+<!--       ) -->
+
+<!--       pos = data.frame(x = 0.12, y = -0.25, xend = 0.22, yend = 0) -->
+
+<!--       p <- base +  -->
+<!--         geom_line(data = fills, aes(x = x, y = y1), colour = "salmon1", alpha = 0.6, size = 0.7) + -->
+<!--         geom_line(data = fills, aes(x = x, y = y2), colour = "salmon1", alpha = 0.6, size = 0.7) + -->
+<!--         geom_polygon(data = fills, aes(x, y1), fill = "red", alpha = 0.2) + -->
+<!--         geom_polygon(data = fills, aes(x, y2), fill = "red", alpha = 0.2) + -->
+<!--         geom_segment( -->
+<!--           data = pos, -->
+<!--           aes(x = x, y = y, xend = xend, yend = yend), -->
+<!--           arrow = arrow(length = unit(0.30, "cm")), -->
+<!--           alpha = 0.8, -->
+<!--           colour = "magenta" -->
+<!--         ) + -->
+<!--         annotate( -->
+<!--           "text", -->
+<!--           x = 0.11, -->
+<!--           y = -0.36, -->
+<!--           label = "(0.22,0)\n Point of Contact \n i.e Coef of LASSO", -->
+<!--           size = 3 -->
+<!--         ) + -->
+<!--         xlab(expression(beta[1])) + -->
+<!--         ylab(expression(beta[2])) + -->
+<!--         ggtitle("alpha = 1") -->
+<!--     } -->
+
+<!--     p + theme( -->
+<!--       legend.position.inside = 0,  -->
+<!--       text = element_text(size = 15, family = "serif"), -->
+<!--       plot.background = element_rect(fill = "transparent", colour = NA_character_) -->
+<!--     ) -->
+<!--   }) -->
+<!-- } -->
+
+<!-- shinyApp(ui, server) -->
+<!-- ``` -->
+
+:::
+:::::
+
+::: notes
+-   where $n$ is the number of samples, $p$ the number of parameters, and $\lambda,\alpha$ hyperparameters that control the shrinkage. Have a look at the aforementioned paper to see how this cost function is similar to the general one we introduced earlier.
+-   The important thing to notice here is that when $\alpha=0$ this corresponds to ridge regression whereas when $\alpha=1$ this corresponds to Lasso regression. This means that if we decide to plug in $0$ for that parameter, the penalty function reduces to the $L_1$ (ridge) term and if we set the parameter to 1 we get the $L_2$ (lasso) term.
+-   We can choose a value of $\alpha$ between $0$ and $1$ to optimize the elastic net
+:::
+
+# Results - model training and validation
+
+## Ridge regression - Damselfly case study {.smaller}
+
+-   The objective function for logistic regression is the penalized negative binomial log-likelihood
+
+$$C_R(\beta)   = -\sum_{i=1}^n \left[y_i \log(p_i)) + (1-y_i)) \log(1-p_i)\right]+ \color{tomato}{\lambda||\beta||^2_2}$$
+
+-   We can run a k-fold cross-validation to choose the best shrinkage parameter $\lambda$ according to the *deviance*.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+
+library(glmnet)
+set.seed(123)
+x <- model.matrix(presence ~.-1, data = train_data)
+y <- train_data$presence
+
+fit.ridge <- glmnet(x, y, alpha = 0, family = "binomial")
+
+# Lambda values
+
+cv.ridge <- cv.glmnet(x, y, alpha = 0, family = "binomial")
+# log(cv.ridge$lambda.min)
+# log(cv.ridge$lambda.1se)
+# cv.ridge$lambda.min
+# cv.ridge$lambda.1se
+
+
+fit.ridge.min.lambda <- glmnet(x, y, alpha = 0, 
+                               family = "binomial",
+                               lambda = cv.ridge$lambda.1se)
+
+```
+
+::::: columns
+::: {.column width="40%"}
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 4
+#| fig-height: 4
+#| fig-align: center
+plot(fit.ridge, xvar = "lambda", label = TRUE)
+
+```
+:::
+
+::: {.column width="60%"}
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 4
+#| fig-height: 4
+#| fig-align: center
+plot(cv.ridge)
+
+
+```
+:::
+:::::
+
+::: notes
+-   The x-axis refers to the values of $\lambda$ while the y-axis refers to the value of each coefficient.
+-   Each line represents one coefficient from the model
+-   As $\lmabda$ decreases, the values of the coefficients shrink to zero.
+-   On the graph, you can also see two vertical lines. The one on the right is at the minimum Deviance , and the left vertical line is within one standard error of the minimum Deviance
+:::
+
+## LASSO - Damselfly case study {.smaller}
+
+-   The objective function for logistic regression LASSO is
+
+    $$C_L(\beta)   = -\sum_{i=1}^n \left[y_i \log(p_i)) + (1-y_i)) \log(1-p_i)\right]+ \color{tomato}{\lambda||\beta||_1}$$
+
+-   The size of the models decreases as $\lambda$ increases.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+fit.lasso <- glmnet(x, y, alpha = 1, family = "binomial")
+
+# Lambda values
+
+cv.lasso <- cv.glmnet(x, y, alpha = 1, family = "binomial")
+
+
+fit.lasso.min.lambda <- glmnet(x, y, alpha = 1, 
+                               family = "binomial",
+                               lambda = cv.lasso$lambda.1se)
+
+```
+
+::::: columns
+::: {.column width="40%"}
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 4
+#| fig-height: 4
+#| fig-align: center
+plot(fit.lasso, xvar = "lambda", label = TRUE)
+
+```
+:::
+
+::: {.column width="60%"}
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 4
+#| fig-height: 4
+#| fig-align: center
+plot(cv.lasso)
+
+
+```
+:::
+:::::
+
+## Elastic nets - Damselfly case study {.smaller}
+
+We can generalise the **elastic net** to our logistic regression model:
+
+$$
+\begin{aligned}
+y_i \sim \mathrm{Binomial}(1,p_i)\\
+\mathrm{logit}(p_i) = \beta_0 + \beta_1 \text{bioclim}_{1i}+ \ldots
+\end{aligned}
+$$
+
+By adding the penalty term to the log-loss cost function:
+
+$$C_E(\beta)   = \text{log-loss}+ \color{tomato}{\lambda\left((1-\alpha)\sum_{j=1}^{p}\beta_j^2 + \alpha\sum_{j=1}^{p}|\beta_j|\right)}$$
+
+::::: columns
+::: {.column width="50%"}
+-   Pros 👍:
+    -   Reduces RSS/MSE substantially
+    -   Performs simultaneous parameter shrinkage and variable selection
+    -   Helps when $p > n$
+    -   Enforces sparsity of parameters
+    -   Helps with multicollinearity
+:::
+
+::: {.column width="50%"}
+-   Cons 😒:
+    -   It can suffer from double shrinkage
+    -   Provides biased parameter estimates
+:::
+:::::
+
+## Model validation & test {.smaller}
+
+::::: columns
+::: {.column width="40%"}
+We can compare each of the fitted model predictive performance on the **validation data** set
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-align: center
+#| fig-height: 5
+#| fig-width: 5
+
+
+set.seed(123)
+
+train_data_f <- train_data %>% mutate(presence = as.factor(presence))
+
+model.net <- train(
+  presence ~.-1, data = train_data_f, method = "glmnet",
+  trControl = trainControl("cv", number = 10),
+  tuneLength = 10, family = "binomial")
+
+fit.elastic.min.lambda <- glmnet(x, y, 
+                          alpha = model.net$bestTune[1,1],
+                          family ="binomial",
+                          lambda = model.net$bestTune[1,2])
+
+
+x.val <- model.matrix(presence ~.-1, data = val_data)
+
+
+val.predict.ridge <- predict(fit.ridge.min.lambda, x.val, type = "response") %>% cbind(val_data,.) %>%
+  mutate( truth =  
+            factor(ifelse(presence  == 1, "presence", "absence"))) 
+val.predict.lasso <- predict(fit.lasso.min.lambda, x.val, type = "response") %>% cbind(val_data,.) %>%
+  mutate( truth =  
+            factor(ifelse(presence  == 1, "presence", "absence")))
+
+val.predict.elastic <- predict(fit.elastic.min.lambda, x.val, type = "response")%>% cbind(val_data,.) %>%
+  mutate( truth =  
+            factor(ifelse(presence  == 1, "presence", "absence"))) 
+
+# Calculate AUC values
+auc_values <- bind_rows(
+  roc_auc(pred_results, truth, .fitted,event_level = "second") 
+  %>% mutate(model = "GLM"),
+  roc_auc(val.predict.ridge, truth, s0,event_level = "second") 
+  %>% mutate(model = "Ridge"),
+  roc_auc(val.predict.lasso, truth, s0,event_level = "second") 
+  %>% mutate(model = "Lasso"),
+  roc_auc(val.predict.elastic, truth, s0,event_level = "second") 
+  %>% mutate(model = "Elastic")) 
+
+# Create ROC data
+roc_data <- bind_rows(
+  roc_curve(pred_results, truth, .fitted,event_level = "second") 
+  %>% mutate(model = "GLM"),
+  roc_curve(val.predict.ridge, truth, s0,event_level = "second") 
+  %>% mutate(model = "Ridge"),
+  roc_curve(val.predict.lasso, truth, s0,event_level = "second") 
+  %>% mutate(model = "Lasso"),
+  roc_curve(val.predict.elastic, truth, s0,event_level = "second") 
+  %>% mutate(model = "Elastic")
+) 
+
+
+auc_label_data <- data.frame(
+  x = 0.7,  # x-position for all labels
+  y = c(0.25, 0.15,0,5),  # y-positions for each label
+  label = paste0(c("GLM","Ridge", "Lasso","Elastic"), " AUC: ", round(auc_values$.estimate, 3)),
+  model = auc_values$model  # to match color mapping
+)
+
+auc_values$x = 0.55
+auc_values$y <- seq(0.5,0.25,length.out=4)
+auc_values = auc_values %>% mutate(label = paste(model,
+                                  "AUC: ",
+                                  round(.estimate,2)))
+
+
+autoplot(roc_data)+aes(colour=model)+
+    geom_text(data = auc_values, 
+            aes(x = x, y = y, label = label, color = model),
+            hjust = 0, size = 4, fontface = "bold",
+            show.legend = FALSE)+
+  scale_color_manual(name="Model",
+                     values=c("tomato","black","orange","purple"))
+          
+
+
+```
+:::
+
+::: {.column width="60%"}
+The predictive performance of the best model can be then assessed on the **test data** set:
+
+::: {style="height: 50px;"}
+:::
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+library(kableExtra)
+
+# Step (1) create a set with classification metrics we want to compute
+eval_metric <- yardstick::metric_set( yardstick::accuracy,
+                                       yardstick::sensitivity,
+                                       yardstick::specificity,ppv,npv)
+# Step (2) call out the metric set and input the data containing the observed and predicted classes
+
+test_results = final_model %>% 
+  broom::augment(type.predict = c("response"),newdata = test_data ) %>%
+  mutate(predicted_class = 
+           factor(ifelse(.fitted > 0.5, "presence", "absence")),
+         truth =  factor(ifelse(presence  == 1, "presence", "absence")))
+
+eval_metric(test_results,
+            truth = truth,
+            estimate = predicted_class,  
+            event_level = "second") %>% kable(digits = 2)
+
+
+```
+:::
+:::::
+
+## Visualizing current and potential distribution.
+
+We can then predict the current distribution of *E. viridilum* and compare it against the potential distribution under a climate change scenario using the CMIP6 climate model output for 2021-2040.
+
+```{r}
+#| fig-align: center
+#| fig-height: 6
+#| fig-width: 8
+#| echo: false
+
+future_climate = rast("bioclim_CMIP6.tiff")
+
+names(bioclim_r) = names(future_climate) = paste("bio_curr",1:19,sep=".")
+future_climate <- scale(future_climate)
+bioclim_r <- scale(bioclim_r)
+
+future_climate_df <- data.frame(future_climate)
+current_climate_df <- data.frame(bioclim_r)
+
+current_predictions_pi <- predict(object = final_model,current_climate_df, type = "response")
+
+future_predictions_pi <- predict(object = final_model,future_climate_df, type = "response")
+
+
+future_predictions_r = rast(data.frame(crds(future_climate),future_predictions_pi))
+
+current_predictions_r = rast(data.frame(crds(bioclim_r),current_predictions_pi))
+
+par(mfrow=c(1,2))
+plot(current_predictions_r,main="Current distribution")
+plot(future_predictions_r,main="Potential distribution")
+
+```
+
+## Suggested Readings {.smaller}
+
+::: {style="height: 50px;"}
+:::
+
+-   Gareth, J., Daniela, W., Trevor, H., & Robert, T. (2013). *An introduction to statistical learning: with applications in R*. Spinger.
+-   Hastie, T., Tibshirani, R., Friedman, J. H., & Friedman, J. H. (2009). *The elements of statistical learning: data mining, inference, and prediction* (Vol. 2, pp. 1-758). New York: springer.
+-   Hoerl, A. E., & Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. *Technometrics*, 12(1), 55-67.
+-   Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. *Journal of the Royal Statistical Society: Series B* (Methodological), 58(1), 267-288.
+-   Zou, H., & Hastie, T. (2005). Regularization and variable selection via the elastic net. *Journal of the royal statistical society: series B (statistical methodology)*, 67(2), 301-320.
+

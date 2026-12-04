@@ -1,0 +1,33 @@
+project:
+  type: website
+  output-dir: docs
+  render:
+  - index.qmd
+  - slides.qmd
+  - practical.qmd
+  resources:
+  - poly-app.html
+  - enet-app.html
+website:
+  title: 'Machine Learning in Ecology'
+  navbar:
+    left:
+    - href: index.qmd
+      text: Home
+    - href: slides.qmd
+      text: Slides
+    - href: practical.qmd
+      text: Practical
+format:
+  html:
+    theme: flatly
+    respect-user-color-scheme: false
+    css:
+    - include/webex.css
+    - styles.css
+    include-after-body: include/webex.js
+    toc: true
+    toc-location: right
+    toc-depth: 3
+execute:
+  freeze: auto
