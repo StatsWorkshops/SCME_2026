@@ -23,16 +23,18 @@ Throughout the course we work with the small red-eyed damselfly (*Erythromma vir
 - identify the climatic variables that best explain the species' current distribution, and
 - predict its potential future distribution under a CMIP6 climate change scenario for 2021–2040.
 
+![](images/clipboard-3832876057.png){fig-align="center" width="400"}
+
 ## Intended learning outcomes
 
 By the end of the course you will be able to:
 
-1. **Explain** why machine-learning approaches are relevant for modelling species distributions from large, complex biodiversity datasets.
-2. **Prepare** occurrence and environmental data for modelling, including scaling the predictors and making stratified training, validation and test splits.
-3. **Describe** how logistic regression models species–environment relationships, and **select** predictors using AIC.
-4. **Explain** how regularisation (ridge, LASSO and elastic net) prevents overfitting, and **tune** it using cross-validation.
-5. **Conduct** model validation and **assess** predictive performance using the confusion matrix, sensitivity, specificity and the ROC curve (AUC).
-6. **Map** the current and potential future distribution of a species from a fitted model.
+1.  **Explain** why machine-learning approaches are relevant for modelling species distributions from large, complex biodiversity datasets.
+2.  **Prepare** occurrence and environmental data for modelling, including scaling the predictors and making stratified training, validation and test splits.
+3.  **Describe** how logistic regression models species–environment relationships, and **select** predictors using AIC.
+4.  **Explain** how regularisation (ridge, LASSO and elastic net) prevents overfitting, and **tune** it using cross-validation.
+5.  **Conduct** model validation and **assess** predictive performance using the confusion matrix, sensitivity, specificity and the ROC curve (AUC).
+6.  **Map** the current and potential future distribution of a species from a fitted model.
 
 ## Who is this course for?
 
@@ -46,42 +48,40 @@ The course is aimed at postgraduate students and early-career researchers in eco
 
 ## Course materials
 
-::: {.grid}
-
-::: {.g-col-12 .g-col-md-6}
-::: {.card .h-100}
-::: {.card-body}
+::::::::: grid
+::::: {.g-col-12 .g-col-md-6}
+:::: {.card .h-100}
+::: card-body
 #### Lecture slides {.unlisted}
 
 The lecture motivates ML-based SDMs, introduces logistic regression through its cost function and optimisation, and builds up to ridge, LASSO and elastic net regularisation and predictive validation. Interactive apps in the slides let you explore overfitting and the geometry of regularisation.
 
 [Open the slides](Guest_Lecture.qmd){.btn .btn-primary}
 :::
-:::
-:::
+::::
+:::::
 
-::: {.g-col-12 .g-col-md-6}
-::: {.card .h-100}
-::: {.card-body}
+::::: {.g-col-12 .g-col-md-6}
+:::: {.card .h-100}
+::: card-body
 #### Practical {.unlisted}
 
 A step-by-step R workflow on the damselfly data: data preparation, exploratory analysis, logistic regression with AIC selection, regularised regression with `glmnet`, validation on held-out data, and maps of the current and future distribution. Exercises come with hints and solutions.
 
 [Go to the practical](practical.qmd){.btn .btn-primary}
 :::
-:::
-:::
-
-:::
+::::
+:::::
+:::::::::
 
 ## Before you start
 
-::: {.callout-note}
+::: callout-note
 ## Software
 
 You will need a recent version of [R](https://cran.r-project.org/) and, ideally, [RStudio](https://posit.co/download/rstudio-desktop/). Install the packages used in the practical before the session:
 
-```r
+``` r
 install.packages(c(
   "tidyr", "dplyr", "ggplot2", "patchwork", "viridis",  # data wrangling and visualisation
   "sf", "terra", "tidyterra",                           # spatial data
@@ -103,4 +103,4 @@ The occurrence data and the current and future climate layers can be downloaded 
 
 ## Contact
 
-Questions about the course materials are welcome: [Jafet.BelmontOsuna@glasgow.ac.uk](mailto:Jafet.BelmontOsuna@glasgow.ac.uk).
+Questions about the course materials are welcome: [Jafet.BelmontOsuna\@glasgow.ac.uk](mailto:Jafet.BelmontOsuna@glasgow.ac.uk).
