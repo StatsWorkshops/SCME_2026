@@ -14,7 +14,7 @@ author:
 
 Knowing where species occur, and why, underpins most conservation and biodiversity management decisions. Biodiversity records are accumulating faster than ever, from national recording schemes to platforms such as GBIF and iNaturalist, alongside high-resolution environmental and remote-sensing layers. Machine learning (ML) methods offer a flexible and scalable way to learn species–environment relationships from these data and to predict where a species is likely to be found.
 
-This short course introduces species distribution modelling (SDM) from a machine-learning perspective. A lecture covers the key ideas: logistic regression as a classifier, regularisation to prevent overfitting, and how to judge a model by its predictive performance. A hands-on practical in R then takes you through a complete SDM workflow, from raw occurrence records to maps of current and future distributions.
+This short course introduces species distribution modelling (SDM) from a machine-learning perspective. Three lectures cover the key ideas: logistic regression as a classifier, regularisation to prevent overfitting, classification trees and random forests to capture non-linear species–environment relationships, and how to judge a model by its predictive performance. Each lecture is followed by a hands-on practical in R, and together they take you through a complete SDM workflow, from raw occurrence records to maps of current and future distributions.
 
 ### Case study: the small red-eyed damselfly
 
@@ -33,8 +33,9 @@ By the end of the course you will be able to:
 2.  **Prepare** occurrence and environmental data for modelling, including scaling the predictors and making stratified training, validation and test splits.
 3.  **Describe** how logistic regression models species–environment relationships, and **select** predictors using AIC.
 4.  **Explain** how regularisation (ridge, LASSO and elastic net) prevents overfitting, and **tune** it using cross-validation.
-5.  **Conduct** model validation and **assess** predictive performance using the confusion matrix, sensitivity, specificity and the ROC curve (AUC).
-6.  **Map** the current and potential future distribution of a species from a fitted model.
+5.  **Explain** how classification trees and random forests capture non-linear species–environment relationships, and **interpret** variable importance and partial dependence when predictors are correlated.
+6.  **Conduct** model validation and **assess** predictive performance using the confusion matrix, sensitivity, specificity and the ROC curve (AUC).
+7.  **Map** the current and potential future distribution of a species from a fitted model.
 
 ## Who is this course for?
 
@@ -46,6 +47,22 @@ The course is aimed at postgraduate students and early-career researchers in eco
 - Familiarity with linear regression. Some exposure to generalised linear models helps but is not essential.
 - No previous experience of machine learning is needed.
 
+## Timetable {#timetable}
+
+The course runs as a single session from 16:00 to 20:00. Each of the three lectures is followed by a practical in R that puts its ideas into practice, and a short wrap-up closes the day.
+
+| Time        | Session                                                                                                     |
+|:------------|:------------------------------------------------------------------------------------------------------------|
+| 16:00–16:45 | [**Lecture 1**: Species distribution data and logistic regression](Guest_Lecture.qmd#/lecture-1)            |
+| 16:45–17:15 | [Practical 1: Data preparation and logistic regression](practical.qmd#practical-1)                          |
+| 17:15–17:45 | [**Lecture 2**: Regularised regression](Guest_Lecture.qmd#/lecture-2)                                       |
+| 17:45–18:15 | [Practical 2: Regularised regression and model comparison](practical.qmd#practical-2)                       |
+| 18:15–18:25 | Break ☕                                                                                                      |
+| 18:25–19:00 | [**Lecture 3**: Classification trees and random forests](Guest_Lecture.qmd#/lecture-3)                      |
+| 19:00–19:40 | [Practical 3: Classification trees and random forests](practical.qmd#practical-3)                           |
+| 19:40–20:00| [**Wrap-up**](Guest_Lecture.qmd#/wrap-up) |
+
+
 ## Course materials
 
 ::::::::: grid
@@ -54,9 +71,9 @@ The course is aimed at postgraduate students and early-career researchers in eco
 ::: card-body
 #### Lecture slides {.unlisted}
 
-The lecture motivates ML-based SDMs, introduces logistic regression through its cost function and optimisation, and builds up to ridge, LASSO and elastic net regularisation and predictive validation. Interactive apps in the slides let you explore overfitting and the geometry of regularisation.
+**Lecture 1** motivates ML-based SDMs and introduces logistic regression through its cost function and optimisation. **Lecture 2** covers ridge, LASSO and elastic-net regularisation and compares the models' predictive performance. **Lecture 3** grows classification trees and random forests and adds them to the comparison. A closing **wrap-up** points to conditional random forests, neural networks, other approaches (boosted trees, support vector machines, MaxEnt) and spatial correlation, a natural next step towards spatial models with INLA. Interactive apps in the slides let you explore overfitting, the geometry of regularisation, how trees and forests are grown, and why correlated predictors distort variable importance.
 
-[Open the slides](Guest_Lecture.qmd){.btn .btn-primary}
+[Lecture 1](Guest_Lecture.qmd#/lecture-1){.btn .btn-primary} [Lecture 2](Guest_Lecture.qmd#/lecture-2){.btn .btn-primary} [Lecture 3](Guest_Lecture.qmd#/lecture-3){.btn .btn-primary} 
 :::
 ::::
 :::::
@@ -64,11 +81,11 @@ The lecture motivates ML-based SDMs, introduces logistic regression through its 
 ::::: {.g-col-12 .g-col-md-6}
 :::: {.card .h-100}
 ::: card-body
-#### Practical {.unlisted}
+#### Practicals {.unlisted}
 
-A step-by-step R workflow on the damselfly data: data preparation, exploratory analysis, logistic regression with AIC selection, regularised regression with `glmnet`, validation on held-out data, and maps of the current and future distribution. Exercises come with hints and solutions.
+A step-by-step R workflow on the damselfly data. **Practical 1**: data preparation, exploratory analysis and logistic regression with AIC selection. **Practical 2**: regularised regression with `glmnet`, validation and testing on held-out data, and maps of the current and future distribution. **Practical 3**: classification trees with `rpart`, random forests with `randomForest` and `permimp`, and adding them to the comparison. Exercises come with hints and solutions.
 
-[Go to the practical](practical.qmd){.btn .btn-primary}
+[Practical 1](practical.qmd#practical-1){.btn .btn-primary} [Practical 2](practical.qmd#practical-2){.btn .btn-primary} [Practical 3](practical.qmd#practical-3){.btn .btn-primary}
 :::
 ::::
 :::::
@@ -86,7 +103,9 @@ install.packages(c(
   "tidyr", "dplyr", "ggplot2", "patchwork", "viridis",  # data wrangling and visualisation
   "sf", "terra", "tidyterra",                           # spatial data
   "rsample", "caret", "yardstick",                      # data splitting, scaling and evaluation
-  "glmnet", "MASS", "performance", "sjPlot", "corrplot"  # models and diagnostics
+  "glmnet", "MASS", "performance", "sjPlot", "corrplot", # models and diagnostics
+  "rpart", "rpart.plot",                                # classification trees
+  "randomForest", "permimp"                             # random forests and conditional importance
 ))
 ```
 
@@ -100,6 +119,9 @@ The occurrence data and the current and future climate layers can be downloaded 
 - Hoerl, A. E., & Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. *Technometrics*, 12(1), 55–67.
 - Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. *Journal of the Royal Statistical Society: Series B (Methodological)*, 58(1), 267–288.
 - Zou, H., & Hastie, T. (2005). Regularization and variable selection via the elastic net. *Journal of the Royal Statistical Society: Series B (Statistical Methodology)*, 67(2), 301–320.
+- Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32.
+- Cutler, D. R., Edwards, T. C., Beard, K. H., Cutler, A., Hess, K. T., Gibson, J., & Lawler, J. J. (2007). Random forests for classification in ecology. *Ecology*, 88(11), 2783–2792.
+- Strobl, C., Boulesteix, A.-L., Kneib, T., Augustin, T., & Zeileis, A. (2008). Conditional variable importance for random forests. *BMC Bioinformatics*, 9, 307.
 
 ## Contact
 

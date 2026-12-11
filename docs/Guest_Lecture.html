@@ -35,7 +35,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-4b7f09a57da2bf712caa9d0e224649b4.css">
+  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-0f13a6213a8b4d1f836d7951dcfbb326.css">
   <link href="site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -127,14 +127,6 @@
       margin-right: 0; 
     }
   </style>
-  <style>
-    .custom-small table {
-      font-size: .8em
-    }
-    .custom-tiny table {
-      font-size: .6em
-    }
-  </style>
   <script src="custom.js" type="application/javascript"></script>
   <script src="ml-apps.js"></script>
 </head>
@@ -160,17 +152,23 @@ Jafet Belmont
     </div>
 </div>
 
-  <p class="date">05 Dec, 2026</p>
+  <p class="date">10 Dec, 2026</p>
 </section>
-<section id="ilos-for-the-session" class="slide level2">
-<h2>ILOs for the session</h2>
+<section id="ilos-for-the-course" class="slide level2">
+<h2>ILOs for the course</h2>
 <p>By the end of this session you will be able to:</p>
 <ul>
 <li><p><strong>Understand</strong> the importance and relevance of Machine Learning based species distribution modelling.</p></li>
 <li><p><strong>Describe</strong> how logistic regression models species-environment relationships</p></li>
 <li><p><strong>Understand</strong> how regularization prevents overfitting in species distribution models</p></li>
+<li><p><strong>Explain</strong> how random forests can be used to investigate species-environment relationships</p></li>
 <li><p><strong>Conduct</strong> model validation and assess model predictive performance</p></li>
 </ul>
+</section>
+<section>
+<section id="lecture-1" class="title-slide slide level1 banner-slide center" data-background-image="images/banner.svg" data-background-size="cover">
+<h1>Lecture 1</h1>
+<p>Species distribution data and logistic regression</p>
 </section>
 <section id="monitoring-species-distributions" class="slide level2" data-background-image="city_plan.gif" data-background-size="100%">
 <h2>Monitoring species distributions</h2>
@@ -239,7 +237,7 @@ Jafet Belmont
 </div>
 <p><em>ML algorithms thrive on large, complex data</em></p>
 </div></div>
-</section>
+</section></section>
 <section>
 <section id="case-study" class="title-slide slide level1 center" data-background-image="e_viri.jpg">
 <h1>Case Study</h1>
@@ -267,7 +265,7 @@ Jafet Belmont
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-1-1.png" width="576"></p>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-1-1.png" width="576"></p>
 <figcaption>Small red-eyed damselfly distribution data from the BDS.</figcaption>
 </figure>
 </div>
@@ -283,10 +281,11 @@ Jafet Belmont
 <li><p>Predict the potential future distribution of <em>Erythromma viridulum</em> under a climate change scenario (using CMIP6 future climate projections)</p></li>
 </ul>
 <p><strong>The models</strong></p>
-<p>Today we will focus on two commonly used ML-based approaches:</p>
+<p>Today we will focus on three commonly used ML-based approaches:</p>
 <ol type="1">
 <li><p>Logistic Regression</p></li>
 <li><p>Regularization techniques</p></li>
+<li><p>Random forests</p></li>
 </ol>
 </section>
 <section id="data-preparation" class="slide level2 smaller" data-auto-animate="true">
@@ -375,7 +374,7 @@ Jafet Belmont
 </div></div>
 </section></section>
 <section>
-<section id="logistic-regression" class="title-slide slide level1 center">
+<section id="logistic-regression" class="title-slide slide level1 banner-slide center" data-background-image="images/banner.svg" data-background-size="cover">
 <h1>Logistic Regression</h1>
 
 </section>
@@ -388,18 +387,16 @@ Jafet Belmont
 </ul>
 <p>Suppose a random variable <span class="math inline">\(y_i\)</span> to describe the species presence /absence of a species at a collection of <span class="math inline">\(n\)</span> discrete sites.</p>
 <p>In this case,</p>
-<p><span class="math display">\[
-\begin{aligned}
+<p><span class="math display">\[\begin{aligned}
 y_i &amp;\sim \mathrm{Bin}(1,p_i) ~ \text{for } i = 1,\ldots,n\\
 g(p_i) &amp;= \log \left(\frac{p_i}{1 - p_i} \right)
-\end{aligned}
-\]</span></p>
+\end{aligned}\]</span></p>
 <p>which is also referred to as the <strong>log-odds</strong> (since <span class="math inline">\(p_i ~ / ~ 1-p_i\)</span> is an odds ratio).</p>
 <p><span class="math display">\[p_i = \frac{\exp\left(\mathbf{x}_i^\top \boldsymbol{\beta}\right)}{1 + \exp\left(\mathbf{x}_i^\top \boldsymbol{\beta}\right)} ~~~ \in [0, 1].\]</span></p>
 </section>
 <section id="parameter-estimation" class="slide level2">
 <h2>Parameter estimation</h2>
-<div style="height: 50px;">
+<div style="height: 30px;">
 
 </div>
 <p>Some possible questions of interest can be</p>
@@ -419,12 +416,10 @@ g(p_i) &amp;= \log \left(\frac{p_i}{1 - p_i} \right)
 
 </div>
 <p>In a traditional regression modelling setting the goal is to minimise the mean squared error (MSE):</p>
-<p><span class="math display">\[
-\begin{aligned}
+<p><span class="math display">\[\begin{aligned}
 \text{MSE}(\hat{y}) &amp;= \frac{1}{n} \sum_{i=1}^n(y_i - \hat{y}_i)^2\\
 &amp;= \frac{1}{n} \sum_{i=1}^n(y_i - x_i^T\beta)^2
-\end{aligned}
-\]</span></p>
+\end{aligned}\]</span></p>
 <p>In order to make a prediction <span class="math inline">\(\hat{y}_i\)</span> we first need to make an estimation <span class="math inline">\(\hat{\beta}\)</span> . So, the <strong>prediction</strong> problem translates to an <strong>estimation</strong> problem.</p>
 </section>
 <section id="cost-function" class="slide level2 smaller">
@@ -435,16 +430,12 @@ g(p_i) &amp;= \log \left(\frac{p_i}{1 - p_i} \right)
 <ul>
 <li>In order to solve the estimation problem we need to find a value for that minimises the <strong>Cost function</strong></li>
 </ul>
-<p><span class="math display">\[
-C(\beta) = ||Y-X\pmb{\beta}||^2 = \dfrac{1}{n} \sum_{i=1}^n(y_i - x_i^T\beta)^2
-\]</span></p>
+<p><span class="math display">\[C(\beta) = ||Y-X\pmb{\beta}||^2 = \dfrac{1}{n} \sum_{i=1}^n(y_i - x_i^T\beta)^2\]</span></p>
 <p>This is equivalent to saying that <span class="math inline">\(\hat{\beta} = \text{argmin}_\beta C(\beta)\)</span>.</p>
 <ul>
 <li>In general, the cost function <span class="math inline">\(C(\beta)\)</span> can be written as:</li>
 </ul>
-<p><span class="math display">\[
-C(\beta) = \dfrac{1}{n} \sum_{i=1}^n\left(y_i - h_\beta(\mathbf{x}_i)\right)^2
-\]</span></p>
+<p><span class="math display">\[C(\beta) = \dfrac{1}{n} \sum_{i=1}^n\left(y_i - h_\beta(\mathbf{x}_i)\right)^2\]</span></p>
 <p>where <span class="math inline">\(h_\beta(\mathbf{x})\)</span> is known as the the <strong>proposal function</strong> used for making a prediction.</p>
 </section>
 <section id="optimizer" class="slide level2 smaller">
@@ -480,9 +471,7 @@ C(\beta) = \dfrac{1}{n} \sum_{i=1}^n\left(y_i - h_\beta(\mathbf{x}_i)\right)^2
 <section id="cost-function---logistic-regression" class="slide level2 smaller" data-auto-animate="true">
 <h2 data-id="quarto-animate-title">Cost function - logistic regression</h2>
 <p>For binary classification problems an appropriate loss function is given by the log-loss:</p>
-<p><span class="math display">\[
-C(\boldsymbol{\beta}) = -\sum_{i=1}^n \left[y_i \log(h_\beta(\mathbf{x}_i)) + (1-y_i)) \log(1-h_\beta(\mathbf{x}_i)\right]
-\]</span></p>
+<p><span class="math display">\[C(\boldsymbol{\beta}) = -\sum_{i=1}^n \left[y_i \log(h_\beta(\mathbf{x}_i)) + (1-y_i) \log(1-h_\beta(\mathbf{x}_i))\right]\]</span></p>
 <div class="columns">
 <div class="column" style="width:40%;">
 <ul>
@@ -497,9 +486,7 @@ C(\boldsymbol{\beta}) = -\sum_{i=1}^n \left[y_i \log(h_\beta(\mathbf{x}_i)) + (1
 <section id="cost-function---logistic-regression-1" class="slide level2 smaller" data-auto-animate="true">
 <h2 data-id="quarto-animate-title">Cost function - logistic regression</h2>
 <p>For binary classification problems an appropriate loss function is given by the log-loss:</p>
-<p><span class="math display">\[
-C(\boldsymbol{\beta}) = -\sum_{i=1}^n \left[y_i \log(h_\beta(\mathbf{x}_i)) + (1-y_i)) \log(1-h_\beta(\mathbf{x}_i)\right]
-\]</span></p>
+<p><span class="math display">\[C(\boldsymbol{\beta}) = -\sum_{i=1}^n \left[y_i \log(h_\beta(\mathbf{x}_i)) + (1-y_i)) \log(1-h_\beta(\mathbf{x}_i)\right]\]</span></p>
 <div class="columns">
 <div class="column" style="width:40%;">
 <ul>
@@ -515,10 +502,19 @@ C(\boldsymbol{\beta}) = -\sum_{i=1}^n \left[y_i \log(h_\beta(\mathbf{x}_i)) + (1
 </ul>
 </div><div class="column" style="width:60%;">
 <div class="cell" data-layout-align="center">
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'patchwork'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:terra':
+
+    area</code></pre>
+</div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center" width="672"></p>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center" width="672"></p>
 </figure>
 </div>
 </div>
@@ -543,8 +539,8 @@ C(\boldsymbol{\beta}) = -\sum_{i=1}^n \left[y_i \log(h_\beta(\mathbf{x}_i)) + (1
 <div class="custom-tiny">
 <table class="caption-top">
 <colgroup>
-<col style="width: 32%">
-<col style="width: 67%">
+<col style="width: 34%">
+<col style="width: 65%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -637,12 +633,10 @@ C(\boldsymbol{\beta}) = -\sum_{i=1}^n \left[y_i \log(h_\beta(\mathbf{x}_i)) + (1
 <section id="model-training---variable-selection-1" class="slide level2 smaller">
 <h2>Model training - variable selection</h2>
 <p>Suppose the full (saturated) model</p>
-<p><span class="math display">\[
-\begin{aligned}
+<p><span class="math display">\[\begin{aligned}
 y_i &amp;\sim \text{Bernoulli}(p_i)\\
 \text{logit}(p_i) &amp;= \beta_0 + \sum_{j=1}^{19} \beta_j\times \text{bioclim}_j
-\end{aligned}
-\]</span></p>
+\end{aligned}\]</span></p>
 <p>When the number of potential explanatory variables is large the problem of selecting which variables to include in the final model becomes more difficult.</p>
 <div class="fragment fade-in">
 <p>The selection of a final regression model always involves a compromise:</p>
@@ -658,9 +652,7 @@ y_i &amp;\sim \text{Bernoulli}(p_i)\\
 <section id="model-training---variable-selection-2" class="slide level2 smaller">
 <h2>Model training - variable selection</h2>
 <p>Akaike’s Information Criteria (AIC) is a value based on the maximum likelihood function of the parameters in the fitted model penalised by the number of parameters in the model</p>
-<p><span class="math display">\[
-AIC = -2 \log L(\beta|y)+2p
-\]</span></p>
+<p><span class="math display">\[AIC = -2 \log L(\beta|y)+2p\]</span></p>
 <ul>
 <li class="fragment"><p><span class="math inline">\(-2 \log L(\beta|y)\)</span>: Is the deviance which measures how poorly the model fits the data. A higher deviance means a worse fit.</p></li>
 <li class="fragment"><p><span class="math inline">\(p\)</span>: The number of estimated parameters in the model.</p></li>
@@ -677,12 +669,12 @@ AIC = -2 \log L(\beta|y)+2p
 <li><p>Based on <span class="math inline">\(AIC\)</span> criteria, our final model consider the following effects:</p></li>
 </ul>
 
-<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" width="384"></section>
+<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" width="384"></section>
 <section id="model-training---model-checks" class="slide level2 smaller" data-auto-animate="true">
 <h2 data-id="quarto-animate-title">Model training - model checks</h2>
 <p>As with any model we fit , we need to check whether our modelling assumptions are met.</p>
 
-<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
+<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
 <li><strong>Predictive checks</strong>: Compares the observed data (in this case the number of observed presence and absence records) against the predicted number of presence and absence using simulated data. We can look for systematic discrepancies between real and simulated data to assess the goodness of fit</li>
 </ul>
 </section>
@@ -690,7 +682,7 @@ AIC = -2 \log L(\beta|y)+2p
 <h2 data-id="quarto-animate-title">Model training - model checks</h2>
 <p>As with any model we fit , we need to check whether our modelling assumptions are met.</p>
 
-<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
+<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
 <li><strong>Binned residuals</strong>: Bin the observations based on their fitted values, and average the residual value in each bin. The plots shows the average residual values versus the average fitted value for each bin. If the model were true, one would expect about <span class="math inline">\(\approx\)</span> 95% of the residuals to fall inside the error bounds.</li>
 </ul>
 </section>
@@ -698,7 +690,7 @@ AIC = -2 \log L(\beta|y)+2p
 <h2 data-id="quarto-animate-title">Model training - model checks</h2>
 <p>As with any model we fit , we need to check whether our modelling assumptions are met.</p>
 
-<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
+<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
 <li><strong>Influential observations</strong>: This plot is used to identify influential observations. If any points in this plot fall outside of Cook’s distance (the dashed lines) then it is considered an influential observation.</li>
 </ul>
 </section>
@@ -706,7 +698,7 @@ AIC = -2 \log L(\beta|y)+2p
 <h2 data-id="quarto-animate-title">Model training - model checks</h2>
 <p>As with any model we fit , we need to check whether our modelling assumptions are met.</p>
 
-<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-9-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
+<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-9-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
 <li><strong>Uniformity of residuals</strong>: Since our response is not normally distributed, residuals are not expected to be normally distributed either. Thus, we can use QQ plots to check the uniformity of residuals, i.e.&nbsp;the extent to which the observed values deviate from the model expectations using simulated residuals instead of the usual Pearson residuals</li>
 </ul>
 </section>
@@ -714,7 +706,7 @@ AIC = -2 \log L(\beta|y)+2p
 <h2 data-id="quarto-animate-title">Model training - model checks</h2>
 <p>As with any model we fit , we need to check whether our modelling assumptions are met.</p>
 
-<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
+<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
 <li><strong>Collinearity</strong>: Detect collinearity between our covariates using the VIF. Typically a <span class="math inline">\(VIF \geq 10\)</span> suggest high collinearity which leads to inflated parameter uncertainty.</li>
 </ul>
 </section>
@@ -722,7 +714,7 @@ AIC = -2 \log L(\beta|y)+2p
 <h2>Model Validation - Predictive performance</h2>
 <p>Is not surprising that collinearity would be an issues for interpretability:</p>
 
-<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><p>But what about predictive performance? How well our model predicts new observations?</p>
+<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><p>But what about predictive performance? How well our model predicts new observations?</p>
 </section>
 <section id="model-validation---predictive-performance-1" class="slide level2 smaller">
 <h2>Model Validation - Predictive performance</h2>
@@ -781,21 +773,41 @@ AIC = -2 \log L(\beta|y)+2p
 <h2>Predictive performance metrics</h2>
 <p>We can use these predicted classes to compute different predictive performance/evaluation metrics</p>
 <div class="columns">
-<div class="column" style="width:40%;">
+<div class="column" style="width:45%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="images/tikz__pictures-1.png" class="quarto-figure quarto-figure-center" width="462"></p>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-14-1.png" class="quarto-figure quarto-figure-center" width="537"></p>
 </figure>
 </div>
-</div><div class="column" style="width:60%;">
+</div>
+</div>
+</div><div class="column" style="width:55%;">
 <ul>
-<li><p>The <em>correct classification rate</em> (CCR) or <em>accuracy</em> describes the overall proportion of records (presence or abscence) that were classified correctly.</p></li>
-<li><p>The <em>true positive rate</em> (TPR) or <em>sensitivity</em> (a.k.a. recall), denotes the proportion of actual presence instructors that are correctly classified as present by the model.</p></li>
-<li><p>The <em>true negative rate</em> (TNR) or <em>specificity</em>, denotes the proportion of actual absence that have been classified correctly as asbent by the model.</p></li>
-<li><p>The model’s <em>precision</em> or <em>positive predictive value</em> (PPV) represents the proportion of predicted prescence records that were actually present</p></li>
-<li><p>The model’s <em>negative predictive value</em> (NPV) represents the proportion of predicted absence records.</p></li>
+<li><p>The <em>correct classification rate</em> (CCR) or <em>accuracy</em> is the overall proportion of records (presences and absences) that were classified correctly.</p></li>
+<li><p>The <em>true positive rate</em> (TPR) or <em>sensitivity</em> (a.k.a. recall) is the proportion of actual presences that the model classifies as presences.</p></li>
+<li><p>The <em>true negative rate</em> (TNR) or <em>specificity</em> is the proportion of actual absences that the model classifies as absences.</p></li>
+<li><p>The model’s <em>precision</em> or <em>positive predictive value</em> (PPV) is the proportion of predicted presences that were actually presences.</p></li>
+<li><p>The model’s <em>negative predictive value</em> (NPV) is the proportion of predicted absences that were actually absences.</p></li>
 </ul>
 </div></div>
+<aside class="notes">
+<ul>
+<li>Green cells: correct predictions; orange cells: errors. n = TP + FP + FN + TN is the number of records.</li>
+<li>TPR and TNR are read down the columns (out of what was really there); PPV and NPV along the rows (out of what the model predicted).</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="roc-curve" class="slide level2 smaller">
 <h2>ROC Curve</h2>
@@ -809,7 +821,7 @@ AIC = -2 \log L(\beta|y)+2p
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-14-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-15-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
 </figure>
 </div>
 </div>
@@ -823,11 +835,16 @@ AIC = -2 \log L(\beta|y)+2p
 <li><p><span class="math inline">\(AUC \leq 0.5\)</span>: Worse than random guessing, meaning the model is consistently misclassifying.</p></li>
 </ul>
 </div></div>
+</section>
+<section id="practical-1" class="slide level2 center">
+<h2>Practical 1</h2>
+<p><strong>Your turn:</strong> data preparation, exploratory analysis and logistic regression.</p>
+<p><a href="./practical.html#practical-1" class="practical-btn" target="_blank">Open Practical 1 →</a></p>
 </section></section>
 <section>
-<section id="regularised-regression" class="title-slide slide level1 center">
-<h1>Regularised regression</h1>
-
+<section id="lecture-2" class="title-slide slide level1 banner-slide center" data-background-image="images/banner.svg" data-background-size="cover">
+<h1>Lecture 2</h1>
+<p>Regularised regression</p>
 </section>
 <section id="reminder-on-linear-regression-models" class="slide level2 smaller">
 <h2>Reminder on linear regression models</h2>
@@ -1328,7 +1345,7 @@ AIC = -2 \log L(\beta|y)+2p
       }</style></aside>
 </section></section>
 <section>
-<section id="lasso-or-ridge-regression" class="title-slide slide level1 center">
+<section id="lasso-or-ridge-regression" class="title-slide slide level1 banner-slide center" data-background-image="images/banner.svg" data-background-size="cover">
 <h1>LASSO or Ridge Regression?</h1>
 
 </section>
@@ -2329,7 +2346,7 @@ AIC = -2 \log L(\beta|y)+2p
       }</style></aside>
 </section></section>
 <section>
-<section id="results---model-training-and-validation" class="title-slide slide level1 center">
+<section id="results---model-training-and-validation" class="title-slide slide level1 banner-slide center" data-background-image="images/banner.svg" data-background-size="cover">
 <h1>Results - model training and validation</h1>
 
 </section>
@@ -2348,7 +2365,7 @@ AIC = -2 \log L(\beta|y)+2p
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-16-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-17-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
 </figure>
 </div>
 </div>
@@ -2358,7 +2375,7 @@ AIC = -2 \log L(\beta|y)+2p
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-17-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-18-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
 </figure>
 </div>
 </div>
@@ -2396,7 +2413,7 @@ AIC = -2 \log L(\beta|y)+2p
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-19-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-20-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
 </figure>
 </div>
 </div>
@@ -2406,7 +2423,7 @@ AIC = -2 \log L(\beta|y)+2p
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-20-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-21-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
 </figure>
 </div>
 </div>
@@ -2416,12 +2433,10 @@ AIC = -2 \log L(\beta|y)+2p
 <section id="elastic-nets---damselfly-case-study" class="slide level2 smaller">
 <h2>Elastic nets - Damselfly case study</h2>
 <p>We can generalise the <strong>elastic net</strong> to our logistic regression model:</p>
-<p><span class="math display">\[
-\begin{aligned}
+<p><span class="math display">\[\begin{aligned}
 y_i \sim \mathrm{Binomial}(1,p_i)\\
 \mathrm{logit}(p_i) = \beta_0 + \beta_1 \text{bioclim}_{1i}+ \ldots
-\end{aligned}
-\]</span></p>
+\end{aligned}\]</span></p>
 <p>By adding the penalty term to the log-loss cost function:</p>
 <p><span class="math display">\[C_E(\beta)   = \text{log-loss}+ \color{tomato}{\lambda\left((1-\alpha)\sum_{j=1}^{p}\beta_j^2 + \alpha\sum_{j=1}^{p}|\beta_j|\right)}\]</span></p>
 <div class="columns">
@@ -2446,23 +2461,1098 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 </ul>
 </div></div>
 </section>
-<section id="model-validation-test" class="slide level2 smaller">
-<h2>Model validation &amp; test</h2>
-<div class="columns">
-<div class="column" style="width:40%;">
+<section id="model-validation" class="slide level2 smaller">
+<h2>Model validation</h2>
 <p>We can compare each of the fitted model predictive performance on the <strong>validation data</strong> set</p>
-<div class="cell" data-layout-align="center">
+
+<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-22-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"></section>
+<section id="practical-2" class="slide level2 center">
+<h2>Practical 2</h2>
+<p><strong>Your turn:</strong> regularised regression and model comparison on the validation set.</p>
+<p><a href="./practical.html#practical-2" class="practical-btn" target="_blank">Open Practical 2 →</a></p>
+</section></section>
+<section>
+<section id="lecture-3" class="title-slide slide level1 banner-slide center" data-background-image="images/banner.svg" data-background-size="cover">
+<h1>Lecture 3</h1>
+<p>Classification trees and random forests</p>
+</section>
+<section id="beyond-linear-predictors" class="slide level2 smaller">
+<h2>Beyond linear predictors</h2>
+<div style="height: 30px;">
+
+</div>
+<ul>
+<li><p>Logistic, ridge, LASSO and elastic-net models are all <strong>linear on the logit scale</strong>: we choose the shape of every response in advance.</p></li>
+<li><p>Species often respond <strong>non-linearly</strong>: thresholds, optima along gradients, interactions between climate variables.</p></li>
+</ul>
+<ul>
+<li class="fragment"><strong>Tree-based methods</strong> learn these shapes from the data:
+<ul>
+<li class="fragment">no need to specify transformations or interactions</li>
+<li class="fragment">unaffected by monotone transformations of the predictors (no scaling needed)</li>
+<li class="fragment">predictions are robust to collinearity</li>
+</ul></li>
+<li class="fragment">But a single tree is unstable… <strong>random forests</strong> average many of them.</li>
+</ul>
+</section>
+<section id="anatomy-of-a-classification-tree" class="slide level2 smaller">
+<h2>Anatomy of a classification tree</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div class="r-stack">
+<div class="fragment fade-out" data-fragment-index="1">
+<div class="cell">
 <div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
+<div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-21-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-24-1.png" width="595"></p>
 </figure>
 </div>
 </div>
 </div>
-</div><div class="column" style="width:60%;">
-<p>The predictive performance of the best model can be then assessed on the <strong>test data</strong> set:</p>
-<div style="height: 50px;">
+</div>
+<div class="fragment fade-in-then-out" data-fragment-index="1">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-25-1.png" width="595"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment fade-in-then-out" data-fragment-index="2">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-26-1.png" width="595"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment fade-in-then-out" data-fragment-index="3">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-27-1.png" width="595"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment fade-in-then-out" data-fragment-index="4">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-28-1.png" width="595"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment fade-in" data-fragment-index="5">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-29-1.png" width="595"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment split-question" data-fragment-index="6">
+<p>How do we decide which predictor and cut-point to use at each split?</p>
+</div>
+</div><div class="column tree-terms" style="width:42%;">
+<ul>
+<li><strong>Root node</strong>: all 1114 training sites (76% presences). Boxes show the majority class, P(presence) and % of sites</li>
+</ul>
+<div class="fragment" data-fragment-index="1">
+<ul>
+<li><strong>Internal (decision) node</strong>: a yes/no question on one predictor, e.g.&nbsp;<em>BIO5 &lt; 19.7?</em> (max temp. warmest month, °C)</li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="2">
+<ul>
+<li><strong>Branches</strong>: <em>yes</em> to the left, <em>no</em> to the right</li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="3">
+<ul>
+<li><strong>Leaf (terminal) node</strong>: no further splits; predicts P(presence) = proportion of presences in the leaf (class = majority)</li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="4">
+<ul>
+<li><strong>Depth</strong>: number of splits from the root (here: 3)</li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="5">
+<ul>
+<li><strong>Prediction</strong>: drop a new site down the tree: BIO5 ≥ 19.7, then BIO12 &lt; 912, then BIO1 ≥ 9.15 gives P(presence) = 0.85</li>
+</ul>
+</div>
+</div></div>
+
+<aside class="notes">
+<ul>
+<li>Built up step by step: root, first split, branches, leaves, depth, a prediction path, then the question that leads into how splits are chosen.</li>
+<li>Read the tree as rules: sites where the warmest month never gets above about 19-20 °C are mostly absences.</li>
+<li>The same variable can appear several times with different cut-points (BIO12 here).</li>
+<li>Thresholds are in the original units: trees do not care about scaling (any monotone transformation gives the same tree).</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<aside><div>
+<p>Find out more: James et al.&nbsp;(2013), ISLR ch.&nbsp;8.1 · De’ath &amp; Fabricius (2000) · Milborrow, <em>Plotting rpart trees with the rpart.plot package</em> (vignette)</p>
+</div></aside></section>
+<section id="growing-a-tree-recursive-binary-splitting" class="slide level2 smaller">
+<h2>Growing a tree: recursive binary splitting</h2>
+<div class="columns">
+<div class="column steps-col" style="width:45%;">
+<p>Trees are grown <strong>greedily, one split at a time</strong>. Toy example: 10 training sites (the <strong>root node</strong>).</p>
+<div class="fragment" data-fragment-index="1">
+<ol type="1">
+<li><p>At a node, consider every predictor <span class="math inline">\(X_j\)</span> and every cut-point <span class="math inline">\(s\)</span>:</p>
+<ul>
+<li>continuous (<span class="math inline">\(k\)</span> distinct values): sort them; the <span class="math inline">\(k-1\)</span> midpoints are the cut-points, <span class="math inline">\(\{X_j &lt; s\}\)</span> vs <span class="math inline">\(\{X_j \geq s\}\)</span></li>
+</ul>
+<div class="fragment" data-fragment-index="4">
+<ul>
+<li>categorical (<span class="math inline">\(L\)</span> levels): <span class="math inline">\(2^{L-1}-1\)</span> ways to split the levels into two groups</li>
+</ul>
+</div></li>
+</ol>
+</div>
+<div class="fragment" data-fragment-index="5">
+<ol start="2" type="1">
+<li>Each split gives a <em>yes</em> and a <em>no</em> child: measure how mixed (<strong>impure</strong>) each child is</li>
+</ol>
+</div>
+<div class="fragment" data-fragment-index="6">
+<ol start="3" type="1">
+<li>Keep the split with the largest <strong>decrease in impurity</strong>, <span class="math inline">\(\Delta\)</span></li>
+<li>Repeat within each child (<strong>recursive partitioning</strong>) until a stopping rule is met; pure children (here <em>urban</em> / <em>not urban</em>) are not split again</li>
+</ol>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="r-stack stack-top">
+<div class="fragment fade-out" data-fragment-index="1">
+<div class="toy-data">
+<style>
+.reveal .toy-data table{border-collapse:collapse;margin:0 auto;font-family:"Helvetica Neue",Arial,sans-serif;font-size:17px;}
+.reveal .toy-data caption{caption-side:top;font-size:16px;color:#444;padding:0 0 6px 0;text-align:left;}
+.reveal .toy-data th{color:#003865;font-weight:700;border-bottom:2px solid #003865;padding:3px 14px;text-align:center;}
+.reveal .toy-data td{padding:2px 14px;text-align:center;border-bottom:1px solid #e3e3e3;}
+.reveal .toy-data .pa{display:inline-block;width:24px;line-height:24px;color:#fff;font-weight:700;}
+.reveal .r-stack.stack-top > *{margin-top:0;margin-bottom:auto;}
+.reveal .steps-col{font-size:0.88em;}
+</style>
+
+<table class="caption-top">
+<caption>Training data (the root node): 10 survey sites, 7 presences (P) and 3 absences (A)</caption>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Site</th>
+<th data-quarto-table-cell-role="th">Temp (°C)</th>
+<th data-quarto-table-cell-role="th">Wetland</th>
+<th data-quarto-table-cell-role="th">Land cover</th>
+<th data-quarto-table-cell-role="th">Presence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>8.8</td>
+<td>yes</td>
+<td>woodland</td>
+<td><span class="pa" style="background:#74c476">P</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>6.2</td>
+<td>yes</td>
+<td>urban</td>
+<td><span class="pa" style="background:#6baed6">A</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>10.5</td>
+<td>yes</td>
+<td>grassland</td>
+<td><span class="pa" style="background:#74c476">P</span></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>7.7</td>
+<td>no</td>
+<td>urban</td>
+<td><span class="pa" style="background:#6baed6">A</span></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>11.2</td>
+<td>yes</td>
+<td>grassland</td>
+<td><span class="pa" style="background:#74c476">P</span></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>6.9</td>
+<td>no</td>
+<td>urban</td>
+<td><span class="pa" style="background:#6baed6">A</span></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>9.9</td>
+<td>yes</td>
+<td>grassland</td>
+<td><span class="pa" style="background:#74c476">P</span></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>8.3</td>
+<td>no</td>
+<td>woodland</td>
+<td><span class="pa" style="background:#74c476">P</span></td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>7.3</td>
+<td>no</td>
+<td>woodland</td>
+<td><span class="pa" style="background:#74c476">P</span></td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>9.4</td>
+<td>yes</td>
+<td>woodland</td>
+<td><span class="pa" style="background:#74c476">P</span></td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<div class="fragment fade-in" data-fragment-index="1">
+<div class="fragment fade-out" data-fragment-index="5">
+<div class="temp-anim">
+<style>
+.temp-anim svg{width:100%;height:auto;display:block;font-family:"Helvetica Neue",Arial,sans-serif;}
+.temp-anim .tile{transform:translate(calc(var(--ux)*1px),74px);transition:transform 1.4s ease-in-out;}
+.temp-anim .ta-m1.visible~svg .tile{transform:translate(calc(var(--sx)*1px),74px);}
+.temp-anim .axis,.temp-anim .cuts,.temp-anim .cap1,.temp-anim .cap2{opacity:0;transition:opacity .6s;}
+.temp-anim .cap0{transition:opacity .6s;}
+.temp-anim .ta-m1.visible~svg .axis,.temp-anim .ta-m1.visible~svg .cap1{opacity:1;}
+.temp-anim .ta-m1.visible~svg .cap0{opacity:0;}
+.temp-anim .ta-m2.visible~svg .cuts,.temp-anim .ta-m2.visible~svg .cap2{opacity:1;}
+.temp-anim .ta-m2.visible~svg .cap1{opacity:0;}
+</style>
+<span class="fragment ta-m1" data-fragment-index="2"></span>
+<span class="fragment ta-m2" data-fragment-index="3"></span>
+<svg viewbox="0 0 600 180" role="img" aria-label="Temperature values sorted and candidate cut-points">
+<text x="0" y="20" font-size="18" font-weight="700" fill="#003865">Temperature (continuous)</text>
+<g class="axis"><line x1="40.0" x2="580.0" y1="100" y2="100" stroke="#666"></line><line x1="40.0" x2="40.0" y1="100" y2="105" stroke="#666"></line><text x="40.0" y="120" text-anchor="middle" font-size="13" fill="#555">6</text><line x1="138.2" x2="138.2" y1="100" y2="105" stroke="#666"></line><text x="138.2" y="120" text-anchor="middle" font-size="13" fill="#555">7</text><line x1="236.4" x2="236.4" y1="100" y2="105" stroke="#666"></line><text x="236.4" y="120" text-anchor="middle" font-size="13" fill="#555">8</text><line x1="334.5" x2="334.5" y1="100" y2="105" stroke="#666"></line><text x="334.5" y="120" text-anchor="middle" font-size="13" fill="#555">9</text><line x1="432.7" x2="432.7" y1="100" y2="105" stroke="#666"></line><text x="432.7" y="120" text-anchor="middle" font-size="13" fill="#555">10</text><line x1="530.9" x2="530.9" y1="100" y2="105" stroke="#666"></line><text x="530.9" y="120" text-anchor="middle" font-size="13" fill="#555">11</text></g>
+<g class="cuts"><line x1="94.0" x2="94.0" y1="46" y2="100" stroke="#999" stroke-dasharray="4 3"></line><line x1="148.0" x2="148.0" y1="46" y2="100" stroke="#999" stroke-dasharray="4 3"></line><line x1="187.3" x2="187.3" y1="46" y2="100" stroke="#999" stroke-dasharray="4 3"></line><line x1="290.4" x2="290.4" y1="46" y2="100" stroke="#999" stroke-dasharray="4 3"></line><line x1="344.4" x2="344.4" y1="46" y2="100" stroke="#999" stroke-dasharray="4 3"></line><line x1="398.4" x2="398.4" y1="46" y2="100" stroke="#999" stroke-dasharray="4 3"></line><line x1="452.4" x2="452.4" y1="46" y2="100" stroke="#999" stroke-dasharray="4 3"></line><line x1="516.2" x2="516.2" y1="46" y2="100" stroke="#999" stroke-dasharray="4 3"></line><line x1="236.4" x2="236.4" y1="46" y2="100" stroke="#e8892b" stroke-width="3"></line><text x="236.4" y="139" text-anchor="middle" font-size="15" font-weight="700" fill="#e8892b">s = 8.0</text></g>
+<g class="tile" style="--ux:115.6;--sx:59.6"><text x="0" y="-21" text-anchor="middle" font-size="14" fill="#333">6.2</text><rect x="-13" y="-13" width="26" height="26" fill="#6baed6"></rect><text x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">A</text></g>
+<g class="tile" style="--ux:337.8;--sx:128.4"><text x="0" y="-21" text-anchor="middle" font-size="14" fill="#333">6.9</text><rect x="-13" y="-13" width="26" height="26" fill="#6baed6"></rect><text x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">A</text></g>
+<g class="tile" style="--ux:504.4;--sx:167.6"><text x="0" y="-21" text-anchor="middle" font-size="14" fill="#333">7.3</text><rect x="-13" y="-13" width="26" height="26" fill="#74c476"></rect><text x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">P</text></g>
+<g class="tile" style="--ux:226.7;--sx:206.9"><text x="0" y="-21" text-anchor="middle" font-size="14" fill="#333">7.7</text><rect x="-13" y="-13" width="26" height="26" fill="#6baed6"></rect><text x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">A</text></g>
+<g class="tile" style="--ux:448.9;--sx:265.8"><text x="0" y="-21" text-anchor="middle" font-size="14" fill="#333">8.3</text><rect x="-13" y="-13" width="26" height="26" fill="#74c476"></rect><text x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">P</text></g>
+<g class="tile" style="--ux:60.0;--sx:314.9"><text x="0" y="-21" text-anchor="middle" font-size="14" fill="#333">8.8</text><rect x="-13" y="-13" width="26" height="26" fill="#74c476"></rect><text x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">P</text></g>
+<g class="tile" style="--ux:560.0;--sx:373.8"><text x="0" y="-21" text-anchor="middle" font-size="14" fill="#333">9.4</text><rect x="-13" y="-13" width="26" height="26" fill="#74c476"></rect><text x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">P</text></g>
+<g class="tile" style="--ux:393.3;--sx:422.9"><text x="0" y="-21" text-anchor="middle" font-size="14" fill="#333">9.9</text><rect x="-13" y="-13" width="26" height="26" fill="#74c476"></rect><text x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">P</text></g>
+<g class="tile" style="--ux:171.1;--sx:481.8"><text x="0" y="-21" text-anchor="middle" font-size="14" fill="#333">10.5</text><rect x="-13" y="-13" width="26" height="26" fill="#74c476"></rect><text x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">P</text></g>
+<g class="tile" style="--ux:282.2;--sx:550.5"><text x="0" y="-21" text-anchor="middle" font-size="14" fill="#333">11.2</text><rect x="-13" y="-13" width="26" height="26" fill="#74c476"></rect><text x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">P</text></g>
+<text class="cap0" x="0" y="170" font-size="14" fill="#444">10 sites in the order they were surveyed</text>
+<text class="cap1" x="0" y="170" font-size="14" fill="#444">sorted by temperature: 10 distinct values</text>
+<text class="cap2" x="0" y="170" font-size="14" fill="#444">9 cut-points (dashed), midway between neighbours: e.g. s = (7.7 + 8.3) / 2 = 8.0</text>
+</svg>
+</div>
+<div class="fragment" data-fragment-index="4">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-33-1.png" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment fade-in" data-fragment-index="5">
+<div class="cell">
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning in annotate("label", x = 18.3, y = -9.65, label =
+"perfect\nclassification", : Ignoring unknown parameters: `label.size`</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-34-1.png" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+
+<aside class="notes">
+<ul>
+<li>Start with the data: the root node holds all 10 training sites (7 presences, 3 absences); three candidate predictors.</li>
+<li>Click 1: the temperatures as tiles, in survey order. Click 2: they are sorted. Click 3: any cut-point between two neighbouring values gives the same split, so only the 9 midpoints are candidates.</li>
+<li>Click 4: wetland has one possible split; land cover has three (2^(3-1) - 1): one level against the other two.</li>
+<li>Click 5 (step 2): each candidate gives a yes and a no child. Land cover = urban separates absences from presences perfectly; the wetland “no” child is a 50/50 mix.</li>
+<li>Next two slides: how G is computed, and how the children’s impurities are combined into the decrease Δ.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<aside><div>
+<p>Find out more: Hastie et al.&nbsp;(2009), ESL §9.2 · Therneau &amp; Atkinson, <em>An introduction to recursive partitioning using the RPART routines</em> (vignette)</p>
+</div></aside></section>
+<section id="measuring-impurity-the-gini-index" class="slide level2 smaller">
+<h2>Measuring impurity: the Gini index</h2>
+<p>Examples from the previous slide, with <span class="math inline">\(\hat{p}\)</span> = proportion of presences in a node:</p>
+<p><span class="math display">\[G = 1 - \left[\hat{p}^2 + (1-\hat{p})^2\right] = 2\,\hat{p}\,(1-\hat{p})\]</span></p>
+
+<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-35-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"><ul>
+<li class="fragment"><span class="math inline">\(G = 0\)</span> for a <strong>pure</strong> node (all presences or all absences); <span class="math inline">\(G = 0.5\)</span> for the <strong>most mixed</strong> (50/50)</li>
+<li class="fragment"><span class="math inline">\(G\)</span> is the chance that two sites drawn at random from the node belong to different classes</li>
+</ul>
+<aside class="notes">
+<ul>
+<li>P = presence, A = absence. The three nodes come from the previous slide: the urban child (3 absences), the root node (7 of 10 presences) and the wetland “no” child (2 of 4).</li>
+<li>With K classes the general form is G = 1 - sum_k p_k^2; with presence/absence it reduces to 2p(1 - p).</li>
+<li>Why not the misclassification rate? It only changes when the majority class flips, so it misses splits that make nodes purer without changing their class.</li>
+<li>rpart can also use entropy (information gain); in practice it gives very similar trees.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="decrease-in-impurity-δ" class="slide level2 smaller">
+<h2>Decrease in impurity, Δ</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-36-1.png" class="quarto-figure quarto-figure-center" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="fragment custom-small" data-fragment-index="2">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Candidate splits of the root</th>
+<th style="text-align: right;"><span class="math inline">\(\Delta\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Temp &lt; 8.0 °C</td>
+<td style="text-align: right;">0.27</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wetland = yes</td>
+<td style="text-align: right;">0.05</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Land cover = urban</strong></td>
+<td style="text-align: right;"><strong>0.42</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Land cover wins: a perfect split removes <strong>all</strong> the impurity.</p>
+</div>
+</div><div class="column" style="width:45%;">
+<p>A split is good if its children are <strong>purer</strong> than the parent:</p>
+<p><span class="math display">\[\Delta = G_{\text{parent}} - \left(\frac{n_L}{n}\,G_L + \frac{n_R}{n}\,G_R\right)\]</span></p>
+<ul>
+<li><span class="math inline">\(G_{\text{parent}}\)</span>: impurity before the split</li>
+<li><span class="math inline">\(n_L\)</span>, <span class="math inline">\(n_R\)</span>: sites in the <em>yes</em> / <em>no</em> child (<span class="math inline">\(n = n_L + n_R\)</span>)</li>
+<li><span class="math inline">\(G_L\)</span>, <span class="math inline">\(G_R\)</span>: impurity of each child</li>
+<li><span class="math inline">\(n_L/n\)</span>, <span class="math inline">\(n_R/n\)</span>: weights (larger children count more)</li>
+</ul>
+<div class="fragment" data-fragment-index="1">
+<p><span class="math display">\[\Delta = 0.42 - (0.4 \times 0.375 + 0.6 \times 0) = 0.27\]</span></p>
+<p>The best split is the one with the <strong>largest</strong> <span class="math inline">\(\Delta\)</span>.</p>
+</div>
+</div></div>
+<aside class="notes">
+<ul>
+<li>The temperature split from the previous slides: 4 sites go left (1 presence, 3 absences) and 6 go right (all presences).</li>
+<li>The right child is pure (G = 0); the left child is still mixed (G = 0.375) but holds only 40% of the sites.</li>
+<li>After splitting, the weighted impurity of the children is 0.15, so the split removes 0.27 of the parent’s 0.42.</li>
+<li>Repeating the calculation for the other candidates: wetland barely helps (0.05); land cover = urban separates presences from absences perfectly, so it removes all 0.42 and wins.</li>
+<li>Next slide: the computer does this for every possible cut-point of every predictor.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="searching-for-the-best-split" class="slide level2 smaller">
+<h2>Searching for the best split</h2>
+<div class="split-app"></div>
+<aside class="notes">
+<ul>
+<li>Toy data, same niche as the tree app. Press the button: the line tries every cut-point of temperature, then every cut-point of precipitation.</li>
+<li>Each candidate splits the sites into a <em>yes</em> and a <em>no</em> child, each with its own proportion of presences (p) and Gini impurity; their weighted average is compared with the impurity of the parent.</li>
+<li>The curves beside the plot trace the decrease in impurity as the line moves; the red dot is the best so far. Both curves share the same scale, so the two predictors can be compared directly.</li>
+<li>The winner (Temp &lt; 7.5) becomes the first split, and the same search is repeated inside each side: recursive partitioning.</li>
+<li>Afterwards, switch predictor or drag the slider to discuss particular cut-points, e.g.&nbsp;an extreme cut-point leaves one tiny child and barely reduces the impurity.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="finding-the-best-split---damselfly-case-study" class="slide level2 smaller">
+<h2>Finding the best split - Damselfly case study</h2>
+<p>At the root, $G = $ 0.36. Every cut-point of every predictor is tried; here are the three best predictors:</p>
+
+<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-38-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"><ul>
+<li>The winner is <strong>BIO5 &lt; 19.7</strong> (<span class="math inline">\(\Delta\)</span> = 0.077), but BIO18 and BIO1 come very close (0.072 and 0.071).</li>
+<li>Correlated climate variables compete for the same split: a slightly different sample could choose a different variable, and everything below that split would change.</li>
+</ul>
+</section>
+<section id="classification-trees-in-action" class="slide level2 smaller">
+<h2>Classification trees in action</h2>
+<p>Toy example: a species with a climatic niche (suitable at intermediate temperature and rainfall).</p>
+<div class="tree-app" data-depth="2"></div>
+<aside class="notes">
+<ul>
+<li>Depth 1 to 3: every split can be read as a rule (“Temp &lt; 7.5”).</li>
+<li>Increase the depth: training accuracy keeps rising while test accuracy stops improving. Same over-fitting story as the polynomial example.</li>
+<li>Rectangles are a clumsy way to describe an oval niche, and deep trees start chasing noise.</li>
+<li>Trees also have high variance: a slightly different sample gives a different tree.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="how-big-should-a-tree-be" class="slide level2 smaller">
+<h2>How big should a tree be?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div style="height: 20px;">
+
+</div>
+<ul>
+<li><p>Fully grown trees don’t perform well against data not in the training set (<strong>over-fits</strong>)</p></li>
+<li><p><strong>Stop early</strong>: e.g.&nbsp;a minimum number of sites per leaf (<code>minsplit</code>) or terminal node (<code>minbucket</code>) or a maximum tree depth (<code>maxdepth</code>)</p></li>
+<li><p><strong>Or grow big, then prune</strong> with a <strong>complexity parameter</strong> (<code>cp</code>), which trades off the size of the tree against how well it separates presences from absences.</p>
+<ul>
+<li>Choose the <code>cp</code> (and so the tree size) that minimises the <strong>cross-validated</strong> error</li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-40-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Damselfly: the CV error is lowest with just 3 leaves (orange); a single tree extracts little from these data.</p>
+</div></div>
+
+<aside class="notes">
+<ul>
+<li>Stopping rules in rpart.control(): minsplit (smallest node that may be split, default 20), minbucket (smallest leaf, default 7), maxdepth, and cp (a split must improve the fit by at least cp, default 0.01).</li>
+<li>Cost-complexity pruning: grow a large tree, then keep the subtree T minimising R(T) + alpha |T| (training error plus a penalty per leaf); alpha (cp in rpart) is chosen by 10-fold cross-validation: the minimum, or the smallest tree within one standard error of it.</li>
+<li>In R: printcp(), plotcp() and prune(fit, cp = …).</li>
+<li>The y-axis is rpart’s xerror, relative to the error of the root (predicting “presence” everywhere).</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<aside><div>
+<p>Find out more: James et al.&nbsp;(2013), ISLR §8.1.1 (cost-complexity pruning) · Therneau &amp; Atkinson, rpart vignette §4</p>
+</div></aside></section>
+<section id="single-trees-strengths-and-weaknesses" class="slide level2 smaller">
+<h2>Single trees: strengths and weaknesses</h2>
+<div style="height: 20px;">
+
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Strengths</strong></p>
+<ul>
+<li class="fragment">Easy to explain and to draw</li>
+<li class="fragment">Non-linear responses and interactions learned automatically</li>
+<li class="fragment">No scaling needed; categorical predictors without dummies</li>
+<li class="fragment">Missing values handled with <em>surrogate splits</em></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="fragment">
+<p><strong>Weaknesses</strong></p>
+<ul>
+<li class="fragment">Step functions approximate smooth responses poorly</li>
+<li class="fragment">Usually less accurate than other methods</li>
+<li class="fragment"><strong>Unstable (high variance)</strong>: a small change in the training data can change the whole tree. Remember that BIO5, BIO18 and BIO1 were almost tied for the first split.</li>
+</ul>
+</div>
+</div></div>
+<aside class="notes">
+<ul>
+<li>The near-tie at the root is the key: if a slightly different sample tips the balance, the first split changes, and so does everything below it.</li>
+<li>Next slide: what “a slightly different sample” means in practice (the bootstrap).</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="different-training-data-different-trees" class="slide level2 smaller">
+<h2>Different training data, different trees</h2>
+<p>Split our 1114 training sites at random into two halves, <strong>as if we had run two separate surveys</strong>, and grow a tree on each with the same recipe:</p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-42-1.png" class="quarto-figure quarto-figure-center" width="499"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column fragment" data-fragment-index="1" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-43-1.png" class="quarto-figure quarto-figure-center" width="499"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="fragment" data-fragment-index="2">
+<p>Different first splits (BIO18 vs BIO5), and everything below them changes too. A single tree is <strong>unstable (high variance)</strong>: it depends heavily on which sites happened to be selected on the training set.</p>
+</div>
+<div class="fragment" data-fragment-index="3">
+<p><strong>The idea</strong>💡 Average many trees to decrease the variance, but we only have one training set!</p>
+</div>
+<aside class="notes">
+<ul>
+<li>Same species, same recipe, two random halves of the same training data: only the sites differ.</li>
+<li>The root splits are the near-tie from “Finding the best split”: whichever variable wins depends on the sample. We tried eight random halvings and the two roots differed in five of them; this is one of those (seed 2).</li>
+<li>Averaging many such trees would smooth this out, but we only have one training set. Next slide: how to make more from the one we have.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="bootstrap-many-training-sets-from-one" class="slide level2 smaller">
+<h2>Bootstrap: many training sets from one</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-45-1.png" class="quarto-figure quarto-figure-center" width="614"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:42%;">
+<p><strong>Bootstrap sample</strong>: draw <em>n</em> sites at random <strong>with replacement</strong>.</p>
+<ul>
+<li>Some sites are drawn twice or more (orange)</li>
+<li>About 37% are never drawn: the <strong>out-of-bag</strong> sites</li>
+</ul>
+</div></div>
+<div class="fragment">
+<p>Same recipe on two bootstrap samples of our 1114 sites: different first splits (BIO5 vs BIO18).</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-46-1.png" class="quarto-figure quarto-figure-center" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<ul>
+<li>Toy illustration first: each bootstrap sample has the same size as the training data, but because we sample with replacement some sites appear twice or three times and others are missing.</li>
+<li>The probability that a given site is never drawn is (1 - 1/n)^n, about 0.37 for large n: these out-of-bag sites will later give the OOB error for free.</li>
+<li>Then the real data: same recipe, same 1114 sites, two bootstrap samples. The first split flips between two almost equally good variables, and the rest of the tree follows.</li>
+<li>Bagging turns this weakness into a strength: grow many such trees and average them.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="bagging" class="slide level2 smaller">
+<h2>Bagging</h2>
+<div style="height: 20px;">
+
+</div>
+<div class="columns">
+<div class="column" style="width:42%;">
+<p>Trees are grown without pruning so each one has a <strong>low bias but high variance</strong>. <strong>Bagging</strong> (bootstrap aggregating; Breiman, 1996) averages the variance away:</p>
+<div class="fragment" data-fragment-index="1">
+<ol type="1">
+<li>Draw <span class="math inline">\(B\)</span> bootstrap samples (sample <span class="math inline">\(n\)</span> records with replacement).</li>
+</ol>
+</div>
+<div class="fragment" data-fragment-index="2">
+<ol start="2" type="1">
+<li>Grow a deep tree <span class="math inline">\(\hat{f}_b\)</span> on each sample.</li>
+</ol>
+</div>
+<div class="fragment" data-fragment-index="3">
+<ol start="3" type="1">
+<li>Each tree <strong>predicts</strong> a class for a <em>test site</em>.</li>
+</ol>
+</div>
+<div class="fragment" data-fragment-index="4">
+<ol start="4" type="1">
+<li>Average the trees, <span class="math inline">\(\hat{p}(\mathbf{x}) = \frac{1}{B}\sum_{b=1}^{B} \hat{f}_b(\mathbf{x})\)</span>, and the bagged prediction becomes the class predicted most often across <span class="math inline">\(B\)</span> trees.</li>
+</ol>
+</div>
+</div><div class="column" style="width:58%;">
+<div class="r-stack">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-48-1.png" width="614"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="1">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-49-1.png" width="614"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="2">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-50-1.png" width="614"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="3">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-51-1.png" width="614"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="4">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-52-1.png" width="614"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes">
+<ul>
+<li>Each click adds a step and the matching part of the picture: the 10 toy sites, three bootstrap samples (repeated sites outlined in orange), a tree on each, each tree’s predicted class for a test site (its path through each tree in bold), and the majority vote.</li>
+<li>Node colours show the split variable: every tree splits first on X1, the strongest predictor, so the trees are alike. This is what random forests fix.</li>
+<li>Step 4, the majority vote, is on the next slide with real data.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="random-forests" class="slide level2 smaller">
+<h2>Random forests</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div style="font-size: 0.85em;">
+<p>The problem with bagging is that if there is a <strong>single dominant predictor</strong> in the data set, most trees will use the same predictor for the <strong>first split</strong> and ensure correlation and similarity among the trees.</p>
+</div>
+<div class="fragment" data-fragment-index="1">
+<p>To address this, random forests (Breiman, 2001) consider a random sample of <span class="math inline">\(m\)</span> of the <span class="math inline">\(p\)</span> predictors at each split.</p>
+<ul>
+<li><p>At each split, only a <strong>random subset of</strong> <span class="math inline">\(m\)</span> <strong>predictors</strong> (<code>mtry</code>) is considered</p>
+<ul>
+<li>default for classification: <span class="math inline">\(m = \lfloor\sqrt{p}\rfloor\)</span></li>
+</ul></li>
+<li><p>Why throw away good data?</p></li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="1">
+<p>This ensures each decision tree is not correlated with one another.</p>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="r-stack">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-54-1.png" width="614"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="1">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-55-1.png" width="614"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes">
+<ul>
+<li>Same toy data and bootstrap samples as on the Bagging slide, with p = 5 predictors. In bagging, every tree splits first on X1, the strongest predictor.</li>
+<li>In the random forest each split only sees m = 2 predictors drawn at random (shown for the root splits). When X1 is not drawn the tree has to start with something else, so the trees differ more and their average varies less.</li>
+<li>The OOB error is what the next app plots as trees are added, and permutation importance uses the OOB sites too.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="oob" class="slide level2 smaller">
+<h2>OOB</h2>
+<p>Out-of-bag observations (OOB) can be used as out test set for computing error rates.</p>
+<div class="forest-app"></div>
+<aside class="notes">
+<ul>
+<li>One tree: blocky and noisy. Add trees: the vote surface smooths out and recovers the oval niche.</li>
+<li>OOB error drops quickly and then flattens: adding trees does not cause over-fitting, it only costs time.</li>
+<li>Compare 1 predictor per split (random forest) with 2 (bagging): decorrelated trees do slightly better.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="variable-importance" class="slide level2 smaller">
+<h2>Variable importance</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<p>A forest has no coefficients: how much does each predictor help it predict?</p>
+<p><strong>Permutation importance</strong> (Breiman, 2001):</p>
+<ol type="1">
+<li>Predict the out-of-bag sites and record the accuracy</li>
+<li><strong>Shuffle</strong> one predictor, breaking its link with presence, and predict again</li>
+<li>Importance = <strong>drop in accuracy</strong>, averaged over the trees</li>
+</ol>
+<div class="fragment" data-fragment-index="2">
+<ul>
+<li>Shuffling <em>land cover</em> drops the toy tree’s accuracy from 1.0 to 0.6: its importance is 0.4</li>
+<li>We repeat this for every predictor, the bigger the drop, the more the forest relies on it</li>
+</ul>
+</div>
+</div><div class="column" style="width:55%;">
+<p>Toy tree: <em>Land cover = urban?</em> yes → A, no → P</p>
+<div class="r-stack stack-top">
+<div class="fragment fade-out" data-fragment-index="1">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-57-1.png" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment fade-in" data-fragment-index="1">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-58-1.png" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes">
+<ul>
+<li>The idea only: break the link between one predictor and the response, and see how much worse the model predicts.</li>
+<li>Toy example: the best split of “Growing a tree” (land cover = urban) used as a one-split tree. It classifies all 10 sites correctly; after shuffling the land-cover column (one random shuffle) it gets 6 right, so land cover’s importance is 0.4. Wetland is not used, so shuffling it changes nothing.</li>
+<li>In a forest this is done for every tree on its own out-of-bag sites and averaged.</li>
+<li>The mean decrease in impurity comes free with the fit, but it is biased towards predictors with many cut-points and correlated predictors; permutation importance has its own problem with correlated predictors (wrap-up: conditional random forests).</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section id="results---random-forest" class="title-slide slide level1 banner-slide center" data-background-image="images/banner.svg" data-background-size="cover">
+<h1>Results - random forest</h1>
+
+</section>
+<section id="random-forest---damselfly-case-study" class="slide level2 smaller">
+<h2>Random forest - Damselfly case study</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-60-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:45%;">
+<div style="height: 30px;">
+
+</div>
+<ul>
+<li><code>ntree</code> = 500, <code>mtry</code> = 4 (about <span class="math inline">\(\sqrt{19}\)</span>)</li>
+<li>OOB error: <strong>16.2%</strong>, stable after about 100 trees</li>
+<li>Absences are misclassified far more often (48%) than presences (6%): 76% of the records are presences</li>
+</ul>
+</div></div>
+</section>
+<section id="variable-importance---damselfly-case-study" class="slide level2 smaller">
+<h2>Variable importance - Damselfly case study</h2>
+<p>Temperature and precipitation variables share the top ranks, and many of them are strongly correlated: how much of this ranking can we trust? (wrap-up)</p>
+
+<!-- ## Response curves - partial dependence {.smaller} -->
+<!-- How does the predicted probability of presence change with one predictor, averaging over the others? -->
+<!-- $$\hat{f}_j(x) = \frac{1}{n}\sum_{i=1}^{n} \hat{p}\left(x,\ \mathbf{x}_{i,-j}\right)$$ -->
+<!-- ```{r} -->
+<!-- #| echo: false -->
+<!-- #| fig-width: 10 -->
+<!-- #| fig-height: 3.4 -->
+<!-- #| fig-align: center -->
+<!-- top3 <- names(sort(perm_imp, decreasing = TRUE))[1:3] -->
+<!-- pd <- do.call(rbind, lapply(top3, function(v) { -->
+<!--   grid <- quantile(train_rf[[v]], probs = seq(0.02, 0.98, length.out = 25)) -->
+<!--   data.frame(variable = paste0("BIO", sub("bio_curr.", "", v, fixed = TRUE), -->
+<!--                                " ", bio_lab[v]), -->
+<!--              # back-transform to the original units -->
+<!--              x = grid * scalingData$std[v] + scalingData$mean[v], -->
+<!--              p = sapply(grid, function(g) { -->
+<!--                d <- train_rf -->
+<!--                d[[v]] <- g -->
+<!--                mean(predict(fit.rf, d, type = "prob")[, "presence"]) -->
+<!--              })) -->
+<!-- })) -->
+<!-- ggplot(pd, aes(x, p)) + -->
+<!--   geom_line(colour = "#e8892b", linewidth = 1.1) + -->
+<!--   facet_wrap(~ variable, scales = "free_x") + -->
+<!--   ylim(0, 1) + -->
+<!--   labs(x = "Predictor value (original units)", y = "P(presence)") + -->
+<!--   theme_minimal(base_size = 14) -->
+<!-- ``` -->
+<!-- Thresholds and plateaus emerge from the data without being specified in the model. -->
+<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-61-1.png" class="quarto-figure quarto-figure-center r-stretch" width="720"></section>
+<section id="adding-the-random-forest-to-the-comparison" class="slide level2 smaller">
+<h2>Adding the random forest to the comparison</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-62-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div style="height: 40px;">
+
+</div>
+<p>Validation AUC, now with the random forest:</p>
+<ul>
+<li>The forest ranks presences and absences best (AUC 0.88 vs 0.81 for the logistic regression), so it becomes our <strong>final model</strong></li>
+<li>The trade-off is that it is harder to interpret</li>
+</ul>
+</div></div>
+<aside class="notes">
+<ul>
+<li>Same validation set as in Lecture 2; only the random forest is new.</li>
+<li>Every choice so far (tuning lambda, alpha, mtry by cross-validation; picking between models on the validation set) has been made without the test set, so it still gives an honest estimate of how the final model predicts new sites.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-final-model-on-the-test-set" class="slide level2 smaller">
+<h2>The final model on the test set</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div style="height: 30px;">
+
+</div>
+<p>The random forest, used <strong>once</strong> on the 372 test sites it has never seen:</p>
+<ul>
+<li>Very good at <strong>detecting presences</strong>: sensitivity 96%</li>
+<li>Much weaker at <strong>confirming absences</strong>: specificity 52%, since only about a quarter of the training records are absences</li>
+<li>Overall accuracy 86%</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<div style="height: 30px;">
 
 </div>
 <div class="cell">
@@ -2470,59 +3560,398 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <table class="caption-top">
 <thead>
 <tr class="header">
-<th style="text-align: left;">.metric</th>
-<th style="text-align: left;">.estimator</th>
-<th style="text-align: right;">.estimate</th>
+<th style="text-align: left;">Metric</th>
+<th style="text-align: right;">Random forest</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">accuracy</td>
-<td style="text-align: left;">binary</td>
-<td style="text-align: right;">0.83</td>
+<td style="text-align: right;">0.86</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">sensitivity</td>
-<td style="text-align: left;">binary</td>
-<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.96</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">specificity</td>
-<td style="text-align: left;">binary</td>
-<td style="text-align: right;">0.33</td>
+<td style="text-align: right;">0.52</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ppv</td>
-<td style="text-align: left;">binary</td>
-<td style="text-align: right;">0.83</td>
+<td style="text-align: right;">0.87</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">npv</td>
-<td style="text-align: left;">binary</td>
-<td style="text-align: right;">0.81</td>
+<td style="text-align: right;">0.82</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
 </div></div>
+<aside class="notes">
+<ul>
+<li>This is the number we would report: the validation AUC of the winner is optimistic, because we used the validation set to pick it.</li>
+<li>Absences are the minority class, so a majority vote leans towards presence; down-sampling presences in each tree (sampsize, strata) or a different threshold would trade some sensitivity for specificity.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
-<section id="visualizing-current-and-potential-distribution." class="slide level2">
-<h2>Visualizing current and potential distribution.</h2>
-<p>We can then predict the current distribution of <em>E. viridilum</em> and compare it against the potential distribution under a climate change scenario using the CMIP6 climate model output for 2021-2040.</p>
+<section id="current-and-potential-distribution" class="slide level2 smaller">
+<h2>Current and potential distribution</h2>
+<p>The final model maps the probability of presence for the current climate and for a CMIP6 climate change scenario (2021-2040):</p>
 
-<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-23-1.png" class="quarto-figure quarto-figure-center r-stretch" width="768"></section>
-<section id="suggested-readings" class="slide level2 smaller">
+<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-65-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"><aside class="notes">
+<ul>
+<li>Both rasters are put on the training scale with the training means and standard deviations (scalingData): scaling each raster by its own mean and SD would remove the very climate change we want to see.</li>
+<li>Caveat: random forests cannot extrapolate. Where future climates lie outside the range of the training data the predicted probabilities simply level off, so the future map is conservative there.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="practical-3" class="slide level2 center">
+<h2>Practical 3</h2>
+<p><strong>Your turn:</strong> classification trees, random forests, testing the final model and mapping the distribution.</p>
+<p><a href="./practical.html#practical-3" class="practical-btn" target="_blank">Open Practical 3 →</a></p>
+</section></section>
+<section>
+<section id="wrap-up" class="title-slide slide level1 banner-slide center" data-background-image="images/banner.svg" data-background-size="cover">
+<h1>Wrap-up</h1>
+<p>Beyond this session</p>
+</section>
+<section id="correlated-predictors-conditional-random-forests" class="slide level2 smaller">
+<h2>Correlated predictors: conditional random forests</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div style="height: 20px;">
+
+</div>
+<ul>
+<li>Shuffling one climate variable on its own creates <strong>unrealistic climates</strong> (a hot <em>warmest month</em> in a cool <em>warmest quarter</em>), so <strong>correlated predictors look more important</strong> than they are</li>
+<li><strong>Conditional random forests</strong> (Strobl et al., 2008) shuffle <span class="math inline">\(X_j\)</span> only <strong>within groups of sites with similar values of its correlated partners</strong></li>
+<li>The importance of <span class="math inline">\(X_j\)</span> is then measured <strong>given</strong> the others: a correlated but irrelevant predictor drops towards zero</li>
+<li>In R: <code>partykit::cforest()</code>, or <code>permimp(fit, conditional = TRUE)</code> for an existing forest</li>
+</ul>
+</div><div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-67-1.png" class="quarto-figure quarto-figure-center" width="614"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+
+<aside class="notes">
+<ul>
+<li>The idea only: permute a predictor within strata of the predictors it is correlated with, so the forest is only evaluated on realistic combinations of climate values.</li>
+<li>Conditional random forests (cforest) are built from conditional inference trees, which also choose split variables with permutation tests: no bias towards predictors with many cut-points.</li>
+<li>Damselfly: look at which predictors lose most once we condition: those are the ones whose apparent importance came from correlated partners.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<aside><div>
+<p>Find out more: Strobl et al.&nbsp;(2008) · Debeer &amp; Strobl (2020) · Hothorn et al.&nbsp;(2006)</p>
+</div></aside></section>
+<section id="neural-networks-the-course-in-one-model" class="slide level2 smaller">
+<h2>Neural networks: the course in one model</h2>
+<div class="columns">
+<div class="column" style="width:42%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-68-1.png" class="quarto-figure quarto-figure-center" width="441"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:58%;">
+<div class="custom-small">
+<table class="caption-top">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 64%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">In this course</th>
+<th style="text-align: left;">In a neural network</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Logistic regression</td>
+<td style="text-align: left;">the output unit: a sigmoid of a weighted sum. With no hidden layer, the network <em>is</em> a logistic regression</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cost function, gradient descent</td>
+<td style="text-align: left;">the same cross-entropy loss, minimised by (stochastic) gradient descent</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ridge / LASSO</td>
+<td style="text-align: left;">weight decay (L2) and L1 penalties on the weights</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Trees: thresholds, interactions</td>
+<td style="text-align: left;">hidden units learn non-linear features and interactions from the data</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bagging, random forests</td>
+<td style="text-align: left;">dropout averages many “thinned” networks; ensembles of networks</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Train / validation / test</td>
+<td style="text-align: left;">early stopping and tuning on the validation set</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div></div>
+
+<aside class="notes">
+<ul>
+<li>A neural network stacks the building blocks of the course: each layer takes weighted sums of the previous one and passes them through a non-linear function.</li>
+<li>With no hidden layer and a sigmoid output, the network is exactly logistic regression, fitted by gradient descent on the same loss as in Lecture 1.</li>
+<li>Hidden units play the role of the thresholds and interactions that trees find; weight decay is a ridge penalty; dropout (randomly switching units off while training) behaves like averaging many networks, the same idea as bagging.</li>
+<li>The price: many parameters, so lots of data, careful regularisation and validation, and much less interpretability.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<aside><div>
+<p>Find out more: Goodfellow, Bengio &amp; Courville (2016), <em>Deep learning</em> · Christin et al.&nbsp;(2019)</p>
+</div></aside></section>
+<section id="cnns-adding-spatial-context" class="slide level2 smaller">
+<h2>CNNs: adding spatial context</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-69-1.png" class="quarto-figure quarto-figure-center" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>A <strong>convolutional neural network</strong> looks at a <strong>patch</strong> of each environmental layer around the site, not just the values at the site</li>
+<li><strong>Filters</strong> slide over the patch and learn local spatial patterns; then dense layers and a sigmoid output, as before</li>
+<li>Powerful with lots of data (Deneu et al., 2021), but needs careful (spatial!) validation and is hard to interpret</li>
+</ul>
+
+<aside class="notes">
+<ul>
+<li>The patches are real: BIO1, BIO5 and BIO12 in a ~15 km window around a damselfly presence site.</li>
+<li>The three filters shown are classic hand-made ones (horizontal and vertical gradients, and a “spot” detector); in a CNN the filter weights are learned from the data, and there are dozens of them in several layers.</li>
+<li>This uses spatial context in the predictors. It does not remove the spatial dependence between records discussed next: validation still needs spatial blocks.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<aside><div>
+<p>In R: <code>torch</code> + <code>luz</code>, <code>keras3</code> · Find out more: Deneu et al.&nbsp;(2021) · Botella et al.&nbsp;(2018)</p>
+</div></aside></section>
+<section id="other-ml-approaches-for-sdms" class="slide level2 smaller">
+<h2>Other ML approaches for SDMs</h2>
+<div style="height: 20px;">
+
+</div>
+<div class="custom-small">
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 51%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Key idea</th>
+<th style="text-align: left;">In R</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Boosted regression trees</td>
+<td style="text-align: left;">many small trees grown one after another, each fitted to the errors of the previous ones</td>
+<td style="text-align: left;"><code>gbm</code>, <code>xgboost</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Support vector machines</td>
+<td style="text-align: left;">widest possible margin between presences and absences; kernels give curved boundaries</td>
+<td style="text-align: left;"><code>e1071::svm()</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MaxEnt</td>
+<td style="text-align: left;">presence-only data against background points (a Poisson point process model)</td>
+<td style="text-align: left;"><code>maxnet</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Adaptive LASSO</td>
+<td style="text-align: left;">LASSO with weights from an initial fit: strong effects are shrunk less</td>
+<td style="text-align: left;"><code>glmnet(penalty.factor = )</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">GAMs</td>
+<td style="text-align: left;">smooth, interpretable response curves</td>
+<td style="text-align: left;"><code>mgcv::gam()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ensembles</td>
+<td style="text-align: left;">average the predictions of several methods</td>
+<td style="text-align: left;"><code>biomod2</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="height: 10px;">
+
+</div>
+<p>Valavi et al.&nbsp;(2022) compare many of these methods on 225 species, with reproducible R code: a good place to start.</p>
+
+<aside><div>
+<p>Find out more: Elith et al.&nbsp;(2008) · Drake et al.&nbsp;(2006) · Phillips et al.&nbsp;(2006) · Zou (2006) · Wood (2017)</p>
+</div></aside></section>
+<section id="spatial-correlation-towards-spatially-explicit-models" class="slide level2 smaller">
+<h2>Spatial correlation: towards spatially explicit models</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<ul>
+<li>Nearby sites are more alike than climate alone explains: <strong>records are not independent</strong></li>
+<li>Random splits ignore this (31% of our test records share a climate grid cell with a training record), so validation is <strong>over-optimistic</strong>; hold out <strong>spatial blocks</strong> instead</li>
+<li><strong>Spatially explicit models</strong> add a spatial random effect <span class="math inline">\(\omega(\mathbf{s})\)</span>, fitted quickly with <strong>INLA</strong> and the <strong>SPDE</strong> approach:</li>
+</ul>
+<p><span class="math display">\[\text{logit}\,p(\mathbf{s}) = \mathbf{x}(\mathbf{s})^\top\boldsymbol{\beta} + \omega(\mathbf{s})\]</span></p>
+</div><div class="column" style="width:45%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-71-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Holding out whole 25 km blocks reverses the ranking of the two models (AUC 0.77 vs 0.80 for the forest and the GLM).</p>
+</div></div>
+
+<aside class="notes">
+<ul>
+<li>Same data, same models: only the way we split the data changes. With random folds the forest looks clearly better; when whole areas are held out it has to extrapolate to new places, and the simpler model generalises better.</li>
+<li>The spatial random field absorbs dispersal, unmeasured habitat and survey effects; it can be mapped, gives honest uncertainty for the coefficients, and lets predictions borrow strength from nearby sites.</li>
+<li>The same framework extends to presence-only data (log-Gaussian Cox processes; MaxEnt is a Poisson point process model), space-time models and joint models of several data sources.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<aside><div>
+<p>Find out more: Roberts et al.&nbsp;(2017) · Valavi et al.&nbsp;(2019) · Lindgren et al.&nbsp;(2011) · Bachl et al.&nbsp;(2019)</p>
+</div></aside></section>
+<section id="suggested-readings" class="slide level2 smaller readings">
 <h2>Suggested Readings</h2>
 <div style="height: 50px;">
 
 </div>
 <ul>
-<li>Gareth, J., Daniela, W., Trevor, H., &amp; Robert, T. (2013). <em>An introduction to statistical learning: with applications in R</em>. Spinger.</li>
-<li>Hastie, T., Tibshirani, R., Friedman, J. H., &amp; Friedman, J. H. (2009). <em>The elements of statistical learning: data mining, inference, and prediction</em> (Vol. 2, pp.&nbsp;1-758). New York: springer.</li>
+<li>James, G., Witten, D., Hastie, T., &amp; Tibshirani, R. (2013). <em>An introduction to statistical learning: with applications in R</em>. Springer.</li>
+<li>Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). <em>The elements of statistical learning: data mining, inference, and prediction</em> (2nd ed.). Springer.</li>
 <li>Hoerl, A. E., &amp; Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. <em>Technometrics</em>, 12(1), 55-67.</li>
 <li>Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. <em>Journal of the Royal Statistical Society: Series B</em> (Methodological), 58(1), 267-288.</li>
 <li>Zou, H., &amp; Hastie, T. (2005). Regularization and variable selection via the elastic net. <em>Journal of the royal statistical society: series B (statistical methodology)</em>, 67(2), 301-320.</li>
+<li>Breiman, L. (2001). Random forests. <em>Machine Learning</em>, 45(1), 5-32.</li>
+<li>Cutler, D. R., Edwards, T. C., Beard, K. H., Cutler, A., Hess, K. T., Gibson, J., &amp; Lawler, J. J. (2007). Random forests for classification in ecology. <em>Ecology</em>, 88(11), 2783-2792.</li>
+<li>Strobl, C., Boulesteix, A.-L., Kneib, T., Augustin, T., &amp; Zeileis, A. (2008). Conditional variable importance for random forests. <em>BMC Bioinformatics</em>, 9, 307.</li>
+<li>Debeer, D., &amp; Strobl, C. (2020). Conditional permutation importance revisited. <em>BMC Bioinformatics</em>, 21, 307.</li>
+</ul>
+</section>
+<section id="find-out-more-tree-based-methods" class="slide level2 smaller readings">
+<h2>Find out more: tree-based methods</h2>
+<ul>
+<li>Breiman, L., Friedman, J. H., Olshen, R. A., &amp; Stone, C. J. (1984). <em>Classification and regression trees</em>. Wadsworth.</li>
+<li>De’ath, G., &amp; Fabricius, K. E. (2000). Classification and regression trees: a powerful yet simple technique for ecological data analysis. <em>Ecology</em>, 81(11), 3178-3192.</li>
+<li>Strobl, C., Malley, J., &amp; Tutz, G. (2009). An introduction to recursive partitioning: rationale, application, and characteristics of classification and regression trees, bagging, and random forests. <em>Psychological Methods</em>, 14(4), 323-348.</li>
+<li>Therneau, T. M., &amp; Atkinson, E. J. <em>An introduction to recursive partitioning using the RPART routines</em>. Vignette of the <code>rpart</code> R package.</li>
+<li>Milborrow, S. <em>Plotting rpart trees with the rpart.plot package</em>. Vignette of the <code>rpart.plot</code> R package.</li>
+<li>Hothorn, T., Hornik, K., &amp; Zeileis, A. (2006). Unbiased recursive partitioning: a conditional inference framework. <em>Journal of Computational and Graphical Statistics</em>, 15(3), 651-674.</li>
+<li>Strobl, C., Boulesteix, A.-L., Zeileis, A., &amp; Hothorn, T. (2007). Bias in random forest variable importance measures: illustrations, sources and a solution. <em>BMC Bioinformatics</em>, 8, 25.</li>
+<li>Elith, J., Leathwick, J. R., &amp; Hastie, T. (2008). A working guide to boosted regression trees. <em>Journal of Animal Ecology</em>, 77(4), 802-813.</li>
+</ul>
+</section>
+<section id="find-out-more-other-ml-approaches" class="slide level2 smaller readings">
+<h2>Find out more: other ML approaches</h2>
+<ul>
+<li>Zou, H. (2006). The adaptive lasso and its oracle properties. <em>Journal of the American Statistical Association</em>, 101(476), 1418-1429.</li>
+<li>Drake, J. M., Randin, C., &amp; Guisan, A. (2006). Modelling ecological niches with support vector machines. <em>Journal of Applied Ecology</em>, 43(3), 424-432.</li>
+<li>Phillips, S. J., Anderson, R. P., &amp; Schapire, R. E. (2006). Maximum entropy modeling of species geographic distributions. <em>Ecological Modelling</em>, 190(3-4), 231-259.</li>
+<li>Renner, I. W., &amp; Warton, D. I. (2013). Equivalence of MAXENT and Poisson point process models for species distribution modeling in ecology. <em>Biometrics</em>, 69(1), 274-281.</li>
+<li>Wood, S. N. (2017). <em>Generalized additive models: an introduction with R</em> (2nd ed.). Chapman and Hall/CRC.</li>
+<li>Thuiller, W., Lafourcade, B., Engler, R., &amp; Araújo, M. B. (2009). BIOMOD - a platform for ensemble forecasting of species distributions. <em>Ecography</em>, 32(3), 369-373.</li>
+<li>Valavi, R., Guillera-Arroita, G., Lahoz-Monfort, J. J., &amp; Elith, J. (2022). Predictive performance of presence-only species distribution models: a benchmark study with reproducible code. <em>Ecological Monographs</em>, 92(1), e01486.</li>
+</ul>
+</section>
+<section id="find-out-more-spatial-dependence-and-inla" class="slide level2 smaller readings">
+<h2>Find out more: spatial dependence and INLA</h2>
+<ul>
+<li>Dormann, C. F., McPherson, J. M., Araújo, M. B., et al.&nbsp;(2007). Methods to account for spatial autocorrelation in the analysis of species distributional data: a review. <em>Ecography</em>, 30(5), 609-628.</li>
+<li>Roberts, D. R., Bahn, V., Ciuti, S., et al.&nbsp;(2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. <em>Ecography</em>, 40(8), 913-929.</li>
+<li>Valavi, R., Elith, J., Lahoz-Monfort, J. J., &amp; Guillera-Arroita, G. (2019). blockCV: an R package for generating spatially or environmentally separated folds for k-fold cross-validation of species distribution models. <em>Methods in Ecology and Evolution</em>, 10(2), 225-232.</li>
+<li>Lindgren, F., Rue, H., &amp; Lindström, J. (2011). An explicit link between Gaussian fields and Gaussian Markov random fields: the stochastic partial differential equation approach. <em>Journal of the Royal Statistical Society: Series B</em>, 73(4), 423-498.</li>
+<li>Bachl, F. E., Lindgren, F., Borchers, D. L., &amp; Illian, J. B. (2019). inlabru: an R package for Bayesian spatial modelling from ecological survey data. <em>Methods in Ecology and Evolution</em>, 10(6), 760-766.</li>
+<li>Martínez-Minaya, J., Cameletti, M., Conesa, D., &amp; Pennino, M. G. (2018). Species distribution modeling: a statistical review with focus in spatio-temporal issues. <em>Stochastic Environmental Research and Risk Assessment</em>, 32(11), 3227-3244.</li>
 </ul>
 
 
@@ -2743,82 +4172,6 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
         ]
       });
     </script>
-    
-
-    <script>
-
-      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
-      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
-      // slide changes (different for each slide format).
-
-      (function () {
-
-        // dispatch for htmlwidgets
-
-        function fireSlideEnter() {
-
-          const event = window.document.createEvent("Event");
-
-          event.initEvent("slideenter", true, true);
-
-          window.document.dispatchEvent(event);
-
-        }
-
-    
-
-        function fireSlideChanged(previousSlide, currentSlide) {
-
-          fireSlideEnter();
-
-    
-
-          // dispatch for shiny
-
-          if (window.jQuery) {
-
-            if (previousSlide) {
-
-              window.jQuery(previousSlide).trigger("hidden");
-
-            }
-
-            if (currentSlide) {
-
-              window.jQuery(currentSlide).trigger("shown");
-
-            }
-
-          }
-
-        }
-
-    
-
-        // hookup for slidy
-
-        if (window.w3c_slidy) {
-
-          window.w3c_slidy.add_observer(function (slide_num) {
-
-            // slide_num starts at position 1
-
-            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
-          });
-
-        }
-
-    
-
-      })();
-
-    </script>
-
-    
-
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
@@ -2987,6 +4340,10 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
         }
       });
       </script>
+    <a class="home-btn" href="index.html" title="Course home page" aria-label="Course home page">
+      <svg viewbox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z" fill="currentColor"></path></svg>
+      <span>Home</span>
+    </a>
     
 
 </body></html>

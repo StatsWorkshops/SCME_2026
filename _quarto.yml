@@ -14,10 +14,33 @@ website:
     left:
     - href: index.qmd
       text: Home
-    - href: Guest_Lecture.qmd
-      text: Slides
-    - href: practical.qmd
-      text: Practical
+    - href: index.qmd#timetable
+      text: Timetable
+    - text: Lectures
+      menu:
+      - href: Guest_Lecture.qmd#/lecture-1
+        text: "Lecture 1 - SDM data and logistic regression"
+      - href: Guest_Lecture.qmd#/lecture-2
+        text: "Lecture 2 - Regularised regression"
+      - href: Guest_Lecture.qmd#/lecture-3
+        text: "Lecture 3 - Classification trees and random forests"
+      - href: Guest_Lecture.qmd#/wrap-up
+        text: "Wrap-up - Beyond this session"
+      - text: "---"
+      - href: Guest_Lecture.qmd
+        text: "All slides"
+    - text: Practicals
+      menu:
+      - href: practical.qmd#practical-1
+        text: "Practical 1 - Data preparation and logistic regression"
+      - href: practical.qmd#practical-2
+        text: "Practical 2 - Regularised regression and model comparison"
+      - href: practical.qmd#practical-3
+        text: "Practical 3 - Classification trees and random forests"
+    right:
+    - icon: github
+      href: https://github.com/StatsWorkshops/SCME_2026
+      aria-label: GitHub repository
 format:
   html:
     theme: flatly

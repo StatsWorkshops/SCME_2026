@@ -19,6 +19,9 @@ include-in-header:
       .custom-tiny table {
         font-size: .6em
       }
+      #practical-1, #practical-2, #practical-3 {
+        scroll-margin-top: 90px;
+      }
     </style>
 editor_options: 
   chunk_output_type: console
@@ -28,10 +31,14 @@ editor_options:
 #| echo: false
 #| message: false
 #| warning: false
+#| purl: false
+#| results: hide
 
 # load webexercises library for tasks and questions (just for a preview - the practical compiler should take care of this when compiling multiple excercises)
 library(webexercises)
 
+# write all the R code of the practical to practical.R, for the download button in the Overview
+knitr::purl("practical.qmd", output = "practical.R", quiet = TRUE)
 ```
 
 
@@ -45,9 +52,15 @@ In this practical we will:
 
 -   Fit a logistic regression models using R and perform model selection based on AIC
 
--   Fit regularization regression using R and assess predictive performance
+-   Fit regularised regression models using R and compare their predictive performance
 
--   Map the potential distribution of the species of interest.
+-   Fit classification trees and random forests, and interpret variable importance and partial dependence when predictors are correlated
+
+-   Test the final model and map the potential distribution of the species of interest
+
+You can download the R script of the three practicals (code and solutions) by clicking the button below:
+
+{{< downloadthis practical.R dname="SDM_practical" label="Download the practical R script" icon="database-fill-down" type="success" >}}
 
 Invasive species are nonindigenous organisms, often introduced by human activities, that can cause major economic losses due to the environmental harm they cause to ecosystems, resulting in negative impacts on public health. For this practical, we are going to study the distribution of the small red-eyed damselflies (*Erythromma viridulum*) in Great Britain (GB), an invasive species that colonized the UK in the early 2000s and began spreading up North across England and Wales.
 
@@ -76,6 +89,14 @@ You will be using data from 2015 to 2020 (sampling period in which the species�
 | bio_clim18 | Precipitation of Warmest Quarter |
 | bio_clim19 | Precipitation of Coldest Quarter |
 :::
+
+::::: {#practical-1}
+::: {.callout-note icon="false"}
+## Practical 1: data preparation and logistic regression
+
+Accompanies [Lecture 1](Guest_Lecture.qmd#/lecture-1). Covers data preprocessing, exploratory analysis and logistic regression (from here down to *Model checking*).
+:::
+:::::
 
 # Data preprocessing
 
@@ -110,6 +131,8 @@ library(MASS)
 library(sjPlot)
 library(performance)
 library(glmnet)
+library(randomForest)
+library(permimp)
 library(yardstick)
 
 ```
@@ -251,7 +274,6 @@ Take a look at the variable description table to find out which variable in the 
 #| fig-align: center
 #| webex.hide: "Click here to see the solution"
 #| code-fold: show
-#| purl: false
 
 ggplot(data= train_data,
        aes(x=factor(presence),
@@ -329,6 +351,8 @@ We can visualize our results using the `tab_model()` and the `plot_model()` func
 #| fig-height: 4
 #| fig-align: center
 #| code-fold: show
+#| message: false
+#| warning: false
 sjPlot::plot_model(final_model, vline.color = "red",transform = NULL)
 ```
 
@@ -346,13 +370,24 @@ As with any model we fit , we need to check whether our modelling assumptions ar
 
 ```{r}
 #| code-fold: show
+#| fig-width: 10
+#| fig-height: 10
+#| fig-align: center
 performance::check_model(final_model,
                   check=c("pp_check","binned_residuals",
                           "outliers","qq","vif"),
                   residual_type = "normal")
 ```
 
-## Reguralised regression
+::::: {#practical-2}
+::: {.callout-note icon="false"}
+## Practical 2: regularised regression and model comparison
+
+Accompanies [Lecture 2](Guest_Lecture.qmd#/lecture-2). Covers ridge, LASSO and elastic-net regression and their comparison on the validation set. It uses the objects created in Practical 1 (`train_data`, `val_data`, `test_data`, `scalingData` and `final_model`), so run that code first.
+:::
+:::::
+
+## Regularised regression
 
 ### Ridge regression
 
@@ -423,7 +458,6 @@ Check the out put from `cv.ridge`. Then, you can specify a fixed the shrinkage p
 ```{r}
 #| webex.hide: "Click here to see the solution"
 #| code-fold: show
-#| purl: false
 fit.ridge.min.lambda <- glmnet(x, y, alpha = 0, 
                                family = "binomial",
                                lambda = cv.ridge$lambda.1se)
@@ -472,7 +506,6 @@ Check the out put from `cv.lasso`. Then, you can specify a fixed the shrinkage p
 ```{r}
 #| webex.hide: "Click here to see the solution"
 #| code-fold: show
-#| purl: false
 fit.lasso.min.lambda <- glmnet(x, y, alpha = 1, 
                                family = "binomial",
                                lambda = cv.lasso$lambda.1se)
@@ -518,7 +551,7 @@ fit.elastic.min.lambda <- glmnet(x, y,
 
 # Model validation
 
-Now that we have fitted 4 different models, is time to assess which one has the *"best"* predictive power. To do so, we will evaluate how well the models predict the observed response variable on the **validation data** set we held out before.
+Now that we have fitted 4 different models (logistic regression, ridge, LASSO and elastic net), it is time to assess which one has the *"best"* predictive power. To do so, we will evaluate how well the models predict the observed response variable on the **validation data** set we held out before.
 
 For our logistic regression we can do as follows:
 
@@ -564,7 +597,6 @@ Create two new data frames named `val.predict.lasso` and `val.predict.elastic` t
 ```{r}
 #| webex.hide: "Click here to see the solution"
 #| code-fold: show
-#| purl: false
 
 val.predict.lasso <- predict(fit.lasso.min.lambda,
                              x.val,
@@ -572,11 +604,11 @@ val.predict.lasso <- predict(fit.lasso.min.lambda,
   mutate( truth =  
             factor(ifelse(presence  == 1, "presence", "absence")))
 
-val.predict.elastic <- predict(fit.elastic.min.lambda, 
+val.predict.elastic <- predict(fit.elastic.min.lambda,
                                x.val,
                                type = "response")[,1]%>% cbind(val_data,pi=.) %>%
-  mutate( truth =  
-            factor(ifelse(presence  == 1, "presence", "absence"))) 
+  mutate( truth =
+            factor(ifelse(presence  == 1, "presence", "absence")))
 ```
 :::
 
@@ -611,14 +643,14 @@ auc_values <- bind_rows(
   %>% mutate(model = "Ridge"),
   roc_auc(val.predict.lasso, truth, pi,event_level = "second") 
   %>% mutate(model = "Lasso"),
-  roc_auc(val.predict.elastic, truth, pi,event_level = "second") 
-  %>% mutate(model = "Elastic")) 
+  roc_auc(val.predict.elastic, truth, pi,event_level = "second")
+  %>% mutate(model = "Elastic"))
 
 auc_values
 
 ```
 
-Both the Elastic net and logistic regression show a relatively good predictive performance. We can plot the roc curves as using the following code:
+The logistic regression shows the best predictive performance (AUC = `r round(auc_values$.estimate[auc_values$model == "GLM"], 2)`), followed by the elastic net (AUC = `r round(auc_values$.estimate[auc_values$model == "Elastic"], 2)`). We can plot the ROC curves using the following code:
 
 ```{r}
 #| fig-width: 6
@@ -634,24 +666,16 @@ roc_data <- bind_rows(
   %>% mutate(model = "Ridge"),
   roc_curve(val.predict.lasso, truth, pi,event_level = "second") 
   %>% mutate(model = "Lasso"),
-  roc_curve(val.predict.elastic, truth, pi,event_level = "second") 
+  roc_curve(val.predict.elastic, truth, pi,event_level = "second")
   %>% mutate(model = "Elastic")
-) 
-# add AUC labels
-
-auc_label_data <- data.frame(
-  x = 0.7,  # x-position for all labels
-  y = c(0.25, 0.15,0,5),  # y-positions for each label
-  label = paste0(c("GLM","Ridge", "Lasso","Elastic"), " AUC: ", round(auc_values$.estimate, 3)),
-  model = auc_values$model  # to match color mapping
 )
 
 # labels positioning
-auc_values$x = 0.55
-auc_values$y <- seq(0.5,0.25,length.out=4)
-auc_values = auc_values %>% mutate(label = paste(model,
-                                  "AUC: ",
-                                  round(.estimate,2)))
+auc_values$x = 0.35
+auc_values$y <- seq(0.5, 0.2, length.out = nrow(auc_values))
+auc_values = auc_values %>% mutate(label = paste0(model,
+                                  " (AUC = ",
+                                  round(.estimate,2), ")"))
 
 # plot the ROC curves
 autoplot(roc_data)+aes(colour=model)+
@@ -660,34 +684,385 @@ autoplot(roc_data)+aes(colour=model)+
             hjust = 0, size = 4, fontface = "bold",
             show.legend = FALSE)+
   scale_color_manual(name="Model",
-                     values=c("tomato","black","orange","purple"))
+                     values=c(Elastic = "tomato", GLM = "black", Lasso = "orange",
+                              Ridge = "purple")) +
+  theme(legend.position = "none")   # the coloured labels identify the models
 ```
 
-Choosing a final model is not trivial. On the one hand, the logistic GLM has few parameters than the elastic net model. However, the elastic net accounts for the collinearity among the predictors.
+So far the logistic regression selected by AIC predicts the validation data best: regularisation tames the coefficients of correlated predictors, but here it does not improve the predictions.
 
-In this exercise we will use the parsimony principle and chose the logistic regression, but in practice we should conduct further analysis and use different comparison metrics other than ROC curves to have better informed decisions.
+Notice that we have **not** used the test set yet. It stays untouched until all the candidate models, including the classification trees and random forests of Practical 3, have been compared on the validation set and a final model has been chosen.
 
-# Model Testing and species distribution maps
+::::: {#practical-3}
+::: {.callout-note icon="false"}
+## Practical 3: classification trees and random forests
+
+Accompanies [Lecture 3](Guest_Lecture.qmd#/lecture-3). Covers classification trees and random forests (variable importance and partial dependence), adds them to the model comparison, and then tests the final model and maps the current and future distribution. It uses the objects created in Practicals 1 and 2 (`bioclim_r`, `train_data`, `val_data`, `test_data`, `scalingData`, `auc_values` and `roc_data`), so run that code first.
+:::
+:::::
+
+# Classification trees
+
+A classification tree splits the sites again and again, one predictor and one cut-point at a time, each time choosing the split that most reduces the Gini impurity (Lecture 3). We will use the `rpart` package to grow trees and the `rpart.plot` package to draw them.
+
+For classification, both `rpart()` and `randomForest()` expect the response to be a **factor**, so we first create a copy of the training data with `presence` coded as `"absence"`/`"presence"`:
+
+```{r}
+#| message: false
+#| warning: false
+library(rpart)
+library(rpart.plot)
+
+train_rf <- train_data %>%
+  mutate(presence = factor(presence, levels = c(0, 1),
+                           labels = c("absence", "presence")))
+```
+
+## A first tree
+
+To fit a tree we give `rpart()` the model formula (here all 19 bioclimatic variables), the data and `method = "class"`, which asks for a classification tree (the response is a factor). We then draw it with `rpart.plot()`:
+
+```{r}
+#| fig-width: 8
+#| fig-height: 5
+#| fig-align: center
+fit.tree <- rpart(presence ~ ., data = train_rf, method = "class")
+rpart.plot(fit.tree, type = 2, extra = 4)
+```
+
+To predict a site, start at the top (the root) and follow the branches down to a leaf: at each split go **left** if the site meets the condition (*yes*) and **right** if it does not (*no*). Each box shows the proportions of absences and presences among the training sites in that node, with the predicted class (the most common one) on top.
+
+
+::: {.callout-tip icon="false"}
+## {{< bi question-octagon color=#6dc83c >}} Question
+
+What does the tree predict for a site with a cool warmest month (`bio_curr.5` below the first cut-point) and annual precipitation (`bio_curr.12`) above its cut-point? How many training sites end up in that leaf, and what proportion of them does the tree misclassify?
+
+`r hide("Show Answer")` Follow the *yes* branch twice, to node 4: the tree predicts **absence**. The leaf holds `r fit.tree$frame["4", "n"]` training sites, and `r fit.tree$frame["4", "dev"]` of them are presences, so `r round(100 * fit.tree$frame["4", "dev"] / fit.tree$frame["4", "n"])`% are misclassified. `r unhide()`
+:::
+
+::: {.callout-tip icon="false"}
+## {{< bi question-octagon color=#6dc83c >}} Question
+
+The cut-points in the tree are on the standardised scale, since we scaled the predictors in Practical 1. How would you report the first split in degrees Celsius?
+
+`r hide("Show Answer")` Back-transform it with the mean and standard deviation of the training data, e.g. `cut * scalingData$std["bio_curr.5"] + scalingData$mean["bio_curr.5"]`; the first split is at about 19.7 °C for the maximum temperature of the warmest month. Trees do not need scaled predictors: any monotone transformation of a predictor gives the same splits, only the cut-point labels change. `r unhide()`
+:::
+
+## Number of sites in a node
+
+`rpart()` has some default settings that stop a tree from growing. Two of them are:
+
+-   `minsplit`: the minimum number of sites that must be in a node for a split to be attempted (default 20), and
+-   `minbucket`: the minimum number of sites in any leaf (by default a third of `minsplit`, rounded).
+
+For example, to only attempt a split in nodes with at least 100 sites:
+
+```{r}
+#| fig-width: 6
+#| fig-height: 4
+#| fig-align: center
+fit.tree.minsplit <- rpart(presence ~ ., data = train_rf, method = "class",
+                           minsplit = 100)
+rpart.plot(fit.tree.minsplit, type = 2, extra = 4)
+```
+
+The tree is smaller than the first one (`r sum(fit.tree.minsplit$frame$var == "<leaf>")` leaves instead of `r sum(fit.tree$frame$var == "<leaf>")`), since nodes with fewer than 100 sites are no longer split and, with the default `minbucket` of round(100/3) = 33, every leaf must hold at least 33 sites.
+
+## Maximum depth of a node
+
+We can also limit the **depth** of the tree, i.e. the number of splits between the root and any leaf, with `maxdepth`. The root node has depth 0, so `maxdepth = 3` allows at most three consecutive splits:
+
+```{r}
+#| fig-width: 6
+#| fig-height: 4
+#| fig-align: center
+fit.tree.depth <- rpart(presence ~ ., data = train_rf, method = "class",
+                        maxdepth = 3)
+rpart.plot(fit.tree.depth, type = 2, extra = 4)
+```
+
+## Pruning a tree
+
+A tree may also stop growing because of its **complexity parameter** `cp` (default 0.01): a split is only kept if it lowers the relative error of the tree (its error divided by the error of the root) by at least `cp`. Rather than choosing these settings in advance, a common approach is to grow a large tree and then **prune** it back to the size that predicts best. Fully grown trees over-fit the training data, so pruning keeps only the most important splits.
+
+We grow a large tree (`cp = 0` lets it keep splitting) and ask `rpart()` to run a 10-fold cross-validation for every tree size along the way:
+
+```{r}
+set.seed(123)
+fit.tree.full <- rpart(presence ~ ., data = train_rf, method = "class",
+                       control = rpart.control(cp = 0, xval = 10))
+printcp(fit.tree.full)
+```
+
+Each row of the table is a tree of a different size:
+
+-   `CP`: the complexity parameter.
+-   `nsplit`: the number of splits.
+-   `rel error`: the error on the training data, relative to the error of the root. 
+-   `xerror`: the 10-fold cross-validated error.
+-   `xstd`: the standard deviation of `xerror`.
+
+
+To choose the size of the pruned tree we use a simple rule of thumb: take the tree with the **smallest cross-validated error** (`xerror`) and, if several trees share it, the one with the **fewest splits**:
+
+```{r}
+cp_tab <- fit.tree.full$cptable
+best <- which.min(cp_tab[, "xerror"])   
+cp_tab[best, ]
+```
+
+The smallest `xerror` is `r round(cp_tab[best, "xerror"], 3)`, for the tree with `r cp_tab[best, "nsplit"]` splits (`r cp_tab[best, "nsplit"] + 1` leaves), so we prune with its `CP` value, `r signif(cp_tab[best, "CP"], 3)`. Pruning removes every split whose contribution is not larger than this value, which leaves exactly that tree:
+
+```{r}
+#| fig-width: 6
+#| fig-height: 4
+#| fig-align: center
+fit.pruned <- prune(fit.tree.full, cp = cp_tab[best, "CP"])
+rpart.plot(fit.pruned, type = 2, extra = 4)
+```
+
+
+The pruned tree has `r sum(fit.pruned$frame$var == "<leaf>")` leaves, against `r sum(fit.tree.full$frame$var == "<leaf>")` for the fully grown one. A single tree is easy to read, but it is unstable (a slightly different sample can give a different tree) and it usually predicts less well than other methods. Next, we combine many trees.
+
+# Random forests
+
+A random forest grows many deep classification trees, each on a bootstrap sample of the training data, considers only a random subset of `mtry` predictors at each split, and classifies a new site by **majority vote** across the trees. We will use the `randomForest` package, with the same `train_rf` data as for the trees:
+
+```{r}
+#| message: false
+#| warning: false
+library(randomForest)
+```
+
+## Fitting a random forest
+
+Now we fit a forest of 500 trees. We keep the default `mtry` ($\lfloor\sqrt{19}\rfloor = 4$ predictors per split) and set `importance = TRUE` so permutation importances are computed. The arguments `keep.forest = TRUE` and `keep.inbag = TRUE` store the information that we will need later to compute *conditional* importances:
+
+```{r}
+set.seed(123)
+fit.rf <- randomForest(presence ~ ., data = train_rf,
+                       ntree = 500, importance = TRUE,
+                       keep.forest = TRUE, keep.inbag = TRUE)
+fit.rf
+```
+
+The printed output reports the **out-of-bag (OOB)** error: each record is predicted using only the trees that did not see it in their bootstrap sample, which gives a built-in estimate of the test error.
+
+::: callout-note
+**Bagging** is the special case of a random forest in which **all** the predictors are candidates at every split. It is fitted with the same function, by setting `mtry` to the number of predictors:
+
+```{r}
+#| eval: false
+fit.bag <- randomForest(presence ~ ., data = train_rf, mtry = 19, ntree = 500)
+```
+
+The random forest above uses exactly the same command: the only difference is that we do not change the default value of the `mtry` argument ($\lfloor\sqrt{19}\rfloor = 4$ predictors per split for classification).
+:::
+
+::: {.callout-tip icon="false"}
+## {{< bi question-octagon color=#6dc83c >}} Question
+
+Look at the confusion matrix above. Why is the classification error so much larger for absences than for presences?
+
+`r hide("Show Answer")` About three quarters of the records are presences (check `mean(train_data$presence)`). Since the forest classifies by majority vote, it is easier to be right by predicting *presence*, and the rarer absences are often misclassified. Possible remedies include down-sampling presences in each tree (the `sampsize` and `strata` arguments) or choosing a classification threshold other than 0.5. `r unhide()`
+:::
+
+We can check whether we grew enough trees by plotting the OOB error against the number of trees:
+
+```{r}
+#| fig-width: 6
+#| fig-height: 4
+#| fig-align: center
+#| code-fold: show
+plot(fit.rf, main = "Error rates")
+legend("topright", colnames(fit.rf$err.rate), col = 1:3, lty = 1:3)
+```
+
+
+The plot shows three error rates as trees are added to the forest. These are, the overall OOB error (solid line) and the proportion of true absences (dashed) and of true presences (dotted) that are misclassified. 
+
+
+::: {.callout-tip icon="false"}
+## {{< bi question-octagon color=#6dc83c >}} Question
+
+Would growing 2000 trees instead of 500 make the forest over-fit the training data?
+
+`r mcq(c("Yes, more trees always means more over-fitting", answer = "No, the OOB error stabilises; extra trees only cost computing time", "Only if mtry is larger than 4"))`
+:::
+
+## Variable importance
+
+The **permutation importance** of a predictor is the drop in OOB accuracy when its values are randomly shuffled. We can extract it using `importance()` with `type = 1` (`scale = FALSE` returns the raw mean decrease in accuracy):
+
+```{r}
+#| fig-width: 6
+#| fig-height: 5
+#| fig-align: center
+#| code-fold: show
+varImpPlot(fit.rf, type = 1, scale = FALSE,
+           main = "Permutation importance")
+```
+
+
+Each point shows how much the forest's out-of-bag accuracy drops, on average over the trees, when one predictor is randomly shuffled. Shuffling the precipitation of the wettest quarter (`bio_curr.16`), for example, lowers the accuracy by about 0.06 (6 percentage points), making it the most important predictor here. It is followed closely by annual precipitation (`bio_curr.12`), annual mean temperature (`bio_curr.1`), precipitation of the warmest quarter (`bio_curr.18`) and the maximum temperature of the warmest month (`bio_curr.5`), while isothermality (`bio_curr.3`) and the mean diurnal range (`bio_curr.2`) matter least.
+
+Two things to keep in mind:
+
+-   Importance tells us **how much** the forest relies on a predictor, not **how** presence changes with it.
+-   The differences between the top predictors are small, and many of them are strongly correlated (several precipitation and several temperature variables). Correlated predictors can share or inflate each other's importance.sEach point shows how much the forest's out-of-bag accuracy drops, on average over the trees, when one predictor is randomly shuffled. Shuffling the precipitation of the wettest quarter (`bio_curr.16`), for example, lowers the accuracy by about 0.06 (6 percentage points), making it the most important predictor here. It is followed closely by annual precipitation (`bio_curr.12`), annual mean temperature (`bio_curr.1`), precipitation of the warmest quarter (`bio_curr.18`) and the maximum temperature of the warmest month (`bio_curr.5`), while isothermality (`bio_curr.3`) and the mean diurnal range (`bio_curr.2`) matter least.
+
+Two things to keep in mind:
+
+-   Importance tells us **how much** the forest relies on a predictor, not **how** presence changes with it (we will use partial dependence for that).
+-   The differences between the top predictors are small, and many of them are strongly correlated (several precipitation and several temperature variables).
+
+<!-- Correlated predictors can share or inflate each other's importance. So, when a predictor is shuffled, the model is evaluated on unrealistic combinations of climate values, which **inflates the importance of correlated predictors**. The **conditional permutation importance** (Strobl et al., 2008) avoids this by permuting each predictor only within groups of records with similar values of the predictors it is correlated with. It is implemented in the `permimp` package: -->
+
+<!-- ```{r} -->
+<!-- #| message: false -->
+<!-- #| warning: false -->
+<!-- library(permimp) -->
+<!-- set.seed(123) -->
+<!-- cpi <- permimp(fit.rf, conditional = TRUE, -->
+<!--                progressBar = FALSE, do_check = FALSE) -->
+<!-- ``` -->
+
+<!-- ::: callout-note -->
+<!-- `permimp()` re-uses the data set named in the original `randomForest()` call (`train_rf`), so that data must not change after fitting the forest. The argument `do_check = FALSE` skips an interactive prompt asking you to confirm this. Conditional importances can take a minute or two to compute. -->
+<!-- ::: -->
+
+<!-- ::: {.callout-warning icon="false"} -->
+<!-- ## {{< bi pencil-square color=#c8793c >}} Task -->
+
+<!-- Create a data frame that compares the standard permutation importance (`importance(fit.rf, type = 1, scale = FALSE)`) with the conditional importance (stored in `cpi$values`) for each predictor, sorted from most to least important according to the standard measure. Which variables lose most of their importance once we condition on correlated predictors? -->
+
+<!-- `r hide("Take hint")` -->
+
+<!-- `cpi$values` is a named vector. Make sure you match the two measures by variable name, e.g. `cpi$values[names(perm_imp)]`. -->
+
+<!-- `r unhide()` -->
+
+<!-- ```{r} -->
+<!-- #| webex.hide: "Click here to see the solution" -->
+<!-- #| code-fold: show -->
+<!-- perm_imp <- importance(fit.rf, type = 1, scale = FALSE)[, 1] -->
+
+<!-- imp_compare <- data.frame(permutation = perm_imp, -->
+<!--                           conditional = cpi$values[names(perm_imp)]) %>% -->
+<!--   arrange(desc(permutation)) -->
+
+<!-- round(imp_compare, 4) -->
+<!-- ``` -->
+<!-- ::: -->
+
+<!-- ## Partial dependence -->
+
+<!-- Random forests do not give us coefficients, but we can see how the predicted probability of presence changes with one predictor by **averaging over the observed values of all the others** (partial dependence). The following function computes it on a grid of values of the variable `var`: -->
+
+<!-- ```{r} -->
+<!-- pdp_rf <- function(model, data, var, n = 25) { -->
+<!--   grid <- quantile(data[[var]], probs = seq(0.02, 0.98, length.out = n)) -->
+<!--   data.frame(x = grid, -->
+<!--              p = sapply(grid, function(g) { -->
+<!--                d <- data -->
+<!--                d[[var]] <- g     # set every record to the same value -->
+<!--                mean(predict(model, d, type = "prob")[, "presence"]) -->
+<!--              })) -->
+<!-- } -->
+<!-- ``` -->
+
+<!-- ::: {.callout-warning icon="false"} -->
+<!-- ## {{< bi pencil-square color=#c8793c >}} Task -->
+
+<!-- Use `pdp_rf()` to plot the partial dependence of the probability of presence on the annual mean temperature (`bio_curr.1`) in **degrees Celsius**. -->
+
+<!-- `r hide("Take hint")` -->
+
+<!-- The predictors were scaled, so you need to back-transform the grid values using the mean and standard deviation stored in `scalingData$mean` and `scalingData$std`. -->
+
+<!-- `r unhide()` -->
+
+<!-- ```{r} -->
+<!-- #| webex.hide: "Click here to see the solution" -->
+<!-- #| code-fold: show -->
+<!-- #| fig-width: 5 -->
+<!-- #| fig-height: 3.5 -->
+<!-- #| fig-align: center -->
+<!-- pd_temp <- pdp_rf(fit.rf, train_rf, "bio_curr.1") -->
+<!-- pd_temp$x_celsius <- pd_temp$x * scalingData$std["bio_curr.1"] + -->
+<!--   scalingData$mean["bio_curr.1"] -->
+
+<!-- ggplot(pd_temp, aes(x_celsius, p)) + -->
+<!--   geom_line(linewidth = 1, colour = "#e8892b") + -->
+<!--   ylim(0, 1) + -->
+<!--   labs(x = expression("Annual mean temperature (" * degree * "C)"), -->
+<!--        y = "P(presence)") -->
+<!-- ``` -->
+<!-- ::: -->
+
+<!-- ::: {.callout-tip icon="false"} -->
+<!-- ## {{< bi question-octagon color=#6dc83c >}} Question -->
+
+<!-- Compare the partial dependence curve with the logistic regression, where a one-unit increase in annual mean temperature multiplies the odds of presence by a constant factor. What can the random forest capture that the logistic regression cannot? -->
+
+<!-- `r hide("Show Answer")` The probability of presence rises steeply up to roughly 9.5–10 °C and then levels off. The random forest learns this threshold and plateau from the data, whereas the logistic regression forces a monotone S-shaped response on the logit scale unless we add transformations (e.g. polynomial terms) by hand. `r unhide()` -->
+<!-- ::: -->
+
+
+# Final model: testing and mapping
 
 ## Predictive performance of the final model
 
-Once we have chosen our final model, we can assess its predictive performance on "new" unseen data. We will use our testing data set for that.
+Once we have chosen our final model, we can assess its predictive performance on "new" unseen data: the **test set**, which has played no part in fitting, tuning or choosing the models.
 
 We can compute a collection of predictive performance metrics:
 
-![](images/tikz__pictures-1.png){fig-align="center" width="450"}
+```{r}
+#| echo: false
+#| fig-width: 5.6
+#| fig-height: 5.4
+#| fig-align: center
+# confusion matrix: rows = predicted class, columns = true class
+cm_cells <- data.frame(x = c(1, 2, 1, 2), y = c(2, 2, 1, 1),
+                       label = c("True\npositive\n(TP)", "False\npositive\n(FP)",
+                                 "False\nnegative\n(FN)", "True\nnegative\n(TN)"),
+                       correct = c(TRUE, FALSE, FALSE, TRUE))
+cm_rates <- data.frame(x = c(3.05, 3.05, 1, 2, 3.05), y = c(2, 1, -0.1, -0.1, -0.1),
+                       name = c("PPV", "NPV", "TPR", "TNR", "CCR"),
+                       formula = c("frac(TP, TP + FP)", "frac(TN, TN + FN)", "frac(TP, TP + FN)",
+                                   "frac(TN, TN + FP)", "frac(TP + TN, n)"),
+                       alias = c("", "", "(sensitivity)", "(specificity)", "(accuracy)"))
+ggplot() +
+  geom_tile(data = cm_cells, aes(x, y, fill = correct), colour = "grey30",
+            width = 0.94, height = 0.94) +
+  geom_text(data = cm_cells, aes(x, y, label = label), size = 5, lineheight = 0.9) +
+  geom_text(data = cm_rates, aes(x, y + 0.24, label = name), size = 4.8, fontface = "bold") +
+  geom_text(data = cm_rates, aes(x, y - 0.17, label = formula), parse = TRUE, size = 4.6) +
+  geom_text(data = cm_rates, aes(x, y - 0.6, label = alias), size = 3.9, colour = "grey35") +
+  annotate("text", x = 1.5, y = 3.05, label = "True class", fontface = "bold", size = 5.4) +
+  annotate("text", x = c(1, 2), y = 2.65, label = c("Presence", "Absence"),
+           fontface = "italic", size = 5) +
+  annotate("text", x = -0.1, y = 1.5, label = "Predicted class", angle = 90,
+           fontface = "bold", size = 5.4) +
+  annotate("text", x = 0.35, y = c(2, 1), label = c("Presence", "Absence"), angle = 90,
+           fontface = "italic", size = 5) +
+  scale_fill_manual(values = c(`TRUE` = "#e5f5e0", `FALSE` = "#fdf3e9"), guide = "none") +
+  coord_equal(xlim = c(-0.25, 3.6), ylim = c(-0.9, 3.25), clip = "off") +
+  theme_void()
+```
 
 The table can be interpreted as follows:
 
--   The *correct classification rate* (CCR) or *accuracy* describes the overall proportion of teaching instructors (males or females) that were classified correctly among all the individuals.
+-   The *correct classification rate* (CCR) or *accuracy* describes the overall proportion of sites (presences or absences) that were classified correctly.
 
--   The *true positive rate* (TPR) or *sensitivity* (a.k.a. recall), denotes the proportion of actual male instructors that are correctly classified as males by the model.
+-   The *true positive rate* (TPR) or *sensitivity* (a.k.a. recall), denotes the proportion of actual presences that are correctly classified as presences by the model.
 
--   The *true negative rate* (TNR) or *specificity*, denotes the proportion of actual females that have been classified correctly as females by the model. **Note**: the *false positive rate* (FPR) computed as (1- *specificity*) is another popular metric that measures the proportion of actual negatives that are incorrectly predicted as positive.
+-   The *true negative rate* (TNR) or *specificity*, denotes the proportion of actual absences that have been classified correctly as absences by the model. **Note**: the *false positive rate* (FPR) computed as (1- *specificity*) is another popular metric that measures the proportion of actual negatives that are incorrectly predicted as positive.
 
--   The model’s *precision* or *positive predictive value* (PPV) represents the proportion of predicted male instructors that were actually male, i.e. how many of the predicted positive cases were **actually positive**.
+-   The model’s *precision* or *positive predictive value* (PPV) represents the proportion of predicted presences that were actually presences, i.e. how many of the predicted positive cases were **actually positive**.
 
--   The model’s *negative predictive value* (NPV) represents the proportion of predicted female instructors that were actually females, i.e. how many of the predicted negative cases were **actually negative**.
+-   The model’s *negative predictive value* (NPV) represents the proportion of predicted absences that were actually absences, i.e. how many of the predicted negative cases were **actually negative**.
 
 Rather than computing these predictive performance metrics by hand, we can take advantage of the `metric_set()` function from the `yardstick` library to combine multiple metric functions together into a new function that calculates all of them at once.
 
@@ -700,84 +1075,85 @@ eval_metric <- yardstick::metric_set( yardstick::accuracy,
 
 ```
 
-Now we compute the predicted probabilities on our test set and also compute the predicted classes based on a 0.5 threshold:
+Now we compute the predicted probabilities of the final model on our test set, and the predicted classes based on a 0.5 threshold:
 
 ```{r}
-# Step (2) call out the metric set and input the data containing the observed and predicted classes
+# Step (2) predicted probabilities and classes of the final model on the test set
 
-test_results =  predict(final_model, 
-                           val_data,
-                           type = "response") %>%
-              cbind(val_data,pi =.) %>%
-  mutate( truth =  factor(ifelse(presence  == 1, "presence", "absence")),
-          predicted_class = 
-           factor(ifelse(pi > 0.5, "presence", "absence")))
+test_results <- predict(fit.rf, test_data, type = "prob")[, "presence"] %>%
+  cbind(test_data, pi = .) %>%
+  mutate(truth = factor(ifelse(presence == 1, "presence", "absence")),
+         predicted_class = factor(ifelse(pi > 0.5, "presence", "absence"),
+                                  levels = c("absence", "presence")))
 
 ```
 
 Lastly, we compute the predictive performance metrics using the `eval_metric` function (notice we set `event_level = "second"` as before):
 
 ```{r}
-eval_metric(test_results,
-            truth = truth,
-            estimate = predicted_class,  
-            event_level = "second") 
+final_metrics <- eval_metric(test_results,
+                             truth = truth,
+                             estimate = predicted_class,
+                             event_level = "second")
+final_metrics
 ```
 
-In general, this logistic regression model is doing a good job at **detecting species presence** (98% sensitivity - misses very few actual presences) but **poor at confirming species absence** (48% specificity - has many false positives).
+```{r}
+#| echo: false
+# helper for the inline numbers below
+pct <- function(m, metric) round(100 * m$.estimate[m$.metric == metric], 1)
+```
 
-Overall it's **85.7% accurate**, but this high accuracy is largely driven by correctly identifying presences. The model is better suited for **screening purposes** where missing actual presences is costly, rather than for definitive absence confirmation.
+Our final model is very good at **detecting species presence** (`r pct(final_metrics, "sensitivity")`% sensitivity: it misses very few actual presences) but much weaker at **confirming species absence** (`r pct(final_metrics, "specificity")`% specificity: many absences are predicted as presences). Overall it is **`r pct(final_metrics, "accuracy")`% accurate**, but this accuracy is largely driven by correctly identifying presences, which make up about three quarters of the records.
+
+::: {.callout-tip icon="false"}
+## {{< bi question-octagon color=#6dc83c >}} Question
+
+Why do we use the test set only once, after all the models have been compared on the validation set?
+
+`r hide("Show Answer")` We used the validation set to choose between the models, so the validation AUC of the winner is optimistically biased: some of its advantage may be luck in that particular set of sites. The test set has played no part in fitting, tuning or choosing the models, so it gives an honest estimate of how the final model will predict new sites. If we looked at the test set for several models and kept the best, it would become just another validation set. `r unhide()`
+:::
 
 ## Mapping current and future potential distribution
 
-As a last step, we can then predict the current distribution of *E. viridilum* and compare it against the potential distribution under a climate change scenario using the CMIP6 climate model output for 2021-2040.
+As a last step, we use the final model to predict the current distribution of *E. viridilum* and compare it against the potential distribution under a climate change scenario using the CMIP6 climate model output for 2021-2040.
 
-First, we read the future climate projections from the CMIP6 model output:
+First, we read the future climate projections from the CMIP6 model output, and make sure that the layers of both rasters (current and future climate) match the names of the variables used in our models:
 
 ```{r}
-future_climate = rast("bioclim_CMIP6.tiff")
-
+current_climate <- bioclim_r
+future_climate <- rast("bioclim_CMIP6.tiff")
+names(current_climate) <- names(future_climate) <- paste("bio_curr", 1:19, sep = ".")
 ```
 
-Now, we need to make sure that layers in our raster (current and future climate) match the name of the variables used in our model:
+Two things need care before we can predict:
+
+1.  The current climate raster stores BIO2 (mean diurnal range) and BIO4 (temperature seasonality) in units 10 times smaller than the climate values in our data set and in the CMIP6 raster, so we multiply them by 10.
+2.  The models were trained on predictors centred and scaled with the means and standard deviations of the **training data** (`scalingData`), so both rasters must be transformed in exactly the same way. Scaling each raster by its own mean and standard deviation would remove the very climate change we want to see.
 
 ```{r}
-names(bioclim_r) = names(future_climate) = paste("bio_curr",1:19,sep=".")
+current_climate[[c(2, 4)]] <- current_climate[[c(2, 4)]] * 10
 ```
 
-Then, we need to scale our raster as our models were trained with the scaled version of the covariates:
+Now we convert each raster into a data frame with one row per grid cell (and its coordinates), apply the training scaling, and compute the predicted probability of presence in every cell:
 
 ```{r}
-future_climate <- scale(future_climate)
-bioclim_r <- scale(bioclim_r)
+current_cells <- as.data.frame(current_climate, xy = TRUE, na.rm = TRUE)
+future_cells <- as.data.frame(future_climate, xy = TRUE, na.rm = TRUE)
+
+current_predictions_pi <- predict(fit.rf, predict(scalingData, current_cells[, -(1:2)]),
+                                  type = "prob")[, "presence"]
+future_predictions_pi <- predict(fit.rf, predict(scalingData, future_cells[, -(1:2)]),
+                                 type = "prob")[, "presence"]
 ```
 
-Now we convert the raster data as a data frame
+Lastly, we convert these predictions back into rasters with the `rast()` function, combining the coordinates of each cell with its predicted probability:
 
 ```{r}
-future_climate_df <- data.frame(future_climate)
-current_climate_df <- data.frame(bioclim_r)
-```
-
-We use the `predict` function to compute the occurrence predicted probabilities at every raster grid cell:
-
-```{r}
-
-current_predictions_pi <- predict(object = final_model,current_climate_df, type = "response")
-
-future_predictions_pi <- predict(object = final_model,future_climate_df, type = "response")
-
-```
-
-Lastly, we convert back these prediction into a raster format using the `rast` function by combining (i) the coordinates information of the original raster (via the `crds` function) and (ii) the predicted occurrence probabilities:
-
-```{r}
-future_predictions_r = rast(data.frame(crds(future_climate),future_predictions_pi),
-                            crs=crs(bioclim_r))
-
-current_predictions_r = rast(data.frame(crds(bioclim_r),current_predictions_pi),
-                             crs=crs(future_climate))
-
+current_predictions_r <- rast(data.frame(current_cells[, 1:2], current_predictions_pi),
+                              type = "xyz", crs = crs(current_climate))
+future_predictions_r <- rast(data.frame(future_cells[, 1:2], future_predictions_pi),
+                             type = "xyz", crs = crs(future_climate))
 ```
 
 We can map the predicted probabilities using the `plot` function:
@@ -787,9 +1163,9 @@ We can map the predicted probabilities using the `plot` function:
 #| fig-height: 6
 #| fig-align: center
 #| code-fold: true
-par(mfrow=c(1,2))
-plot(current_predictions_r,main="Current distribution")
-plot(future_predictions_r,main="Potential distribution")
+par(mfrow = c(1, 2))
+plot(current_predictions_r, main = "Current distribution", range = c(0, 1))
+plot(future_predictions_r, main = "Potential distribution", range = c(0, 1))
 ```
 
 ::: {.callout-warning icon="false"}
@@ -809,7 +1185,6 @@ You can use the `patchwork` library to show two ggplots together (e.g.,`ggplot_1
 #| fig-align: center
 #| webex.hide: "Click here to see the solution"
 #| code-fold: show
-#| purl: false
 #| message: false
 #| warning: false
 
@@ -818,14 +1193,14 @@ library(patchwork)
 current_map  = ggplot()+
   geom_spatraster(data=current_predictions_r)+
   ggtitle("Current E. viridilum distribution")+
-  scale_fill_viridis(name="Predicted occurrence \n probabilities", 
-                     na.value = "transparent")
+  scale_fill_viridis(name="Predicted occurrence \n probabilities",
+                     limits = c(0, 1), na.value = "transparent")
 
 future_map =ggplot()+
   geom_spatraster(data=future_predictions_r)+
   ggtitle("Potential E. viridilum distribution")+
- scale_fill_viridis(name="Predicted occurrence \n probabilities",,
-                    na.value = "transparent")
+  scale_fill_viridis(name="Predicted occurrence \n probabilities",
+                     limits = c(0, 1), na.value = "transparent")
 
 
 current_map + future_map  + plot_layout(ncol = 2,guides = "collect")
@@ -834,3 +1209,14 @@ current_map + future_map  + plot_layout(ncol = 2,guides = "collect")
 :::
 
 
+```{=html}
+<script>
+// webexercises collapses hints and solutions after the page loads, which moves
+// the #practical-1/2/3 targets; jump to them again once that is done
+window.addEventListener("load", function () {
+  var id = decodeURIComponent(location.hash.slice(1));
+  if (!/^practical-[123]$/.test(id)) return;
+  setTimeout(function () { document.getElementById(id).scrollIntoView(); }, 200);
+});
+</script>
+```

@@ -135,12 +135,62 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./Guest_Lecture.html"> 
-<span class="menu-text">Slides</span></a>
+    <a class="nav-link" href="./index.html#timetable"> 
+<span class="menu-text">Timetable</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./practical.html"> 
-<span class="menu-text">Practical</span></a>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-lectures" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Lectures</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-lectures">    
+        <li>
+    <a class="dropdown-item" href="./Guest_Lecture.html#/lecture-1">
+ <span class="dropdown-text">Lecture 1 - SDM data and logistic regression</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./Guest_Lecture.html#/lecture-2">
+ <span class="dropdown-text">Lecture 2 - Regularised regression</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./Guest_Lecture.html#/lecture-3">
+ <span class="dropdown-text">Lecture 3 - Classification trees and random forests</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./Guest_Lecture.html#/wrap-up">
+ <span class="dropdown-text">Wrap-up - Beyond this session</span></a>
+  </li>  
+        <li><hr class="dropdown-divider"></li>
+        <li>
+    <a class="dropdown-item" href="./Guest_Lecture.html">
+ <span class="dropdown-text">All slides</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-practicals" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Practicals</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-practicals">    
+        <li>
+    <a class="dropdown-item" href="./practical.html#practical-1">
+ <span class="dropdown-text">Practical 1 - Data preparation and logistic regression</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./practical.html#practical-2">
+ <span class="dropdown-text">Practical 2 - Regularised regression and model comparison</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./practical.html#practical-3">
+ <span class="dropdown-text">Practical 3 - Classification trees and random forests</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/StatsWorkshops/SCME_2026"> <i class="bi bi-github" role="img" aria-label="GitHub repository">
+</i> 
+<span class="menu-text"></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -199,6 +249,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></li>
   <li><a href="#intended-learning-outcomes" id="toc-intended-learning-outcomes" class="nav-link" data-scroll-target="#intended-learning-outcomes">Intended learning outcomes</a></li>
   <li><a href="#who-is-this-course-for" id="toc-who-is-this-course-for" class="nav-link" data-scroll-target="#who-is-this-course-for">Who is this course for?</a></li>
+  <li><a href="#timetable" id="toc-timetable" class="nav-link" data-scroll-target="#timetable">Timetable</a></li>
   <li><a href="#course-materials" id="toc-course-materials" class="nav-link" data-scroll-target="#course-materials">Course materials</a></li>
   <li><a href="#before-you-start" id="toc-before-you-start" class="nav-link" data-scroll-target="#before-you-start">Before you start</a></li>
   <li><a href="#suggested-reading" id="toc-suggested-reading" class="nav-link" data-scroll-target="#suggested-reading">Suggested reading</a></li>
@@ -216,7 +267,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">Overview</h2>
 <p>Knowing where species occur, and why, underpins most conservation and biodiversity management decisions. Biodiversity records are accumulating faster than ever, from national recording schemes to platforms such as GBIF and iNaturalist, alongside high-resolution environmental and remote-sensing layers. Machine learning (ML) methods offer a flexible and scalable way to learn species–environment relationships from these data and to predict where a species is likely to be found.</p>
-<p>This short course introduces species distribution modelling (SDM) from a machine-learning perspective. A lecture covers the key ideas: logistic regression as a classifier, regularisation to prevent overfitting, and how to judge a model by its predictive performance. A hands-on practical in R then takes you through a complete SDM workflow, from raw occurrence records to maps of current and future distributions.</p>
+<p>This short course introduces species distribution modelling (SDM) from a machine-learning perspective. Three lectures cover the key ideas: logistic regression as a classifier, regularisation to prevent overfitting, classification trees and random forests to capture non-linear species–environment relationships, and how to judge a model by its predictive performance. Each lecture is followed by a hands-on practical in R, and together they take you through a complete SDM workflow, from raw occurrence records to maps of current and future distributions.</p>
 <section id="case-study-the-small-red-eyed-damselfly" class="level3">
 <h3 class="anchored" data-anchor-id="case-study-the-small-red-eyed-damselfly">Case study: the small red-eyed damselfly</h3>
 <p>Throughout the course we work with the small red-eyed damselfly (<em>Erythromma viridulum</em>), an invasive species that colonised Great Britain in the early 2000s and has since spread rapidly northwards across England and Wales. Using records from the British Dragonfly Recording Scheme (2015–2020) and 19 bioclimatic variables, we will:</p>
@@ -239,6 +290,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Prepare</strong> occurrence and environmental data for modelling, including scaling the predictors and making stratified training, validation and test splits.</li>
 <li><strong>Describe</strong> how logistic regression models species–environment relationships, and <strong>select</strong> predictors using AIC.</li>
 <li><strong>Explain</strong> how regularisation (ridge, LASSO and elastic net) prevents overfitting, and <strong>tune</strong> it using cross-validation.</li>
+<li><strong>Explain</strong> how classification trees and random forests capture non-linear species–environment relationships, and <strong>interpret</strong> variable importance and partial dependence when predictors are correlated.</li>
 <li><strong>Conduct</strong> model validation and <strong>assess</strong> predictive performance using the confusion matrix, sensitivity, specificity and the ROC curve (AUC).</li>
 <li><strong>Map</strong> the current and potential future distribution of a species from a fitted model.</li>
 </ol>
@@ -253,6 +305,52 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>No previous experience of machine learning is needed.</li>
 </ul>
 </section>
+<section id="timetable" class="level2">
+<h2 class="anchored" data-anchor-id="timetable">Timetable</h2>
+<p>The course runs as a single session from 16:00 to 20:00. Each of the three lectures is followed by a practical in R that puts its ideas into practice, and a short wrap-up closes the day.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Time</th>
+<th style="text-align: left;">Session</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">16:00–16:45</td>
+<td style="text-align: left;"><a href="./Guest_Lecture.html#\lecture-1"><strong>Lecture 1</strong>: Species distribution data and logistic regression</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">16:45–17:15</td>
+<td style="text-align: left;"><a href="./practical.html#practical-1">Practical 1: Data preparation and logistic regression</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">17:15–17:45</td>
+<td style="text-align: left;"><a href="./Guest_Lecture.html#\lecture-2"><strong>Lecture 2</strong>: Regularised regression</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">17:45–18:15</td>
+<td style="text-align: left;"><a href="./practical.html#practical-2">Practical 2: Regularised regression and model comparison</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">18:15–18:25</td>
+<td style="text-align: left;">Break ☕</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">18:25–19:00</td>
+<td style="text-align: left;"><a href="./Guest_Lecture.html#\lecture-3"><strong>Lecture 3</strong>: Classification trees and random forests</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">19:00–19:40</td>
+<td style="text-align: left;"><a href="./practical.html#practical-3">Practical 3: Classification trees and random forests</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">19:40–20:00</td>
+<td style="text-align: left;"><a href="./Guest_Lecture.html#\wrap-up"><strong>Wrap-up</strong></a></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="course-materials" class="level2">
 <h2 class="anchored" data-anchor-id="course-materials">Course materials</h2>
 <div class="grid">
@@ -260,17 +358,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="card h-100">
 <section id="lecture-slides" class="level4 unlisted card-body">
 <h4 class="unlisted anchored" data-anchor-id="lecture-slides">Lecture slides</h4>
-<p>The lecture motivates ML-based SDMs, introduces logistic regression through its cost function and optimisation, and builds up to ridge, LASSO and elastic net regularisation and predictive validation. Interactive apps in the slides let you explore overfitting and the geometry of regularisation.</p>
-<p><a href="./Guest_Lecture.html" class="btn btn-primary">Open the slides</a></p>
+<p><strong>Lecture 1</strong> motivates ML-based SDMs and introduces logistic regression through its cost function and optimisation. <strong>Lecture 2</strong> covers ridge, LASSO and elastic-net regularisation and compares the models’ predictive performance. <strong>Lecture 3</strong> grows classification trees and random forests and adds them to the comparison. A closing <strong>wrap-up</strong> points to conditional random forests, neural networks, other approaches (boosted trees, support vector machines, MaxEnt) and spatial correlation, a natural next step towards spatial models with INLA. Interactive apps in the slides let you explore overfitting, the geometry of regularisation, how trees and forests are grown, and why correlated predictors distort variable importance.</p>
+<p><a href="./Guest_Lecture.html#\lecture-1" class="btn btn-primary">Lecture 1</a> <a href="./Guest_Lecture.html#\lecture-2" class="btn btn-primary">Lecture 2</a> <a href="./Guest_Lecture.html#\lecture-3" class="btn btn-primary">Lecture 3</a></p>
 </section>
 </div>
 </div>
 <div class="g-col-12 g-col-md-6">
 <div class="card h-100">
-<section id="practical" class="level4 unlisted card-body">
-<h4 class="unlisted anchored" data-anchor-id="practical">Practical</h4>
-<p>A step-by-step R workflow on the damselfly data: data preparation, exploratory analysis, logistic regression with AIC selection, regularised regression with <code>glmnet</code>, validation on held-out data, and maps of the current and future distribution. Exercises come with hints and solutions.</p>
-<p><a href="./practical.html" class="btn btn-primary">Go to the practical</a></p>
+<section id="practicals" class="level4 unlisted card-body">
+<h4 class="unlisted anchored" data-anchor-id="practicals">Practicals</h4>
+<p>A step-by-step R workflow on the damselfly data. <strong>Practical 1</strong>: data preparation, exploratory analysis and logistic regression with AIC selection. <strong>Practical 2</strong>: regularised regression with <code>glmnet</code>, validation and testing on held-out data, and maps of the current and future distribution. <strong>Practical 3</strong>: classification trees with <code>rpart</code>, random forests with <code>randomForest</code> and <code>permimp</code>, and adding them to the comparison. Exercises come with hints and solutions.</p>
+<p><a href="./practical.html#practical-1" class="btn btn-primary">Practical 1</a> <a href="./practical.html#practical-2" class="btn btn-primary">Practical 2</a> <a href="./practical.html#practical-3" class="btn btn-primary">Practical 3</a></p>
 </section>
 </div>
 </div>
@@ -293,8 +391,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"tidyr"</span>, <span class="st">"dplyr"</span>, <span class="st">"ggplot2"</span>, <span class="st">"patchwork"</span>, <span class="st">"viridis"</span>,  <span class="co"># data wrangling and visualisation</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"sf"</span>, <span class="st">"terra"</span>, <span class="st">"tidyterra"</span>,                           <span class="co"># spatial data</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"rsample"</span>, <span class="st">"caret"</span>, <span class="st">"yardstick"</span>,                      <span class="co"># data splitting, scaling and evaluation</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"glmnet"</span>, <span class="st">"MASS"</span>, <span class="st">"performance"</span>, <span class="st">"sjPlot"</span>, <span class="st">"corrplot"</span>  <span class="co"># models and diagnostics</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"glmnet"</span>, <span class="st">"MASS"</span>, <span class="st">"performance"</span>, <span class="st">"sjPlot"</span>, <span class="st">"corrplot"</span>, <span class="co"># models and diagnostics</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"rpart"</span>, <span class="st">"rpart.plot"</span>,                                <span class="co"># classification trees</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"randomForest"</span>, <span class="st">"permimp"</span>                             <span class="co"># random forests and conditional importance</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The occurrence data and the current and future climate layers can be downloaded from the <a href="./practical.html">practical</a> page.</p>
 </div>
 </div>
@@ -307,6 +407,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Hoerl, A. E., &amp; Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. <em>Technometrics</em>, 12(1), 55–67.</li>
 <li>Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. <em>Journal of the Royal Statistical Society: Series B (Methodological)</em>, 58(1), 267–288.</li>
 <li>Zou, H., &amp; Hastie, T. (2005). Regularization and variable selection via the elastic net. <em>Journal of the Royal Statistical Society: Series B (Statistical Methodology)</em>, 67(2), 301–320.</li>
+<li>Breiman, L. (2001). Random forests. <em>Machine Learning</em>, 45(1), 5–32.</li>
+<li>Cutler, D. R., Edwards, T. C., Beard, K. H., Cutler, A., Hess, K. T., Gibson, J., &amp; Lawler, J. J. (2007). Random forests for classification in ecology. <em>Ecology</em>, 88(11), 2783–2792.</li>
+<li>Strobl, C., Boulesteix, A.-L., Kneib, T., Augustin, T., &amp; Zeileis, A. (2008). Conditional variable importance for random forests. <em>BMC Bioinformatics</em>, 9, 307.</li>
 </ul>
 </section>
 <section id="contact" class="level2">

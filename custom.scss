@@ -86,3 +86,58 @@ section.slide h2 {
   text-transform: none !important;
   color: #000000 !important;
 }
+
+
+/*-- scss:rules --*/
+
+// ---- slide helpers (previously in the deck's include-in-header) ----
+
+// tables in smaller print: wrap them in ::: custom-small / ::: custom-tiny
+.custom-small table { font-size: .8em; }
+.custom-tiny table { font-size: .6em; }
+
+// home button (bottom-left, next to the menu button and slide number)
+.home-btn {
+  position: fixed; bottom: 12px; left: 118px; z-index: 40;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(0, 56, 101, 0.85); color: #fff !important;
+  font: 600 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-decoration: none !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  opacity: 0.65; transition: opacity 0.2s;
+  &:hover { opacity: 1; }
+}
+.print-pdf .home-btn { display: none; }
+@media print { .home-btn { display: none; } }
+
+// "go to the practical" buttons
+.reveal .practical-btn {
+  display: inline-block; margin-top: 0.6em; padding: 0.45em 1.1em;
+  border-radius: 6px; background: #003865; color: #fff !important;
+  font-weight: 600; text-decoration: none;
+  &:hover { background: #005c8a; }
+}
+
+// tree-anatomy slide: compact definitions revealed one by one
+.reveal .tree-terms { font-size: 0.92em; }
+.reveal .tree-terms ul { margin-top: 0.1em; margin-bottom: 0.1em; }
+
+// section slides on the course banner (banner.svg): title and text in white, no blue band
+.reveal .slides section.banner-slide h1 {
+  background: transparent !important; border-bottom: none !important;
+  color: #fff !important; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.reveal .slides section.banner-slide,
+.reveal .slides section.banner-slide p { color: #fff !important; }
+
+// stacked step-by-step diagrams: align layers to the top instead of centring them
+.reveal .r-stack.stack-top > * { margin-top: 0; margin-bottom: auto; }
+
+// closing question on the tree-anatomy slide
+.reveal .split-question {
+  margin-top: 0.4em; padding: 0.4em 0.7em; border-left: 4px solid #e8892b;
+  background: #fdf3e9; color: #003865; font-weight: 600;
+}
+
+// longer reading lists: slightly smaller text so they fit one slide
+.reveal .slides section.readings ul { font-size: 0.85em; }
