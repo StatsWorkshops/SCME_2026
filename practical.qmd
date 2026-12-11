@@ -152,7 +152,7 @@ occ_data <- read.csv("E_viridulum_occ.csv")
 bioclim_r <- rast("bioclim.tiff")
 ```
 
-To visualize our data we can convert our data frame to aspatial `sf` object using the function `st_as_sf` from the `sf` library
+To visualize our data we can convert our data frame to a spatial `sf` object using the function `st_as_sf` from the `sf` library
 
 ```{r}
 occ_data_sf <- occ_data %>% st_as_sf(coords = c("longitude", "latitude"),
@@ -910,12 +910,11 @@ Each point shows how much the forest's out-of-bag accuracy drops, on average ove
 Two things to keep in mind:
 
 -   Importance tells us **how much** the forest relies on a predictor, not **how** presence changes with it.
--   The differences between the top predictors are small, and many of them are strongly correlated (several precipitation and several temperature variables). Correlated predictors can share or inflate each other's importance.sEach point shows how much the forest's out-of-bag accuracy drops, on average over the trees, when one predictor is randomly shuffled. Shuffling the precipitation of the wettest quarter (`bio_curr.16`), for example, lowers the accuracy by about 0.06 (6 percentage points), making it the most important predictor here. It is followed closely by annual precipitation (`bio_curr.12`), annual mean temperature (`bio_curr.1`), precipitation of the warmest quarter (`bio_curr.18`) and the maximum temperature of the warmest month (`bio_curr.5`), while isothermality (`bio_curr.3`) and the mean diurnal range (`bio_curr.2`) matter least.
-
-Two things to keep in mind:
-
--   Importance tells us **how much** the forest relies on a predictor, not **how** presence changes with it (we will use partial dependence for that).
 -   The differences between the top predictors are small, and many of them are strongly correlated (several precipitation and several temperature variables).
+
+Correlated predictors can share or inflate each other's importance.Each point shows how much the forest's out-of-bag accuracy drops, on average over the trees, when one predictor is randomly shuffled. Shuffling the precipitation of the wettest quarter (`bio_curr.16`), for example, lowers the accuracy by about 0.06 (6 percentage points), making it the most important predictor here. It is followed closely by annual precipitation (`bio_curr.12`), annual mean temperature (`bio_curr.1`), precipitation of the warmest quarter (`bio_curr.18`) and the maximum temperature of the warmest month (`bio_curr.5`), while isothermality (`bio_curr.3`) and the mean diurnal range (`bio_curr.2`) matter least.
+
+
 
 <!-- Correlated predictors can share or inflate each other's importance. So, when a predictor is shuffled, the model is evaluated on unrealistic combinations of climate values, which **inflates the importance of correlated predictors**. The **conditional permutation importance** (Strobl et al., 2008) avoids this by permuting each predictor only within groups of records with similar values of the predictors it is correlated with. It is implemented in the `permimp` package: -->
 
@@ -1175,7 +1174,7 @@ Using ggplot reproduce the species distribution maps above:
 
 `r hide("Take hint")`
 
-You can use the `patchwork` library to show two ggplots together (e.g.,`ggplot_1 + ggplot_2 + plot_layout(ncol=2)`).
+You can use the `patchwork` library to show two ggplot objects together (e.g.,`ggplot_1 + ggplot_2 + plot_layout(ncol=2)`).
 
 `r unhide()`
 

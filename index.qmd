@@ -33,7 +33,7 @@ By the end of the course you will be able to:
 2.  **Prepare** occurrence and environmental data for modelling, including scaling the predictors and making stratified training, validation and test splits.
 3.  **Describe** how logistic regression models species–environment relationships, and **select** predictors using AIC.
 4.  **Explain** how regularisation (ridge, LASSO and elastic net) prevents overfitting, and **tune** it using cross-validation.
-5.  **Explain** how classification trees and random forests capture non-linear species–environment relationships, and **interpret** variable importance and partial dependence when predictors are correlated.
+5.  **Explain** how classification trees and random forests capture non-linear species–environment relationships, and **interpret** variable importance.
 6.  **Conduct** model validation and **assess** predictive performance using the confusion matrix, sensitivity, specificity and the ROC curve (AUC).
 7.  **Map** the current and potential future distribution of a species from a fitted model.
 

@@ -4199,7 +4199,7 @@ ggplot() +
   tile_layers(kids, size = 4) +
   geom_text(data = klab, aes(x, y, label = lab), parse = TRUE, hjust = 0, size = 3.9) +
   annotate("label", x = 18.3, y = -9.65, label = "perfect\nclassification", size = 3.8,
-           fontface = "bold", colour = orange, fill = "#fdf3e9", label.size = 0) +
+           fontface = "bold", colour = orange, fill = "#fdf3e9") +
   annotate("text", x = 0, y = -12.6, hjust = 0, size = 3.8, colour = "grey30",
            label = "Impurity G: 0 = pure child, 0.5 = most mixed (next slide)") +
   canvas

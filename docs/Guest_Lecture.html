@@ -152,7 +152,7 @@ Jafet Belmont
     </div>
 </div>
 
-  <p class="date">10 Dec, 2026</p>
+  <p class="date">11 Dec, 2026</p>
 </section>
 <section id="ilos-for-the-course" class="slide level2">
 <h2>ILOs for the course</h2>
@@ -265,7 +265,7 @@ Jafet Belmont
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-1-1.png" width="576"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-1-1.png" width="576"></p>
 <figcaption>Small red-eyed damselfly distribution data from the BDS.</figcaption>
 </figure>
 </div>
@@ -502,19 +502,10 @@ g(p_i) &amp;= \log \left(\frac{p_i}{1 - p_i} \right)
 </ul>
 </div><div class="column" style="width:60%;">
 <div class="cell" data-layout-align="center">
-<div class="cell-output cell-output-stderr">
-<pre><code>
-Attaching package: 'patchwork'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>The following object is masked from 'package:terra':
-
-    area</code></pre>
-</div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center" width="672"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center" width="672"></p>
 </figure>
 </div>
 </div>
@@ -669,12 +660,12 @@ y_i &amp;\sim \text{Bernoulli}(p_i)\\
 <li><p>Based on <span class="math inline">\(AIC\)</span> criteria, our final model consider the following effects:</p></li>
 </ul>
 
-<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" width="384"></section>
+<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" width="384"></section>
 <section id="model-training---model-checks" class="slide level2 smaller" data-auto-animate="true">
 <h2 data-id="quarto-animate-title">Model training - model checks</h2>
 <p>As with any model we fit , we need to check whether our modelling assumptions are met.</p>
 
-<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
+<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
 <li><strong>Predictive checks</strong>: Compares the observed data (in this case the number of observed presence and absence records) against the predicted number of presence and absence using simulated data. We can look for systematic discrepancies between real and simulated data to assess the goodness of fit</li>
 </ul>
 </section>
@@ -682,7 +673,7 @@ y_i &amp;\sim \text{Bernoulli}(p_i)\\
 <h2 data-id="quarto-animate-title">Model training - model checks</h2>
 <p>As with any model we fit , we need to check whether our modelling assumptions are met.</p>
 
-<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
+<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
 <li><strong>Binned residuals</strong>: Bin the observations based on their fitted values, and average the residual value in each bin. The plots shows the average residual values versus the average fitted value for each bin. If the model were true, one would expect about <span class="math inline">\(\approx\)</span> 95% of the residuals to fall inside the error bounds.</li>
 </ul>
 </section>
@@ -690,7 +681,7 @@ y_i &amp;\sim \text{Bernoulli}(p_i)\\
 <h2 data-id="quarto-animate-title">Model training - model checks</h2>
 <p>As with any model we fit , we need to check whether our modelling assumptions are met.</p>
 
-<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
+<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
 <li><strong>Influential observations</strong>: This plot is used to identify influential observations. If any points in this plot fall outside of Cook’s distance (the dashed lines) then it is considered an influential observation.</li>
 </ul>
 </section>
@@ -698,7 +689,7 @@ y_i &amp;\sim \text{Bernoulli}(p_i)\\
 <h2 data-id="quarto-animate-title">Model training - model checks</h2>
 <p>As with any model we fit , we need to check whether our modelling assumptions are met.</p>
 
-<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-9-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
+<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-9-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
 <li><strong>Uniformity of residuals</strong>: Since our response is not normally distributed, residuals are not expected to be normally distributed either. Thus, we can use QQ plots to check the uniformity of residuals, i.e.&nbsp;the extent to which the observed values deviate from the model expectations using simulated residuals instead of the usual Pearson residuals</li>
 </ul>
 </section>
@@ -706,7 +697,7 @@ y_i &amp;\sim \text{Bernoulli}(p_i)\\
 <h2 data-id="quarto-animate-title">Model training - model checks</h2>
 <p>As with any model we fit , we need to check whether our modelling assumptions are met.</p>
 
-<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
+<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><ul>
 <li><strong>Collinearity</strong>: Detect collinearity between our covariates using the VIF. Typically a <span class="math inline">\(VIF \geq 10\)</span> suggest high collinearity which leads to inflated parameter uncertainty.</li>
 </ul>
 </section>
@@ -714,7 +705,7 @@ y_i &amp;\sim \text{Bernoulli}(p_i)\\
 <h2>Model Validation - Predictive performance</h2>
 <p>Is not surprising that collinearity would be an issues for interpretability:</p>
 
-<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><p>But what about predictive performance? How well our model predicts new observations?</p>
+<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"><p>But what about predictive performance? How well our model predicts new observations?</p>
 </section>
 <section id="model-validation---predictive-performance-1" class="slide level2 smaller">
 <h2>Model Validation - Predictive performance</h2>
@@ -778,7 +769,7 @@ y_i &amp;\sim \text{Bernoulli}(p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-14-1.png" class="quarto-figure quarto-figure-center" width="537"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-14-1.png" class="quarto-figure quarto-figure-center" width="537"></p>
 </figure>
 </div>
 </div>
@@ -821,7 +812,7 @@ y_i &amp;\sim \text{Bernoulli}(p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-15-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-15-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
 </figure>
 </div>
 </div>
@@ -2365,7 +2356,7 @@ y_i &amp;\sim \text{Bernoulli}(p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-17-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-17-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
 </figure>
 </div>
 </div>
@@ -2375,7 +2366,7 @@ y_i &amp;\sim \text{Bernoulli}(p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-18-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-18-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
 </figure>
 </div>
 </div>
@@ -2413,7 +2404,7 @@ y_i &amp;\sim \text{Bernoulli}(p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-20-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-20-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
 </figure>
 </div>
 </div>
@@ -2423,7 +2414,7 @@ y_i &amp;\sim \text{Bernoulli}(p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-21-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-21-1.png" class="quarto-figure quarto-figure-center" width="384"></p>
 </figure>
 </div>
 </div>
@@ -2465,7 +2456,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <h2>Model validation</h2>
 <p>We can compare each of the fitted model predictive performance on the <strong>validation data</strong> set</p>
 
-<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-22-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"></section>
+<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-22-1.png" class="quarto-figure quarto-figure-center r-stretch" width="480"></section>
 <section id="practical-2" class="slide level2 center">
 <h2>Practical 2</h2>
 <p><strong>Your turn:</strong> regularised regression and model comparison on the validation set.</p>
@@ -2505,7 +2496,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-24-1.png" width="595"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-24-1.png" width="595"></p>
 </figure>
 </div>
 </div>
@@ -2516,7 +2507,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-25-1.png" width="595"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-25-1.png" width="595"></p>
 </figure>
 </div>
 </div>
@@ -2527,7 +2518,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-26-1.png" width="595"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-26-1.png" width="595"></p>
 </figure>
 </div>
 </div>
@@ -2538,7 +2529,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-27-1.png" width="595"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-27-1.png" width="595"></p>
 </figure>
 </div>
 </div>
@@ -2549,7 +2540,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-28-1.png" width="595"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-28-1.png" width="595"></p>
 </figure>
 </div>
 </div>
@@ -2560,7 +2551,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-29-1.png" width="595"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-29-1.png" width="595"></p>
 </figure>
 </div>
 </div>
@@ -2792,7 +2783,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-33-1.png" width="576"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-33-1.png" width="576"></p>
 </figure>
 </div>
 </div>
@@ -2802,14 +2793,10 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 </div>
 <div class="fragment fade-in" data-fragment-index="5">
 <div class="cell">
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning in annotate("label", x = 18.3, y = -9.65, label =
-"perfect\nclassification", : Ignoring unknown parameters: `label.size`</code></pre>
-</div>
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-34-1.png" width="576"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-34-1.png" width="576"></p>
 </figure>
 </div>
 </div>
@@ -2845,7 +2832,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <p>Examples from the previous slide, with <span class="math inline">\(\hat{p}\)</span> = proportion of presences in a node:</p>
 <p><span class="math display">\[G = 1 - \left[\hat{p}^2 + (1-\hat{p})^2\right] = 2\,\hat{p}\,(1-\hat{p})\]</span></p>
 
-<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-35-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"><ul>
+<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-35-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"><ul>
 <li class="fragment"><span class="math inline">\(G = 0\)</span> for a <strong>pure</strong> node (all presences or all absences); <span class="math inline">\(G = 0.5\)</span> for the <strong>most mixed</strong> (50/50)</li>
 <li class="fragment"><span class="math inline">\(G\)</span> is the chance that two sites drawn at random from the node belong to different classes</li>
 </ul>
@@ -2876,7 +2863,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-36-1.png" class="quarto-figure quarto-figure-center" width="576"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-36-1.png" class="quarto-figure quarto-figure-center" width="576"></p>
 </figure>
 </div>
 </div>
@@ -2967,7 +2954,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <h2>Finding the best split - Damselfly case study</h2>
 <p>At the root, $G = $ 0.36. Every cut-point of every predictor is tried; here are the three best predictors:</p>
 
-<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-38-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"><ul>
+<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-38-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"><ul>
 <li>The winner is <strong>BIO5 &lt; 19.7</strong> (<span class="math inline">\(\Delta\)</span> = 0.077), but BIO18 and BIO1 come very close (0.072 and 0.071).</li>
 <li>Correlated climate variables compete for the same split: a slightly different sample could choose a different variable, and everything below that split would change.</li>
 </ul>
@@ -3015,7 +3002,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-40-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-40-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
 </figure>
 </div>
 </div>
@@ -3094,7 +3081,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-42-1.png" class="quarto-figure quarto-figure-center" width="499"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-42-1.png" class="quarto-figure quarto-figure-center" width="499"></p>
 </figure>
 </div>
 </div>
@@ -3104,7 +3091,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-43-1.png" class="quarto-figure quarto-figure-center" width="499"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-43-1.png" class="quarto-figure quarto-figure-center" width="499"></p>
 </figure>
 </div>
 </div>
@@ -3142,7 +3129,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-45-1.png" class="quarto-figure quarto-figure-center" width="614"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-45-1.png" class="quarto-figure quarto-figure-center" width="614"></p>
 </figure>
 </div>
 </div>
@@ -3160,7 +3147,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-46-1.png" class="quarto-figure quarto-figure-center" width="960"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-46-1.png" class="quarto-figure quarto-figure-center" width="960"></p>
 </figure>
 </div>
 </div>
@@ -3219,7 +3206,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-48-1.png" width="614"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-48-1.png" width="614"></p>
 </figure>
 </div>
 </div>
@@ -3229,7 +3216,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-49-1.png" width="614"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-49-1.png" width="614"></p>
 </figure>
 </div>
 </div>
@@ -3240,7 +3227,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-50-1.png" width="614"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-50-1.png" width="614"></p>
 </figure>
 </div>
 </div>
@@ -3251,7 +3238,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-51-1.png" width="614"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-51-1.png" width="614"></p>
 </figure>
 </div>
 </div>
@@ -3262,7 +3249,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-52-1.png" width="614"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-52-1.png" width="614"></p>
 </figure>
 </div>
 </div>
@@ -3314,7 +3301,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-54-1.png" width="614"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-54-1.png" width="614"></p>
 </figure>
 </div>
 </div>
@@ -3324,7 +3311,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-55-1.png" width="614"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-55-1.png" width="614"></p>
 </figure>
 </div>
 </div>
@@ -3397,7 +3384,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-57-1.png" width="576"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-57-1.png" width="576"></p>
 </figure>
 </div>
 </div>
@@ -3408,7 +3395,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-58-1.png" width="576"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-58-1.png" width="576"></p>
 </figure>
 </div>
 </div>
@@ -3448,7 +3435,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-60-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-60-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
 </figure>
 </div>
 </div>
@@ -3497,7 +3484,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <!--   theme_minimal(base_size = 14) -->
 <!-- ``` -->
 <!-- Thresholds and plateaus emerge from the data without being specified in the model. -->
-<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-61-1.png" class="quarto-figure quarto-figure-center r-stretch" width="720"></section>
+<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-61-1.png" class="quarto-figure quarto-figure-center r-stretch" width="720"></section>
 <section id="adding-the-random-forest-to-the-comparison" class="slide level2 smaller">
 <h2>Adding the random forest to the comparison</h2>
 <div class="columns">
@@ -3506,7 +3493,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-62-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-62-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
 </figure>
 </div>
 </div>
@@ -3611,7 +3598,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <h2>Current and potential distribution</h2>
 <p>The final model maps the probability of presence for the current climate and for a CMIP6 climate change scenario (2021-2040):</p>
 
-<img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-65-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"><aside class="notes">
+<img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-65-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"><aside class="notes">
 <ul>
 <li>Both rasters are put on the training scale with the training means and standard deviations (scalingData): scaling each raster by its own mean and SD would remove the very climate change we want to see.</li>
 <li>Caveat: random forests cannot extrapolate. Where future climates lie outside the range of the training data the predicted probabilities simply level off, so the future map is conservative there.</li>
@@ -3656,7 +3643,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-67-1.png" class="quarto-figure quarto-figure-center" width="614"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-67-1.png" class="quarto-figure quarto-figure-center" width="614"></p>
 </figure>
 </div>
 </div>
@@ -3691,7 +3678,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-68-1.png" class="quarto-figure quarto-figure-center" width="441"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-68-1.png" class="quarto-figure quarto-figure-center" width="441"></p>
 </figure>
 </div>
 </div>
@@ -3766,7 +3753,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-69-1.png" class="quarto-figure quarto-figure-center" width="960"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-69-1.png" class="quarto-figure quarto-figure-center" width="960"></p>
 </figure>
 </div>
 </div>
@@ -3873,7 +3860,7 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="Guest_Lecture_files/figure-html/unnamed-chunk-71-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
+<p><img data-src="Guest_Lecture_files/figure-revealjs/unnamed-chunk-71-1.png" class="quarto-figure quarto-figure-center" width="480"></p>
 </figure>
 </div>
 </div>
@@ -4172,6 +4159,82 @@ y_i \sim \mathrm{Binomial}(1,p_i)\\
         ]
       });
     </script>
+    
+
+    <script>
+
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
+      // slide changes (different for each slide format).
+
+      (function () {
+
+        // dispatch for htmlwidgets
+
+        function fireSlideEnter() {
+
+          const event = window.document.createEvent("Event");
+
+          event.initEvent("slideenter", true, true);
+
+          window.document.dispatchEvent(event);
+
+        }
+
+    
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+
+          fireSlideEnter();
+
+    
+
+          // dispatch for shiny
+
+          if (window.jQuery) {
+
+            if (previousSlide) {
+
+              window.jQuery(previousSlide).trigger("hidden");
+
+            }
+
+            if (currentSlide) {
+
+              window.jQuery(currentSlide).trigger("shown");
+
+            }
+
+          }
+
+        }
+
+    
+
+        // hookup for slidy
+
+        if (window.w3c_slidy) {
+
+          window.w3c_slidy.add_observer(function (slide_num) {
+
+            // slide_num starts at position 1
+
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
+          });
+
+        }
+
+    
+
+      })();
+
+    </script>
+
+    
+
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
